@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Đăng nhập - Đinh Trường</title>
+
+    <meta name="theme-color" content="#07090f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07090f;
+            --surface: rgba(255, 255, 255, 0.045);
+            --panel: rgba(12, 16, 28, 0.82);
+            --border: rgba(255, 255, 255, 0.09);
+            --border-hi: rgba(255, 255, 255, 0.18);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #34d399;
+            --err: #fb7185;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(65% 42% at 50% -8%, rgba(56, 189, 248, 0.15), transparent 72%),
+                radial-gradient(50% 35% at 95% 95%, rgba(99, 102, 241, 0.12), transparent 70%);
+            color: var(--text-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 390px;
+            padding: 24px 20px;
+            border-radius: 22px;
+            background: var(--panel);
+            backdrop-filter: blur(26px) saturate(160%);
+            -webkit-backdrop-filter: blur(26px) saturate(160%);
+            border: 1px solid var(--border-hi);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .brand p {
+            font-size: 12.5px;
+            color: var(--text-2);
+            margin-top: 4px;
+        }
+
+        /* Tabs chuyển đổi */
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 12px;
+            background: rgba(2, 6, 18, 0.5);
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            height: 36px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-2);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-grad);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+        }
+
+        .form {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .form.active { display: flex; }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 42px;
+            padding: 0 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(2, 6, 18, 0.48);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-wrap input.has-toggle { padding-right: 42px; }
+        .input-wrap input::placeholder { color: var(--text-3); }
+        .input-wrap input:focus {
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-3);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .toggle-pw:hover { color: var(--text-1); }
+        .toggle-pw svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .submit-btn {
+            margin-top: 4px;
+            height: 43px;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent-grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.26);
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .msg {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 11px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            margin-top: 14px;
+        }
+        .msg.error {
+            display: block;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.32);
+            color: var(--err);
+        }
+        .msg.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            color: var(--ok);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="brand">
+            <h1>Đinh Trường</h1>
+            <p>Đăng nhập để tiếp tục sử dụng</p>
+        </div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="login">Đăng nhập</button>
+            <button type="button" class="tab-btn" data-tab="register">Đăng ký</button>
+        </div>
+
+        <!-- FORM ĐĂNG NHẬP -->
+        <form id="loginForm" class="form active" autocomplete="on">
+            <div class="field">
+                <label for="loginEmail">Email</label>
+                <div class="input-wrap">
+                    <input type="email" id="loginEmail" placeholder="name@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="loginPassword">Mật khẩu</label>
+                <div class="input-wrap">
+                    <input type="password" id="loginPassword" class="has-toggle" placeholder="Nhập mật khẩu" required>
+                    <button type="button" class="toggle-pw" data-target="loginPassword" aria-label="Hiện mật khẩu">
+                        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="loginBtn">Đăng nhập</button>
+        </form>
+
+        <!-- FORM ĐĂNG KÝ -->
+        <form id="registerForm" class="form" autocomplete="off">
+            <div class="field">
+                <label for="regName">Họ tên</label>
+                <div class="input-wrap">
+                    <input type="text" id="regName" placeholder="Nguyễn Văn A" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="regEmail">Email</label>
+                <div class="input-wrap">
+                    <input type="email" id="regEmail" placeholder="name@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="regPassword">Mật khẩu</label>
+                <div class="input-wrap">
+                    <input type="password" id="regPassword" class="has-toggle" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
+                    <button type="button" class="toggle-pw" data-target="regPassword" aria-label="Hiện mật khẩu">
+                        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="regConfirm">Nhập lại mật khẩu</label>
+                <div class="input-wrap">
+                    <input type="password" id="regConfirm" placeholder="Xác nhận mật khẩu" minlength="6" required>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="registerBtn">Tạo tài khoản</button>
+        </form>
+
+        <div id="msgBox" class="msg"></div>
+    </div>
+
+    <script type="module">
+        import { db } from "./data.js";
+
+        const TaiKhoan = db.table("TaiKhoan");
+        const SESSION_KEY = "user_session";
+
+        // Nếu đã đăng nhập thì chuyển thẳng về trang chủ
+        if (localStorage.getItem(SESSION_KEY)) {
+            window.location.replace("./index.html");
+        }
+
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+        const loginBtn = document.getElementById("loginBtn");
+        const registerBtn = document.getElementById("registerBtn");
+        const msgBox = document.getElementById("msgBox");
+
+        function showMsg(text, type = "error") {
+            msgBox.textContent = text;
+            msgBox.className = `msg ${type}`;
+        }
+
+        function clearMsg() {
+            msgBox.className = "msg";
+            msgBox.textContent = "";
+        }
+
+        function switchTab(tab) {
+            clearMsg();
+            tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+            loginForm.classList.toggle("active", tab === "login");
+            registerForm.classList.toggle("active", tab === "register");
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        // Ẩn / hiện mật khẩu
+        document.querySelectorAll(".toggle-pw").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const input = document.getElementById(btn.dataset.target);
+                input.type = input.type === "password" ? "text" : "password";
+            });
+        });
+
+        // ================= ĐĂNG NHẬP =================
+        // Cột sheet TaiKhoan: A=ID, B=NgayTao, C=Email, D=Password, E=HoTen, F=Role
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearMsg();
+
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const password = document.getElementById("loginPassword").value;
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Đang kiểm tra...";
+
+            try {
+                const res = await TaiKhoan.check({ C: email, D: password });
+
+                if (!res.exists || !res.matched_data?.length) {
+                    throw new Error("Email hoặc mật khẩu không chính xác");
+                }
+
+                const u = res.matched_data[0];
+                const session = {
+                    id: u.A,
+                    ngayTao: u.B,
+                    email: u.C,
+                    hoTen: u.E,
+                    role: u.F || "user",
+                };
+
+                localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                showMsg(`Chào mừng ${session.hoTen || session.email}!`, "success");
+                setTimeout(() => window.location.replace("./index.html"), 500);
+            } catch (err) {
+                showMsg(err.message || "Đăng nhập thất bại");
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = "Đăng nhập";
+            }
+        });
+
+        // ================= ĐĂNG KÝ =================
+        registerForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearMsg();
+
+            const hoTen = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+            const password = document.getElementById("regPassword").value;
+            const confirm = document.getElementById("regConfirm").value;
+
+            if (password !== confirm) {
+                return showMsg("Mật khẩu nhập lại không khớp");
+            }
+
+            registerBtn.disabled = true;
+            registerBtn.textContent = "Đang tạo tài khoản...";
+
+            try {
+                // Kiểm tra trùng Email ở cột C
+                const check = await TaiKhoan.check({ C: email });
+                if (check.exists) {
+                    throw new Error("Email này đã được đăng ký");
+                }
+
+                // Tự sinh A (ID) và B (NgayTao) bằng addWithId
+                await TaiKhoan.addWithId(
+                    { C: email, D: password, E: hoTen, F: "user" },
+                    { returnData: false }
+                );
+
+                registerForm.reset();
+                switchTab("login");
+                document.getElementById("loginEmail").value = email;
+                showMsg("Đăng ký thành công! Hãy đăng nhập.", "success");
+            } catch (err) {
+                showMsg(err.message || "Đăng ký thất bại");
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = "Tạo tài khoản";
+            }
+        });
+    </script>
+</body>
+</html>
