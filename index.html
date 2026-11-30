@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test data.js</title>
+</head>
+<body>
+  <pre id="out">Đang chạy test...</pre>
+
+  <script type="module">
+    import { db } from "data.js";
+
+    const out = document.getElementById("out");
+    const log = (label, data) => {
+      out.textContent += `\n\n[${label}]\n` + JSON.stringify(data, null, 2);
+    };
+
+    (async () => {
+      try {
+        // Đổi "TestSheet" thành tên tab có thật trong Google Sheet của bạn
+        const sheet = db.table("TestSheet");
+
+        // 1. Thêm dòng mới tự sinh ID (cột A = ID, cột B = Giờ/Ngày)
+        const added = await sheet.addWithId({ C: "Test GitHub", D: "100" });
+        const newId = added.created_ids[0];
+        log("1. Đã thêm ID", newId);
+
+        // 2. Sửa cột D theo ID vừa tạo
+        await sheet.editById(newId, { D: "200" });
+        log("2. Đã sửa D -> 200", { id: newId });
+
+        // 3. Kiểm tra dòng vừa sửa
+        const checked = await sheet.check({ A: newId });
+        log("3. Kết quả check", checked.matched_data);
+
+        // 4. Xóa dòng test cho sạch bảng (bỏ comment nếu muốn giữ lại xem)
+        // await sheet.deleteById(newId);
+        // log("4. Đã xóa dòng test", { id: newId });
+      } catch (err) {
+        log("LỖI", err.message);
+      }
+    })();
+  </script>
+</body>
+</html>
