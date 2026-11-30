@@ -8,7 +8,7 @@
   <pre id="out">Đang chạy test...</pre>
 
   <script type="module">
-    import { db } from "data.js";
+    import { db } from "./data.js";
 
     const out = document.getElementById("out");
     const log = (label, data) => {
@@ -17,25 +17,25 @@
 
     (async () => {
       try {
-        // Đổi "TestSheet" thành tên tab có thật trong Google Sheet của bạn
-        const sheet = db.table("TestSheet");
+        // Đổi "Sheet1" thành tên tab có thật trong Google Sheet của bạn
+        const sheet = db.table("Sheet1");
 
-        // 1. Thêm dòng mới tự sinh ID (cột A = ID, cột B = Giờ/Ngày)
+        // 1. Thêm dòng mới tự sinh ID (cột A = ID, cột B = Timestamp)
         const added = await sheet.addWithId({ C: "Test GitHub", D: "100" });
         const newId = added.created_ids[0];
-        log("1. Đã thêm ID", newId);
+        log("1. Đã thêm", { id: newId, message: added.message });
 
-        // 2. Sửa cột D theo ID vừa tạo
+        // 2. Sửa cột D theo ID
         await sheet.editById(newId, { D: "200" });
         log("2. Đã sửa D -> 200", { id: newId });
 
-        // 3. Kiểm tra dòng vừa sửa
+        // 3. Kiểm tra lại dữ liệu
         const checked = await sheet.check({ A: newId });
         log("3. Kết quả check", checked.matched_data);
 
-        // 4. Xóa dòng test cho sạch bảng (bỏ comment nếu muốn giữ lại xem)
-        // await sheet.deleteById(newId);
-        // log("4. Đã xóa dòng test", { id: newId });
+        // 4. Xóa dòng test
+        await sheet.deleteById(newId);
+        log("4. Đã xóa dòng test", { id: newId });
       } catch (err) {
         log("LỖI", err.message);
       }
