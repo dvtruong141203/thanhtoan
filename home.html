@@ -260,6 +260,7 @@
             border: none;
             background: var(--accent-grad);
             color: #ffffff;
+            text-decoration: none;
             font-family: inherit;
             font-size: 13px;
             font-weight: 600;
@@ -697,7 +698,7 @@
             width: 14px;
         }
 
-        /* ================= MODAL CHUNG (ĐĂNG XUẤT & NẠP TIỀN) ================= */
+        /* ================= HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -717,51 +718,37 @@
 
         .modal-box {
             width: 100%;
-            max-width: 320px;
-            max-height: 90dvh;
-            overflow-y: auto;
+            max-width: 310px;
             padding: 20px 18px 18px;
-            border-radius: 22px;
+            border-radius: 20px;
             background: var(--panel);
             border: 1px solid var(--border-hi);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             text-align: center;
             transform: scale(0.94);
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-            scrollbar-width: none;
         }
-        .modal-box::-webkit-scrollbar { display: none; }
         .modal-backdrop.open .modal-box { transform: scale(1); }
-        .modal-box.wide { max-width: 390px; text-align: left; }
-
-        .modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
 
         .modal-title {
             font-size: 16px;
             font-weight: 700;
             color: var(--text-1);
+            margin-bottom: 6px;
         }
-
         .modal-desc {
             font-size: 13px;
             color: var(--text-2);
             line-height: 1.45;
-            margin: 6px 0 18px;
+            margin-bottom: 18px;
         }
-
         .modal-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
-
         .modal-btn {
-            height: 40px;
+            height: 39px;
             border-radius: 11px;
             border: 1px solid var(--border);
             background: var(--surface);
@@ -780,159 +767,6 @@
             color: #ffffff;
             box-shadow: 0 6px 16px rgba(244, 63, 94, 0.32);
         }
-        .modal-btn.primary {
-            border: none;
-            background: var(--accent-grad);
-            color: #ffffff;
-            width: 100%;
-            height: 44px;
-            border-radius: 13px;
-            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.24);
-        }
-        .modal-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        /* Form Nạp tiền */
-        .field-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-2);
-            margin-bottom: 7px;
-        }
-
-        .bank-list {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .bank-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 10px;
-            border-radius: 12px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            cursor: pointer;
-            transition: border-color 0.18s ease, background 0.18s ease;
-        }
-        .bank-item.selected {
-            background: var(--accent-soft);
-            border-color: var(--accent);
-        }
-        .bank-item img {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-            border-radius: 6px;
-            background: #ffffff;
-            padding: 2px;
-            flex-shrink: 0;
-        }
-        .bank-item span {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-1);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .amount-input {
-            width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: rgba(2, 6, 18, 0.55);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 16px;
-            font-weight: 700;
-            outline: none;
-            margin-bottom: 10px;
-        }
-        .amount-input:focus { border-color: var(--accent); }
-
-        .quick-amounts {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-        .quick-btn {
-            height: 32px;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-2);
-            font-family: inherit;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .quick-btn:hover { background: var(--surface-hover); color: var(--text-1); }
-
-        /* Màn hình QR */
-        .qr-wrap {
-            background: #ffffff;
-            padding: 10px;
-            border-radius: 16px;
-            width: 220px;
-            margin: 0 auto 14px;
-        }
-        .qr-wrap img { width: 100%; display: block; border-radius: 8px; }
-
-        .info-rows {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .info-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 9px 11px;
-            border-radius: 11px;
-            background: var(--surface);
-            font-size: 12.5px;
-        }
-        .info-row .k { color: var(--text-2); flex-shrink: 0; }
-        .info-row .v {
-            color: var(--text-1);
-            font-weight: 600;
-            text-align: right;
-            word-break: break-all;
-        }
-        .copy-tag {
-            margin-left: 6px;
-            padding: 3px 7px;
-            border-radius: 6px;
-            border: none;
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .topup-msg {
-            display: none;
-            margin-top: 10px;
-            padding: 9px 11px;
-            border-radius: 10px;
-            font-size: 12px;
-            text-align: center;
-        }
-        .topup-msg.error { display: block; background: rgba(244, 63, 94, 0.14); color: #fb7185; }
-        .topup-msg.success { display: block; background: rgba(52, 211, 153, 0.14); color: #34d399; }
-        .hidden { display: none !important; }
     </style>
 </head>
 <body>
@@ -967,9 +801,9 @@
                         <div class="user-balance" id="sidebarBalance">0 đ</div>
                     </div>
                     <div class="user-actions">
-                        <button id="sidebarTopupBtn" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
+                        <a href="./thanhtoan.html" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
                             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        </button>
+                        </a>
                         <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
                             <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                         </a>
@@ -1019,10 +853,10 @@
                             <div class="wallet-label">Số dư hiện tại</div>
                             <div class="wallet-balance" id="homeBalance">0 đ</div>
                         </div>
-                        <button type="button" id="openTopupBtn" class="topup-btn">
+                        <a href="./thanhtoan.html" class="topup-btn">
                             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             <span>Nạp tiền</span>
-                        </button>
+                        </a>
                     </div>
 
                     <div class="grid-scroll">
@@ -1046,7 +880,7 @@
         </main>
     </div>
 
-    <!-- MODAL XÁC NHẬN ĐĂNG XUẤT -->
+    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT -->
     <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-title">Đăng xuất?</div>
@@ -1058,81 +892,6 @@
         </div>
     </div>
 
-    <!-- MODAL NẠP TIỀN -->
-    <div id="topupModal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-box wide">
-            <div class="modal-head">
-                <div class="modal-title">Nạp tiền vào tài khoản</div>
-                <button type="button" id="closeTopupBtn" class="icon-btn" aria-label="Đóng">
-                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-
-            <!-- BƯỚC 1: CHỌN NGÂN HÀNG & SỐ TIỀN -->
-            <div id="topupStep1">
-                <label class="field-label">Chọn ngân hàng</label>
-                <div id="bankList" class="bank-list">
-                    <div style="grid-column:1/-1;font-size:12.5px;color:var(--text-2);">Đang tải danh sách ngân hàng...</div>
-                </div>
-
-                <label class="field-label" for="topupAmount">Số tiền muốn nạp (VNĐ)</label>
-                <input type="number" id="topupAmount" class="amount-input" placeholder="Tối thiểu 10.000" min="10000" step="1000" value="50000">
-
-                <div class="quick-amounts">
-                    <button type="button" class="quick-btn" data-val="50000">50k</button>
-                    <button type="button" class="quick-btn" data-val="100000">100k</button>
-                    <button type="button" class="quick-btn" data-val="200000">200k</button>
-                    <button type="button" class="quick-btn" data-val="500000">500k</button>
-                </div>
-
-                <button type="button" id="createQrBtn" class="modal-btn primary">Tạo mã QR nạp tiền</button>
-            </div>
-
-            <!-- BƯỚC 2: HIỂN THỊ MÃ VIETQR -->
-            <div id="topupStep2" class="hidden">
-                <div class="qr-wrap">
-                    <img id="qrImage" src="" alt="Mã VietQR">
-                </div>
-
-                <div class="info-rows">
-                    <div class="info-row">
-                        <span class="k">Ngân hàng</span>
-                        <span class="v" id="qrBankName"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="k">Chủ tài khoản</span>
-                        <span class="v" id="qrAccName"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="k">Số tài khoản</span>
-                        <span class="v">
-                            <span id="qrStk"></span>
-                            <button type="button" class="copy-tag" data-copy="qrStk">Chép</button>
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="k">Số tiền</span>
-                        <span class="v" id="qrAmount" style="color:var(--live);"></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="k">Nội dung CK</span>
-                        <span class="v">
-                            <span id="qrContent" style="color:var(--accent);"></span>
-                            <button type="button" class="copy-tag" data-copy="qrContent">Chép</button>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="modal-actions">
-                    <button type="button" id="backTopupBtn" class="modal-btn">Tạo lại</button>
-                    <button type="button" id="checkBalanceBtn" class="modal-btn primary" style="height:40px;">Kiểm tra số dư</button>
-                </div>
-            </div>
-
-            <div id="topupMsg" class="topup-msg"></div>
-        </div>
-    </div>
-
     <script type="module">
         import { db } from "./data.js";
 
@@ -1141,8 +900,6 @@
 
         const HomeSheet = db.table("Home");
         const TaiKhoanSheet = db.table("TaiKhoan");
-        const NganHangSheet = db.table("Ngân hàng");
-        const ThanhToanSheet = db.table("Thanh toán");
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
 
@@ -1345,10 +1102,10 @@
 
         function hasPermission(colC) {
             const userRole = (userSession?.role || "user").toString().trim().toLowerCase();
-            if (userRole === "admin") return true; // Admin xem được tất cả
+            if (userRole === "admin") return true;
 
             const raw = (colC || "").toString().trim().toLowerCase();
-            if (!raw || raw === "all") return true; // Để trống hoặc "all" -> mọi người đều xem được
+            if (!raw || raw === "all") return true;
 
             const allowedRoles = raw.split(",").map(r => r.trim()).filter(Boolean);
             return allowedRoles.includes(userRole);
@@ -1369,7 +1126,6 @@
             }
 
             apps.forEach((app, i) => {
-                // Card màn hình chính
                 const card = document.createElement('div');
                 card.className = 'app-card' + (activeUrl === app.url ? ' is-current' : '');
                 card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
@@ -1378,7 +1134,6 @@
                 card.addEventListener('click', () => openApp(app));
                 appGrid.appendChild(card);
 
-                // Item sidebar
                 const li = document.createElement('li');
                 if (activeUrl === app.url) li.classList.add('active');
                 li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
@@ -1458,7 +1213,6 @@
             }
 
             try {
-                // Cập nhật song song số dư/role và danh sách Home
                 await syncUserBalance();
                 const rows = await HomeSheet.getAll();
                 const freshApps = [];
@@ -1497,168 +1251,6 @@
                 if (!silent) setLoadingState(false);
             }
         }
-
-        // ================= CHỨC NĂNG NẠP TIỀN (VIETQR) =================
-        const topupModal = document.getElementById("topupModal");
-        const topupStep1 = document.getElementById("topupStep1");
-        const topupStep2 = document.getElementById("topupStep2");
-        const bankListEl = document.getElementById("bankList");
-        const topupAmountInput = document.getElementById("topupAmount");
-        const createQrBtn = document.getElementById("createQrBtn");
-        const topupMsg = document.getElementById("topupMsg");
-
-        let activeBanks = [];
-        let selectedBank = null;
-
-        function showTopupMsg(text, type = "error") {
-            topupMsg.textContent = text;
-            topupMsg.className = `topup-msg ${type}`;
-        }
-
-        function resetTopupModal() {
-            topupMsg.className = "topup-msg";
-            topupStep1.classList.remove("hidden");
-            topupStep2.classList.add("hidden");
-        }
-
-        async function openTopupModal() {
-            toggleSidebar(true);
-            resetTopupModal();
-            topupModal.classList.add("open");
-
-            if (activeBanks.length) return;
-            bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-2);">Đang tải ngân hàng...</div>`;
-
-            try {
-                const rows = await NganHangSheet.getAll();
-                activeBanks = rows
-                    .filter(r => (r.F || "").toString().trim().toLowerCase() === "hoạt động")
-                    .map(r => ({
-                        id: r.A,
-                        name: r.B,
-                        bin: r.C,
-                        stk: r.D,
-                        chuTk: r.E,
-                        logo: r.G
-                    }));
-
-                if (!activeBanks.length) {
-                    bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:#fb7185;">Hiện chưa có ngân hàng nào hoạt động.</div>`;
-                    return;
-                }
-
-                selectedBank = activeBanks[0];
-                renderBanks();
-            } catch (err) {
-                bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:#fb7185;">Lỗi tải ngân hàng: ${err.message}</div>`;
-            }
-        }
-
-        function renderBanks() {
-            bankListEl.innerHTML = "";
-            activeBanks.forEach(bank => {
-                const div = document.createElement("div");
-                div.className = "bank-item" + (selectedBank?.id === bank.id ? " selected" : "");
-                div.innerHTML = `${bank.logo ? `<img src="${bank.logo}" alt="">` : ""}<span></span>`;
-                div.querySelector("span").textContent = bank.name;
-                div.addEventListener("click", () => {
-                    selectedBank = bank;
-                    renderBanks();
-                });
-                bankListEl.appendChild(div);
-            });
-        }
-
-        document.getElementById("openTopupBtn").addEventListener("click", openTopupModal);
-        document.getElementById("sidebarTopupBtn").addEventListener("click", openTopupModal);
-        document.getElementById("closeTopupBtn").addEventListener("click", () => topupModal.classList.remove("open"));
-        topupModal.addEventListener("click", (e) => {
-            if (e.target === topupModal) topupModal.classList.remove("open");
-        });
-
-        document.querySelectorAll(".quick-btn").forEach(btn => {
-            btn.addEventListener("click", () => { topupAmountInput.value = btn.dataset.val; });
-        });
-
-        document.getElementById("backTopupBtn").addEventListener("click", resetTopupModal);
-
-        createQrBtn.addEventListener("click", async () => {
-            topupMsg.className = "topup-msg";
-            if (!selectedBank) return showTopupMsg("Vui lòng chọn ngân hàng");
-
-            const amount = parseInt(topupAmountInput.value, 10);
-            if (isNaN(amount) || amount < 10000) {
-                return showTopupMsg("Số tiền nạp tối thiểu là 10.000 đ");
-            }
-
-            createQrBtn.disabled = true;
-            createQrBtn.textContent = "Đang tạo mã QR...";
-
-            try {
-                // Ghi giao dịch vào sheet Thanh toán (A=Mã GD tự sinh, B=Thời gian tạo tự sinh)
-                const content = `NAP ${userSession.id}`;
-                const res = await ThanhToanSheet.addWithId(
-                    {
-                        C: String(amount),
-                        D: content,
-                        E: "Chờ thanh toán",
-                        F: "",
-                        G: userSession.id
-                    },
-                    { returnData: false }
-                );
-
-                const maGd = res.created_ids?.[0] || "";
-                const finalContent = maGd ? `NAP ${maGd}` : content;
-
-                const qrUrl = `https://img.vietqr.io/image/${selectedBank.bin}-${selectedBank.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(finalContent)}&accountName=${encodeURIComponent(selectedBank.chuTk)}`;
-
-                document.getElementById("qrImage").src = qrUrl;
-                document.getElementById("qrBankName").textContent = selectedBank.name;
-                document.getElementById("qrAccName").textContent = selectedBank.chuTk;
-                document.getElementById("qrStk").textContent = selectedBank.stk;
-                document.getElementById("qrAmount").textContent = formatVND(amount);
-                document.getElementById("qrContent").textContent = finalContent;
-
-                topupStep1.classList.add("hidden");
-                topupStep2.classList.remove("hidden");
-            } catch (err) {
-                showTopupMsg(err.message || "Không thể tạo giao dịch nạp tiền");
-            } finally {
-                createQrBtn.disabled = false;
-                createQrBtn.textContent = "Tạo mã QR nạp tiền";
-            }
-        });
-
-        // Sao chép nhanh STK / Nội dung CK
-        document.querySelectorAll(".copy-tag").forEach(btn => {
-            btn.addEventListener("click", async () => {
-                const text = document.getElementById(btn.dataset.copy)?.textContent || "";
-                if (!text) return;
-                try {
-                    await navigator.clipboard.writeText(text);
-                    const old = btn.textContent;
-                    btn.textContent = "Đã chép";
-                    setTimeout(() => { btn.textContent = old; }, 1200);
-                } catch {}
-            });
-        });
-
-        // Kiểm tra lại số dư sau khi chuyển khoản
-        document.getElementById("checkBalanceBtn").addEventListener("click", async (e) => {
-            const btn = e.currentTarget;
-            btn.disabled = true;
-            btn.textContent = "Đang kiểm tra...";
-            const oldBal = userSession.soDu || 0;
-            await syncUserBalance();
-            btn.disabled = false;
-            btn.textContent = "Kiểm tra số dư";
-            if ((userSession.soDu || 0) > oldBal) {
-                showTopupMsg(`Nạp tiền thành công! Số dư mới: ${formatVND(userSession.soDu)}`, "success");
-            } else {
-                showTopupMsg("Hệ thống chưa ghi nhận biến động mới, vui lòng thử lại sau vài giây.", "error");
-            }
-        });
 
         refreshHomeBtn.addEventListener('click', () => syncAllData({ silent: false }));
         refreshSidebarBtn.addEventListener('click', () => syncAllData({ silent: false }));
