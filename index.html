@@ -93,7 +93,7 @@
             background: #ffffff;
         }
 
-        /* ================= MÀN HÌNH CHÍNH GỌN GÀNG ================= */
+        /* ================= MÀN HÌNH CHÍNH ================= */
         .home-screen {
             position: absolute;
             inset: 0;
@@ -171,6 +171,12 @@
             flex-shrink: 0;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .icon-btn {
             width: 32px;
             height: 32px;
@@ -203,9 +209,14 @@
             stroke-linejoin: round;
         }
         .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
+        .icon-btn.danger:hover {
+            color: #fb7185;
+            border-color: rgba(244, 63, 94, 0.35);
+            background: rgba(244, 63, 94, 0.12);
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Ô tìm kiếm gọn */
+        /* Ô tìm kiếm */
         .search-bar {
             display: flex;
             align-items: center;
@@ -263,7 +274,7 @@
         }
         .clear-btn.show { display: flex; }
 
-        /* Lưới thẻ ứng dụng gọn mắt */
+        /* Lưới ứng dụng */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
@@ -331,10 +342,7 @@
             transition: background 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .app-card:hover .card-dot {
-            background: rgba(226, 232, 240, 0.7);
-        }
-
+        .app-card:hover .card-dot { background: rgba(226, 232, 240, 0.7); }
         .app-card.is-current .card-dot {
             background: var(--accent);
             box-shadow: 0 0 8px var(--accent);
@@ -352,9 +360,7 @@
             overflow: hidden;
         }
 
-        .app-card.is-current .card-title {
-            color: #ffffff;
-        }
+        .app-card.is-current .card-title { color: #ffffff; }
 
         /* Thanh quay lại trang đang mở */
         .resume-pill {
@@ -398,7 +404,7 @@
             color: #7dd3fc;
         }
 
-        /* Skeleton tải dữ liệu */
+        /* Skeleton & trạng thái */
         .skel-card {
             height: 54px;
             border-radius: 14px;
@@ -505,9 +511,7 @@
             border-radius: 9px;
         }
 
-        .sidebar-search {
-            padding: 0 10px 8px 10px;
-        }
+        .sidebar-search { padding: 0 10px 8px 10px; }
 
         .sidebar-search input {
             width: 100%;
@@ -581,15 +585,50 @@
 
         .web-list li.active .list-name { color: #ffffff; }
 
-        /* Chân menu - Cài đặt PWA */
+        /* Chân menu - Tài khoản & PWA */
         .sidebar-footer {
-            display: none;
-            padding: 8px 10px 10px 10px;
+            padding: 9px 10px 10px 10px;
             border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
-        .sidebar-footer.visible { display: block; }
+
+        .user-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .user-info {
+            min-width: 0;
+            flex-grow: 1;
+        }
+
+        .user-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-email {
+            font-size: 11px;
+            color: var(--text-3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         #installAppBtn {
+            display: none;
             width: 100%;
             background: var(--accent-grad);
             color: #ffffff;
@@ -603,9 +642,10 @@
             cursor: pointer;
             transition: transform 0.15s ease;
         }
+        #installAppBtn.visible { display: block; }
         #installAppBtn:active { transform: scale(0.97); }
 
-        /* ================= NÚT TRỢ LÝ ẢO GỌN NHẸ ================= */
+        /* ================= NÚT TRỢ LÝ ẢO ================= */
         .fab-btn {
             position: fixed;
             top: 0;
@@ -693,7 +733,16 @@
 
             <ul class="web-list" id="webList"></ul>
 
-            <div class="sidebar-footer" id="installFooter">
+            <div class="sidebar-footer">
+                <div class="user-bar">
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Người dùng</div>
+                        <div class="user-email" id="userEmail"></div>
+                    </div>
+                    <button id="logoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
+                        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
                 <button id="installAppBtn">Cài Đặt Ứng Dụng</button>
             </div>
         </aside>
@@ -716,9 +765,14 @@
                                 <span id="homeCount">...</span>
                             </span>
                         </div>
-                        <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
-                            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                        </button>
+                        <div class="header-actions">
+                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
+                                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                            </button>
+                            <button id="homeLogoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
+                                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            </button>
+                        </div>
                     </header>
 
                     <div class="search-bar">
@@ -751,6 +805,24 @@
     <script type="module">
         import { db } from "./data.js";
 
+        // ================= KIỂM TRA ĐĂNG NHẬP =================
+        const SESSION_KEY = "user_session";
+        const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!userSession) {
+            window.location.replace("./auth.html");
+        } else {
+            document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
+            document.getElementById("userEmail").textContent = userSession.email || "";
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            window.location.replace("./auth.html");
+        }
+
+        document.getElementById("logoutBtn").addEventListener("click", logout);
+        document.getElementById("homeLogoutBtn").addEventListener("click", logout);
+
         const HomeSheet = db.table("Home");
 
         let allApps = [];
@@ -766,13 +838,12 @@
         }
 
         let deferredPrompt;
-        const installFooter = document.getElementById('installFooter');
         const installBtn = document.getElementById('installAppBtn');
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            installFooter.classList.add('visible');
+            installBtn.classList.add('visible');
         });
 
         installBtn.addEventListener('click', async () => {
@@ -780,11 +851,11 @@
             deferredPrompt.prompt();
             await deferredPrompt.userChoice;
             deferredPrompt = null;
-            installFooter.classList.remove('visible');
+            installBtn.classList.remove('visible');
         });
 
         window.addEventListener('appinstalled', () => {
-            installFooter.classList.remove('visible');
+            installBtn.classList.remove('visible');
         });
 
         // ================= NÚT TRỢ LÝ ẢO (SNAP-TO-EDGE) =================
@@ -936,7 +1007,7 @@
             requestAnimationFrame(() => { iframe.src = activeUrl; });
         });
 
-        // ================= DỮ LIỆU GOOGLE SHEETS (data.js -> Home A, B) =================
+        // ================= DỮ LIỆU GOOGLE SHEETS (Home A, B) =================
         const appGrid = document.getElementById('appGrid');
         const webList = document.getElementById('webList');
         const homeCount = document.getElementById('homeCount');
@@ -1093,7 +1164,7 @@
 
         refreshHomeBtn.addEventListener('click', loadAppData);
         refreshSidebarBtn.addEventListener('click', loadAppData);
-        loadAppData();
+        if (userSession) loadAppData();
     </script>
 </body>
 </html>
