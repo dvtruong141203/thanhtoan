@@ -2,12 +2,15 @@ const CONFIG = {
   url: "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec",
   apiKey: "DINH_TRUONG_2K3",
   timeout: 15000,
+  retries: 1,
 };
 
-export function createSheetClient(customConfig = {}) {
-  const { url, apiKey, timeout } = { ...CONFIG, ...customConfig };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  async function post(payload) {
+export function createSheetClient(customConfig = {}) {
+  const { url, apiKey, timeout, retries } = { ...CONFIG, ...customConfig };
+
+  async function post(payload, attempt = 0) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeout);
 
@@ -20,12 +23,39 @@ export function createSheetClient(customConfig = {}) {
         body: JSON.stringify({ ...payload, api_key: apiKey }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (json.status === "error") throw new Error(json.message);
+      if (!res.ok) {
+        throw new Error(`Lỗi HTTP ${res.status}`);
+      }
+
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(
+          "Phản hồi không phải JSON (kiểm tra quyền Web App: Who has access = Anyone)"
+        );
+      }
+
+      if (json.status === "error") {
+        throw new Error(json.message || "Lỗi xử lý tại Google Apps Script");
+      }
+
       return json;
     } catch (e) {
-      throw e.name === "AbortError" ? new Error("Quá thời gian chờ") : e;
+      if (e.name === "AbortError") {
+        throw new Error(`Quá thời gian chờ (${timeout / 1000}s)`);
+      }
+      if (attempt < retries && e instanceof TypeError) {
+        await sleep(600);
+        return post(payload, attempt + 1);
+      }
+      if (e instanceof TypeError) {
+        throw new Error(
+          "Không kết nối được tới máy chủ (kiểm tra mạng, URL /exec hoặc quyền Anyone)"
+        );
+      }
+      throw e;
     } finally {
       clearTimeout(timer);
     }
