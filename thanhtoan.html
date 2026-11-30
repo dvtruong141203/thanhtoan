@@ -8,14 +8,14 @@
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(16, 21, 36, 0.62);
-            --field: rgba(255, 255, 255, 0.048);
-            --field-focus: rgba(255, 255, 255, 0.085);
+            --card: rgba(15, 20, 35, 0.66);
+            --field: rgba(255, 255, 255, 0.045);
+            --field-hi: rgba(255, 255, 255, 0.085);
             --hairline: rgba(255, 255, 255, 0.065);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
@@ -23,9 +23,13 @@
             --accent: #38bdf8;
             --accent-soft: rgba(56, 189, 248, 0.14);
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --cake-grad: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(99, 102, 241, 0.16));
             --ok: #34d399;
-            --warn: #f59e0b;
+            --ok-soft: rgba(52, 211, 153, 0.12);
+            --warn: #fbbf24;
+            --warn-soft: rgba(251, 191, 36, 0.12);
             --err: #fb7185;
+            --err-soft: rgba(244, 63, 94, 0.12);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -45,8 +49,9 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(60% 45% at 15% 5%, rgba(56, 189, 248, 0.15), transparent 65%),
-                radial-gradient(50% 45% at 90% 90%, rgba(99, 102, 241, 0.16), transparent 68%);
+                radial-gradient(60% 45% at 15% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+                radial-gradient(50% 45% at 90% 15%, rgba(236, 72, 153, 0.1), transparent 60%),
+                radial-gradient(55% 45% at 85% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
         }
 
         .wrap {
@@ -55,13 +60,13 @@
             width: 100%;
             max-width: 440px;
             margin: 0 auto;
-            padding: calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+            padding: calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        /* Header */
+        /* ================= HEADER ================= */
         .top-bar {
             display: flex;
             align-items: center;
@@ -73,23 +78,24 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            height: 36px;
-            padding: 0 12px;
-            border-radius: 12px;
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 13px;
             background: var(--field);
             color: var(--text-1);
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
-            transition: background 0.18s ease;
+            transition: background 0.18s ease, transform 0.14s ease;
         }
-        .back-btn:hover { background: var(--field-focus); }
+        .back-btn:hover { background: var(--field-hi); }
+        .back-btn:active { transform: scale(0.96); }
         .back-btn svg {
             width: 16px;
             height: 16px;
             stroke: currentColor;
             fill: none;
-            stroke-width: 2;
+            stroke-width: 2.1;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
@@ -97,102 +103,133 @@
         .balance-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 36px;
-            padding: 0 13px;
-            border-radius: 12px;
-            background: rgba(52, 211, 153, 0.1);
+            gap: 7px;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 13px;
+            background: var(--ok-soft);
             color: var(--ok);
             font-size: 13px;
             font-weight: 700;
         }
+        .balance-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
 
-        /* Thẻ chính */
+        /* ================= THẺ KÍNH MỜ ================= */
         .card {
             padding: 22px 18px;
-            border-radius: 24px;
+            border-radius: 26px;
             background: var(--card);
-            backdrop-filter: blur(32px) saturate(160%);
-            -webkit-backdrop-filter: blur(32px) saturate(160%);
+            backdrop-filter: blur(36px) saturate(170%);
+            -webkit-backdrop-filter: blur(36px) saturate(170%);
             border: 1px solid var(--hairline);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 4px;
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .card-sub {
-            font-size: 12.5px;
-            color: var(--text-2);
+
+        /* Thẻ ngân hàng Cake */
+        .bank-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 18px;
+            background: var(--cake-grad);
             margin-bottom: 18px;
         }
-
-        /* Thông tin ngân hàng Cake */
-        .bank-badge {
+        .bank-left {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 14px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(99, 102, 241, 0.12));
-            margin-bottom: 16px;
+            min-width: 0;
         }
-        .bank-badge img {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+        .bank-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
             background: #ffffff;
-            padding: 3px;
+            padding: 4px;
             object-fit: contain;
             flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         }
         .bank-meta { min-width: 0; }
-        .bank-name { font-size: 14px; font-weight: 700; color: var(--text-1); }
-        .bank-acc { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+        .bank-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+        .bank-sub {
+            font-size: 12px;
+            color: rgba(248, 250, 252, 0.72);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bank-tag {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
 
-        /* Nhập số tiền */
+        /* ================= BƯỚC 1: NHẬP SỐ TIỀN ================= */
         .field-label {
             display: block;
             font-size: 12px;
             font-weight: 600;
             color: var(--text-2);
-            margin-bottom: 7px;
+            margin-bottom: 8px;
             padding-left: 2px;
         }
 
-        .amount-wrap {
+        .amount-box {
             position: relative;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
         .amount-input {
             width: 100%;
-            height: 50px;
-            padding: 0 54px 0 16px;
-            border-radius: 14px;
+            height: 56px;
+            padding: 0 62px 0 18px;
+            border-radius: 16px;
             border: 1px solid transparent;
             background: var(--field);
-            color: var(--text-1);
+            color: #ffffff;
             font-family: inherit;
-            font-size: 19px;
-            font-weight: 700;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
             outline: none;
             transition: background 0.2s ease, box-shadow 0.2s ease;
         }
         .amount-input:focus {
-            background: var(--field-focus);
+            background: var(--field-hi);
             box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.5);
         }
         .amount-unit {
             position: absolute;
-            right: 14px;
+            right: 16px;
             top: 50%;
             transform: translateY(-50%);
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-3);
             pointer-events: none;
         }
@@ -205,66 +242,112 @@
         }
 
         .quick-btn {
-            height: 36px;
-            border-radius: 11px;
+            height: 38px;
+            border-radius: 12px;
             border: none;
             background: var(--field);
             color: var(--text-2);
             font-family: inherit;
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
         }
-        .quick-btn:hover, .quick-btn.active {
+        .quick-btn:hover { background: var(--field-hi); color: var(--text-1); }
+        .quick-btn.active {
             background: var(--accent-soft);
             color: var(--accent);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
         }
         .quick-btn:active { transform: scale(0.96); }
 
+        /* Nút bấm */
         .btn {
             width: 100%;
-            height: 46px;
+            height: 48px;
             border: none;
-            border-radius: 14px;
+            border-radius: 15px;
             background: var(--grad);
             color: #ffffff;
             font-family: inherit;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.24);
-            transition: transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+            transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
         }
-        .btn:active:not(:disabled) { transform: scale(0.985); }
+        .btn:hover:not(:disabled) { box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35); }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn.ghost {
             background: var(--field);
             color: var(--text-1);
             box-shadow: none;
         }
+        .btn.ghost:hover:not(:disabled) { background: var(--field-hi); box-shadow: none; }
 
         .btn-row {
             display: grid;
-            grid-template-columns: 1fr 1.4fr;
+            grid-template-columns: 1fr 1.45fr;
             gap: 9px;
-            margin-top: 14px;
+            margin-top: 16px;
         }
 
-        /* Màn hình QR */
-        .qr-box {
-            background: #ffffff;
-            width: 230px;
-            padding: 10px;
-            border-radius: 18px;
-            margin: 4px auto 16px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        .spinner {
+            display: none;
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
         }
-        .qr-box img { width: 100%; display: block; border-radius: 10px; }
+        .btn.loading .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ================= BƯỚC 2: HIỂN THỊ QR ================= */
+        .status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: var(--warn-soft);
+            color: var(--warn);
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--warn);
+            animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        .qr-frame {
+            width: 236px;
+            margin: 0 auto 16px;
+            padding: 12px;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+        }
+        .qr-frame img {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+        }
 
         .info-list {
             display: flex;
@@ -276,8 +359,8 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 10px 12px;
-            border-radius: 12px;
+            padding: 11px 13px;
+            border-radius: 13px;
             background: var(--field);
             font-size: 13px;
         }
@@ -287,41 +370,48 @@
             font-weight: 600;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             text-align: right;
             word-break: break-all;
         }
         .copy-btn {
-            padding: 4px 8px;
-            border-radius: 7px;
+            padding: 4px 9px;
+            border-radius: 8px;
             border: none;
             background: var(--accent-soft);
             color: var(--accent);
             font-family: inherit;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
+            transition: background 0.16s ease, transform 0.12s ease;
         }
+        .copy-btn:active { transform: scale(0.94); }
 
         .msg {
             display: none;
-            margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 12px;
+            margin-top: 14px;
+            padding: 11px 13px;
+            border-radius: 13px;
             font-size: 12.5px;
+            font-weight: 500;
             text-align: center;
             line-height: 1.45;
         }
-        .msg.error { display: block; background: rgba(244, 63, 94, 0.14); color: var(--err); }
-        .msg.success { display: block; background: rgba(52, 211, 153, 0.14); color: var(--ok); }
+        .msg.error { display: block; background: var(--err-soft); color: var(--err); }
+        .msg.success { display: block; background: var(--ok-soft); color: var(--ok); }
 
-        /* Lịch sử gần đây */
-        .hist-title {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 10px;
+        /* ================= LỊCH SỬ GIAO DỊCH ================= */
+        .hist-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
         }
+        .hist-title { font-size: 14.5px; font-weight: 700; }
+        .hist-sub { font-size: 11.5px; color: var(--text-3); }
+
         .hist-list {
             display: flex;
             flex-direction: column;
@@ -332,23 +422,44 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 10px 12px;
-            border-radius: 13px;
+            padding: 11px 13px;
+            border-radius: 14px;
             background: var(--field);
         }
         .hist-left { min-width: 0; }
-        .hist-code { font-size: 13px; font-weight: 600; color: var(--text-1); }
-        .hist-time { font-size: 11px; color: var(--text-3); margin-top: 2px; }
-        .hist-right { text-align: right; flex-shrink: 0; }
-        .hist-amount { font-size: 13px; font-weight: 700; color: var(--text-1); }
-        .hist-status {
-            display: inline-block;
-            margin-top: 2px;
+        .hist-code {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hist-time {
             font-size: 11px;
+            color: var(--text-3);
+            margin-top: 3px;
+        }
+        .hist-right { text-align: right; flex-shrink: 0; }
+        .hist-amount {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+        .hist-badge {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
             font-weight: 600;
+            background: var(--warn-soft);
             color: var(--warn);
         }
-        .hist-status.done { color: var(--ok); }
+        .hist-badge.done {
+            background: var(--ok-soft);
+            color: var(--ok);
+        }
 
         .hidden { display: none !important; }
     </style>
@@ -358,31 +469,35 @@
     <div class="bg-glow"></div>
 
     <div class="wrap">
+        <!-- HEADER -->
         <div class="top-bar">
             <a href="./home.html" class="back-btn">
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Trang chủ</span>
             </a>
-            <div class="balance-pill" id="balanceDisplay">0 đ</div>
+            <div class="balance-pill">
+                <span class="balance-dot"></span>
+                <span id="balanceDisplay">0 đ</span>
+            </div>
         </div>
 
         <!-- KHUNG NẠP TIỀN -->
         <section class="card">
-            <h1 class="card-title">Nạp tiền</h1>
-            <p class="card-sub">Chuyển khoản nhanh qua mã VietQR</p>
-
-            <div class="bank-badge">
-                <img src="https://cdn.vietqr.io/img/CAKE.png" alt="Cake">
-                <div class="bank-meta">
-                    <div class="bank-name">Cake by VPBank</div>
-                    <div class="bank-acc">0342839952 • DINH VIET TRUONG</div>
+            <div class="bank-card">
+                <div class="bank-left">
+                    <img class="bank-logo" src="https://cdn.vietqr.io/img/CAKE.png" alt="Cake">
+                    <div class="bank-meta">
+                        <div class="bank-name">Cake by VPBank</div>
+                        <div class="bank-sub">0342839952 • DINH VIET TRUONG</div>
+                    </div>
                 </div>
+                <span class="bank-tag">VietQR</span>
             </div>
 
-            <!-- BƯỚC 1: NHẬP SỐ TIỀN -->
+            <!-- BƯỚC 1 -->
             <div id="step1">
-                <label class="field-label" for="amountInput">Số tiền muốn nạp</label>
-                <div class="amount-wrap">
+                <label class="field-label" for="amountInput">Nhập số tiền cần nạp</label>
+                <div class="amount-box">
                     <input type="number" id="amountInput" class="amount-input" value="50000" min="10000" step="1000" placeholder="10000">
                     <span class="amount-unit">VNĐ</span>
                 </div>
@@ -396,12 +511,20 @@
                     <button type="button" class="quick-btn" data-val="1000000">1.000.000</button>
                 </div>
 
-                <button type="button" id="createBtn" class="btn">Tạo mã QR thanh toán</button>
+                <button type="button" id="createBtn" class="btn">
+                    <span class="spinner"></span>
+                    <span class="btn-text">Tạo mã QR nạp tiền</span>
+                </button>
             </div>
 
-            <!-- BƯỚC 2: HIỂN THỊ MÃ QR -->
+            <!-- BƯỚC 2 -->
             <div id="step2" class="hidden">
-                <div class="qr-box">
+                <div class="status-banner">
+                    <span class="pulse-dot"></span>
+                    <span>Quét mã QR hoặc chuyển khoản đúng nội dung</span>
+                </div>
+
+                <div class="qr-frame">
                     <img id="qrImg" src="" alt="VietQR Cake">
                 </div>
 
@@ -436,16 +559,22 @@
 
                 <div class="btn-row">
                     <button type="button" id="newOrderBtn" class="btn ghost">Tạo đơn mới</button>
-                    <button type="button" id="checkBtn" class="btn">Kiểm tra thanh toán</button>
+                    <button type="button" id="checkBtn" class="btn">
+                        <span class="spinner"></span>
+                        <span class="btn-text">Kiểm tra thanh toán</span>
+                    </button>
                 </div>
             </div>
 
             <div id="msgBox" class="msg"></div>
         </section>
 
-        <!-- LỊCH SỬ NẠP GẦN ĐÂY -->
+        <!-- LỊCH SỬ GIAO DỊCH -->
         <section class="card">
-            <div class="hist-title">Giao dịch gần đây</div>
+            <div class="hist-head">
+                <div class="hist-title">Giao dịch gần đây</div>
+                <div class="hist-sub">5 đơn mới nhất</div>
+            </div>
             <div id="histList" class="hist-list">
                 <div style="font-size:12.5px;color:var(--text-3);text-align:center;padding:8px 0;">Đang tải...</div>
             </div>
@@ -468,6 +597,16 @@
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
 
+        function formatNow() {
+            const d = new Date();
+            const pad = (x) => String(x).padStart(2, "0");
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function genTransactionId() {
+            return "GD" + Math.floor(100000 + Math.random() * 900000);
+        }
+
         let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession?.id) {
             window.location.replace("./login.html");
@@ -488,6 +627,12 @@
         function showMsg(text, type = "error") {
             msgBox.textContent = text;
             msgBox.className = `msg ${type}`;
+        }
+
+        function setBtnLoading(btn, loading, loadingText, defaultText) {
+            btn.disabled = loading;
+            btn.classList.toggle("loading", loading);
+            btn.querySelector(".btn-text").textContent = loading ? loadingText : defaultText;
         }
 
         // Chọn nhanh mệnh giá
@@ -517,12 +662,13 @@
             } catch {}
         }
 
-        // Tải 5 giao dịch gần nhất của tài khoản
+        // Tải lịch sử giao dịch theo đúng 9 cột A -> I của sheet Thanh toán
+        // A: Mã giao dịch, B: Email, C: ID, D: Họ và tên, E: Thời gian tạo, F: Số tiền, G: Nội dung, H: Trạng thái, I: Thời gian thanh toán
         async function loadHistory() {
             try {
                 const rows = await ThanhToan.getAll();
                 const mine = rows
-                    .filter(r => String(r.G || "").trim() === String(userSession.id))
+                    .filter(r => String(r.C || "").trim() === String(userSession.id))
                     .slice(-5)
                     .reverse();
 
@@ -532,17 +678,17 @@
                 }
 
                 histList.innerHTML = mine.map(r => {
-                    const status = (r.E || "Chờ thanh toán").toString();
+                    const status = (r.H || "Chờ thanh toán").toString();
                     const isDone = /thành công|đã thanh toán|hoàn thành/i.test(status);
                     return `
                         <div class="hist-item">
                             <div class="hist-left">
-                                <div class="hist-code">${r.D || r.A}</div>
-                                <div class="hist-time">${r.B || ""}</div>
+                                <div class="hist-code">${r.G || r.A}</div>
+                                <div class="hist-time">${r.E || ""}</div>
                             </div>
                             <div class="hist-right">
-                                <div class="hist-amount">${formatVND(r.C)}</div>
-                                <div class="hist-status ${isDone ? "done" : ""}">${status}</div>
+                                <div class="hist-amount">${formatVND(r.F)}</div>
+                                <span class="hist-badge ${isDone ? "done" : ""}">${status}</span>
                             </div>
                         </div>
                     `;
@@ -552,7 +698,7 @@
             }
         }
 
-        // Tạo đơn nạp tiền & sinh mã VietQR Cake
+        // Tạo giao dịch mới vào sheet Thanh toán (khớp cột A -> I) & sinh mã VietQR Cake
         createBtn.addEventListener("click", async () => {
             msgBox.className = "msg";
             const amount = parseInt(amountInput.value, 10);
@@ -560,28 +706,26 @@
                 return showMsg("Số tiền nạp tối thiểu là 10.000 đ");
             }
 
-            createBtn.disabled = true;
-            createBtn.textContent = "Đang tạo mã QR...";
+            setBtnLoading(createBtn, true, "Đang tạo mã QR...", "Tạo mã QR nạp tiền");
 
             try {
-                const res = await ThanhToan.addWithId(
+                const maGd = genTransactionId();
+                const content = `NAP ${maGd}`;
+
+                await ThanhToan.add(
                     {
-                        C: String(amount),
-                        D: `NAP ${userSession.id}`,
-                        E: "Chờ thanh toán",
-                        F: "",
-                        G: userSession.id,
+                        A: maGd,
+                        B: userSession.email || "",
+                        C: userSession.id || "",
+                        D: userSession.hoTen || "",
+                        E: formatNow(),
+                        F: String(amount),
+                        G: content,
+                        H: "Chờ thanh toán",
+                        I: "",
                     },
                     { returnData: false }
                 );
-
-                const maGd = res.created_ids?.[0] || "";
-                const content = maGd ? `NAP ${maGd}` : `NAP ${userSession.id}`;
-
-                // Cập nhật lại nội dung CK theo Mã GD vừa sinh
-                if (maGd) {
-                    ThanhToan.editById(maGd, { D: content }, { returnData: false }).catch(() => {});
-                }
 
                 const qrUrl = `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`;
 
@@ -595,8 +739,7 @@
             } catch (err) {
                 showMsg(err.message || "Không thể tạo giao dịch");
             } finally {
-                createBtn.disabled = false;
-                createBtn.textContent = "Tạo mã QR thanh toán";
+                setBtnLoading(createBtn, false, "Đang tạo mã QR...", "Tạo mã QR nạp tiền");
             }
         });
 
@@ -606,26 +749,22 @@
             step1.classList.remove("hidden");
         });
 
-        // Kiểm tra lại số dư & trạng thái đơn
         checkBtn.addEventListener("click", async () => {
             msgBox.className = "msg";
-            checkBtn.disabled = true;
-            checkBtn.textContent = "Đang kiểm tra...";
+            setBtnLoading(checkBtn, true, "Đang kiểm tra...", "Kiểm tra thanh toán");
             const oldBal = userSession.soDu || 0;
 
             await Promise.all([syncBalance(), loadHistory()]);
 
-            checkBtn.disabled = false;
-            checkBtn.textContent = "Kiểm tra thanh toán";
+            setBtnLoading(checkBtn, false, "Đang kiểm tra...", "Kiểm tra thanh toán");
 
             if ((userSession.soDu || 0) > oldBal) {
-                showMsg(`Nạp tiền thành công! Số dư hiện tại: ${formatVND(userSession.soDu)}`, "success");
+                showMsg(`Nạp tiền thành công! Số dư mới: ${formatVND(userSession.soDu)}`, "success");
             } else {
                 showMsg("Chưa ghi nhận biến động mới, vui lòng thử lại sau vài giây.", "error");
             }
         });
 
-        // Sao chép nhanh
         document.querySelectorAll(".copy-btn").forEach(btn => {
             btn.addEventListener("click", async () => {
                 const text = document.getElementById(btn.dataset.copy)?.textContent || "";
