@@ -19,7 +19,7 @@
             --bg: #07090f;
             --surface: rgba(255, 255, 255, 0.042);
             --surface-hover: rgba(255, 255, 255, 0.082);
-            --panel: rgba(12, 16, 28, 0.84);
+            --panel: rgba(12, 16, 28, 0.88);
             --border: rgba(255, 255, 255, 0.085);
             --border-hi: rgba(255, 255, 255, 0.17);
             --text-1: #f8fafc;
@@ -217,63 +217,67 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Ô tìm kiếm */
-        .search-bar {
+        /* ================= THẺ SỐ DƯ & NẠP TIỀN ================= */
+        .wallet-card {
             display: flex;
             align-items: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 12px;
-            border-radius: 12px;
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
             margin-bottom: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(99, 102, 241, 0.1));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
-        .search-bar:focus-within {
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        .wallet-info { min-width: 0; }
+
+        .wallet-label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-2);
+            margin-bottom: 3px;
         }
 
-        .search-bar svg {
-            width: 14px;
-            height: 14px;
-            stroke: var(--text-3);
-            fill: none;
-            stroke-width: 2;
-            flex-shrink: 0;
+        .wallet-balance {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .search-bar input {
-            width: 100%;
-            background: transparent;
+        .topup-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 11px;
             border: none;
-            outline: none;
-            color: var(--text-1);
+            background: var(--accent-grad);
+            color: #ffffff;
             font-family: inherit;
             font-size: 13px;
-        }
-        .search-bar input::placeholder { color: var(--text-3); }
-
-        .clear-btn {
-            display: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(255, 255, 255, 0.12);
-            color: var(--text-1);
-            font-size: 12px;
-            line-height: 1;
+            font-weight: 600;
             cursor: pointer;
-            align-items: center;
-            justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.26);
+            transition: transform 0.15s ease, opacity 0.2s ease;
         }
-        .clear-btn.show { display: flex; }
+        .topup-btn:active { transform: scale(0.96); }
+        .topup-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
 
         /* Lưới ứng dụng */
         .grid-scroll {
@@ -324,9 +328,7 @@
             border-color: var(--border-hi);
         }
 
-        .app-card:active {
-            transform: scale(0.965);
-        }
+        .app-card:active { transform: scale(0.965); }
 
         .app-card.is-current {
             background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.08));
@@ -512,27 +514,9 @@
             border-radius: 9px;
         }
 
-        .sidebar-search { padding: 0 10px 8px 10px; }
-
-        .sidebar-search input {
-            width: 100%;
-            height: 35px;
-            padding: 0 11px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: rgba(2, 6, 18, 0.45);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 12.5px;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-        .sidebar-search input:focus { border-color: rgba(56, 189, 248, 0.45); }
-        .sidebar-search input::placeholder { color: var(--text-3); }
-
         .web-list {
             list-style: none;
-            padding: 2px 8px 10px 8px;
+            padding: 4px 8px 10px 8px;
             overflow-y: auto;
             flex-grow: 1;
             scrollbar-width: none;
@@ -586,7 +570,7 @@
 
         .web-list li.active .list-name { color: #ffffff; }
 
-        /* Chân menu - Tài khoản & PWA */
+        /* Chân menu - Tài khoản & Số dư */
         .sidebar-footer {
             padding: 9px 10px 10px 10px;
             border-top: 1px solid var(--border);
@@ -600,16 +584,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            padding: 6px 8px;
+            padding: 7px 9px;
             border-radius: 10px;
             background: var(--surface);
             border: 1px solid var(--border);
         }
 
-        .user-info {
-            min-width: 0;
-            flex-grow: 1;
-        }
+        .user-info { min-width: 0; flex-grow: 1; }
 
         .user-name {
             font-size: 12.5px;
@@ -620,12 +601,11 @@
             text-overflow: ellipsis;
         }
 
-        .user-email {
-            font-size: 11px;
-            color: var(--text-3);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .user-balance {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--live);
+            margin-top: 1px;
         }
 
         .user-actions {
@@ -717,12 +697,12 @@
             width: 14px;
         }
 
-        /* ================= HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT ================= */
+        /* ================= MODAL CHUNG (ĐĂNG XUẤT & NẠP TIỀN) ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
             z-index: 10001;
-            background: rgba(3, 6, 14, 0.65);
+            background: rgba(3, 6, 14, 0.72);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             display: flex;
@@ -737,37 +717,51 @@
 
         .modal-box {
             width: 100%;
-            max-width: 310px;
+            max-width: 320px;
+            max-height: 90dvh;
+            overflow-y: auto;
             padding: 20px 18px 18px;
-            border-radius: 20px;
+            border-radius: 22px;
             background: var(--panel);
             border: 1px solid var(--border-hi);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             text-align: center;
             transform: scale(0.94);
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            scrollbar-width: none;
         }
+        .modal-box::-webkit-scrollbar { display: none; }
         .modal-backdrop.open .modal-box { transform: scale(1); }
+        .modal-box.wide { max-width: 390px; text-align: left; }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
 
         .modal-title {
             font-size: 16px;
             font-weight: 700;
             color: var(--text-1);
-            margin-bottom: 6px;
         }
+
         .modal-desc {
             font-size: 13px;
             color: var(--text-2);
             line-height: 1.45;
-            margin-bottom: 18px;
+            margin: 6px 0 18px;
         }
+
         .modal-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
+
         .modal-btn {
-            height: 39px;
+            height: 40px;
             border-radius: 11px;
             border: 1px solid var(--border);
             background: var(--surface);
@@ -786,6 +780,159 @@
             color: #ffffff;
             box-shadow: 0 6px 16px rgba(244, 63, 94, 0.32);
         }
+        .modal-btn.primary {
+            border: none;
+            background: var(--accent-grad);
+            color: #ffffff;
+            width: 100%;
+            height: 44px;
+            border-radius: 13px;
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.24);
+        }
+        .modal-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* Form Nạp tiền */
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 7px;
+        }
+
+        .bank-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .bank-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 10px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease;
+        }
+        .bank-item.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .bank-item img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #ffffff;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+        .bank-item span {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .amount-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(2, 6, 18, 0.55);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: 10px;
+        }
+        .amount-input:focus { border-color: var(--accent); }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .quick-btn {
+            height: 32px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quick-btn:hover { background: var(--surface-hover); color: var(--text-1); }
+
+        /* Màn hình QR */
+        .qr-wrap {
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 16px;
+            width: 220px;
+            margin: 0 auto 14px;
+        }
+        .qr-wrap img { width: 100%; display: block; border-radius: 8px; }
+
+        .info-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            background: var(--surface);
+            font-size: 12.5px;
+        }
+        .info-row .k { color: var(--text-2); flex-shrink: 0; }
+        .info-row .v {
+            color: var(--text-1);
+            font-weight: 600;
+            text-align: right;
+            word-break: break-all;
+        }
+        .copy-tag {
+            margin-left: 6px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            border: none;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .topup-msg {
+            display: none;
+            margin-top: 10px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: center;
+        }
+        .topup-msg.error { display: block; background: rgba(244, 63, 94, 0.14); color: #fb7185; }
+        .topup-msg.success { display: block; background: rgba(52, 211, 153, 0.14); color: #34d399; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
@@ -811,19 +958,18 @@
                 </div>
             </div>
 
-            <div class="sidebar-search">
-                <input type="text" id="sidebarSearch" placeholder="Tìm nhanh..." autocomplete="off">
-            </div>
-
             <ul class="web-list" id="webList"></ul>
 
             <div class="sidebar-footer">
                 <div class="user-bar">
                     <div class="user-info">
                         <div class="user-name" id="userName">Người dùng</div>
-                        <div class="user-email" id="userEmail"></div>
+                        <div class="user-balance" id="sidebarBalance">0 đ</div>
                     </div>
                     <div class="user-actions">
+                        <button id="sidebarTopupBtn" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </button>
                         <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
                             <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                         </a>
@@ -855,7 +1001,7 @@
                             </span>
                         </div>
                         <div class="header-actions">
-                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
+                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ dữ liệu" aria-label="Đồng bộ dữ liệu">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
                             <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
@@ -867,10 +1013,16 @@
                         </div>
                     </header>
 
-                    <div class="search-bar">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                        <input type="text" id="homeSearch" placeholder="Tìm ứng dụng..." autocomplete="off">
-                        <button type="button" id="clearHomeSearch" class="clear-btn">×</button>
+                    <!-- THẺ SỐ DƯ & NẠP TIỀN -->
+                    <div class="wallet-card">
+                        <div class="wallet-info">
+                            <div class="wallet-label">Số dư hiện tại</div>
+                            <div class="wallet-balance" id="homeBalance">0 đ</div>
+                        </div>
+                        <button type="button" id="openTopupBtn" class="topup-btn">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Nạp tiền</span>
+                        </button>
                     </div>
 
                     <div class="grid-scroll">
@@ -894,7 +1046,7 @@
         </main>
     </div>
 
-    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT -->
+    <!-- MODAL XÁC NHẬN ĐĂNG XUẤT -->
     <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-title">Đăng xuất?</div>
@@ -906,20 +1058,110 @@
         </div>
     </div>
 
+    <!-- MODAL NẠP TIỀN -->
+    <div id="topupModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box wide">
+            <div class="modal-head">
+                <div class="modal-title">Nạp tiền vào tài khoản</div>
+                <button type="button" id="closeTopupBtn" class="icon-btn" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- BƯỚC 1: CHỌN NGÂN HÀNG & SỐ TIỀN -->
+            <div id="topupStep1">
+                <label class="field-label">Chọn ngân hàng</label>
+                <div id="bankList" class="bank-list">
+                    <div style="grid-column:1/-1;font-size:12.5px;color:var(--text-2);">Đang tải danh sách ngân hàng...</div>
+                </div>
+
+                <label class="field-label" for="topupAmount">Số tiền muốn nạp (VNĐ)</label>
+                <input type="number" id="topupAmount" class="amount-input" placeholder="Tối thiểu 10.000" min="10000" step="1000" value="50000">
+
+                <div class="quick-amounts">
+                    <button type="button" class="quick-btn" data-val="50000">50k</button>
+                    <button type="button" class="quick-btn" data-val="100000">100k</button>
+                    <button type="button" class="quick-btn" data-val="200000">200k</button>
+                    <button type="button" class="quick-btn" data-val="500000">500k</button>
+                </div>
+
+                <button type="button" id="createQrBtn" class="modal-btn primary">Tạo mã QR nạp tiền</button>
+            </div>
+
+            <!-- BƯỚC 2: HIỂN THỊ MÃ VIETQR -->
+            <div id="topupStep2" class="hidden">
+                <div class="qr-wrap">
+                    <img id="qrImage" src="" alt="Mã VietQR">
+                </div>
+
+                <div class="info-rows">
+                    <div class="info-row">
+                        <span class="k">Ngân hàng</span>
+                        <span class="v" id="qrBankName"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Chủ tài khoản</span>
+                        <span class="v" id="qrAccName"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Số tài khoản</span>
+                        <span class="v">
+                            <span id="qrStk"></span>
+                            <button type="button" class="copy-tag" data-copy="qrStk">Chép</button>
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Số tiền</span>
+                        <span class="v" id="qrAmount" style="color:var(--live);"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Nội dung CK</span>
+                        <span class="v">
+                            <span id="qrContent" style="color:var(--accent);"></span>
+                            <button type="button" class="copy-tag" data-copy="qrContent">Chép</button>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="backTopupBtn" class="modal-btn">Tạo lại</button>
+                    <button type="button" id="checkBalanceBtn" class="modal-btn primary" style="height:40px;">Kiểm tra số dư</button>
+                </div>
+            </div>
+
+            <div id="topupMsg" class="topup-msg"></div>
+        </div>
+    </div>
+
     <script type="module">
         import { db } from "./data.js";
 
         const SESSION_KEY = "user_session";
-        const HOME_CACHE_KEY = "home_apps_cache_v1";
+        const HOME_CACHE_KEY = "home_apps_cache_v2";
 
-        const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        const HomeSheet = db.table("Home");
+        const TaiKhoanSheet = db.table("TaiKhoan");
+        const NganHangSheet = db.table("Ngân hàng");
+        const ThanhToanSheet = db.table("Thanh toán");
+
+        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+
+        // ================= KIỂM TRA ĐĂNG NHẬP =================
+        let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
             window.location.replace("./login.html");
         } else {
             document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
-            document.getElementById("userEmail").textContent = userSession.email || "";
+            updateBalanceUI(userSession.soDu || 0);
         }
 
+        function updateBalanceUI(balance) {
+            const text = formatVND(balance);
+            document.getElementById("homeBalance").textContent = text;
+            document.getElementById("sidebarBalance").textContent = text;
+        }
+
+        // ================= XÁC NHẬN ĐĂNG XUẤT =================
         const logoutModal = document.getElementById("logoutModal");
         const openLogoutModal = () => logoutModal.classList.add("open");
         const closeLogoutModal = () => logoutModal.classList.remove("open");
@@ -935,13 +1177,6 @@
             window.location.replace("./login.html");
         });
 
-        const HomeSheet = db.table("Home");
-
-        let allApps = [];
-        let activeUrl = null;
-        let activeName = "Trang chủ";
-        let isFetching = false;
-
         // ================= SERVICE WORKER & PWA =================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -951,13 +1186,11 @@
 
         let deferredPrompt;
         const installBtn = document.getElementById('installAppBtn');
-
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             installBtn.classList.add('visible');
         });
-
         installBtn.addEventListener('click', async () => {
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
@@ -965,39 +1198,31 @@
             deferredPrompt = null;
             installBtn.classList.remove('visible');
         });
+        window.addEventListener('appinstalled', () => installBtn.classList.remove('visible'));
 
-        window.addEventListener('appinstalled', () => {
-            installBtn.classList.remove('visible');
-        });
-
-        // ================= NÚT TRỢ LÝ ẢO (SNAP-TO-EDGE) =================
+        // ================= NÚT TRỢ LÝ ẢO =================
         const fabBtn = document.getElementById('fabBtn');
         const sidebar = document.getElementById('sidebar');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
 
-        const FAB_SIZE = 42;
-        const MARGIN = 10;
+        const FAB_SIZE = 42, MARGIN = 10;
         let isDragging = false, hasMoved = false;
-        let startClientX = 0, startClientY = 0;
-        let startPosX = 0, startPosY = 0;
+        let startClientX = 0, startClientY = 0, startPosX = 0, startPosY = 0;
         let posX = window.innerWidth - FAB_SIZE - MARGIN;
         let posY = Math.round(window.innerHeight * 0.74);
         let idleTimer = null;
 
         function clampPosition(x, y) {
-            const maxX = Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN);
-            const maxY = Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN);
             return {
-                x: Math.min(Math.max(MARGIN, x), maxX),
-                y: Math.min(Math.max(MARGIN, y), maxY)
+                x: Math.min(Math.max(MARGIN, x), Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN)),
+                y: Math.min(Math.max(MARGIN, y), Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN))
             };
         }
 
         function applyFabPosition(x, y, snap = false) {
             fabBtn.classList.toggle('snapping', snap);
             const c = clampPosition(x, y);
-            posX = c.x;
-            posY = c.y;
+            posX = c.x; posY = c.y;
             fabBtn.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
         }
 
@@ -1005,9 +1230,7 @@
             fabBtn.classList.remove('idle');
             clearTimeout(idleTimer);
             idleTimer = setTimeout(() => {
-                if (!sidebar.classList.contains('open') && !isDragging) {
-                    fabBtn.classList.add('idle');
-                }
+                if (!sidebar.classList.contains('open') && !isDragging) fabBtn.classList.add('idle');
             }, 2400);
         }
 
@@ -1019,36 +1242,28 @@
         }
         resetIdleTimer();
 
-        function getPoint(e) { return e.touches ? e.touches[0] : e; }
+        const getPoint = (e) => (e.touches ? e.touches[0] : e);
 
         function onDragStart(e) {
             const pt = getPoint(e);
-            isDragging = true;
-            hasMoved = false;
-            startClientX = pt.clientX;
-            startClientY = pt.clientY;
-            startPosX = posX;
-            startPosY = posY;
+            isDragging = true; hasMoved = false;
+            startClientX = pt.clientX; startClientY = pt.clientY;
+            startPosX = posX; startPosY = posY;
             fabBtn.classList.remove('snapping');
             resetIdleTimer();
         }
-
         function onDragMove(e) {
             if (!isDragging) return;
             e.preventDefault();
             const pt = getPoint(e);
-            const dx = pt.clientX - startClientX;
-            const dy = pt.clientY - startClientY;
+            const dx = pt.clientX - startClientX, dy = pt.clientY - startClientY;
             if (Math.abs(dx) + Math.abs(dy) > 6) hasMoved = true;
             applyFabPosition(startPosX + dx, startPosY + dy, false);
         }
-
         function onDragEnd() {
             if (!isDragging) return;
             isDragging = false;
-            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2)
-                ? MARGIN
-                : window.innerWidth - FAB_SIZE - MARGIN;
+            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, true);
             localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
             resetIdleTimer();
@@ -1060,11 +1275,8 @@
         fabBtn.addEventListener('mousedown', onDragStart);
         document.addEventListener('mousemove', onDragMove);
         document.addEventListener('mouseup', onDragEnd);
-
         window.addEventListener('resize', () => {
-            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2)
-                ? MARGIN
-                : window.innerWidth - FAB_SIZE - MARGIN;
+            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, false);
             localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
         });
@@ -1078,10 +1290,14 @@
         const resumePill = document.getElementById('resumePill');
         const resumeName = document.getElementById('resumeName');
 
+        let allApps = [];
+        let activeUrl = null;
+        let activeName = "Trang chủ";
+        let isFetching = false;
+
         function toggleSidebar(forceClose = false) {
             if (forceClose) sidebar.classList.remove('open');
             else sidebar.classList.toggle('open');
-
             const isOpen = sidebar.classList.contains('open');
             sidebarBackdrop.classList.toggle('active', isOpen);
             fabBtn.classList.toggle('is-open', isOpen);
@@ -1102,7 +1318,7 @@
                 resumePill.classList.add('show');
             }
             toggleSidebar(true);
-            loadAppData({ silent: true });
+            syncAllData({ silent: true });
         });
 
         resumePill.addEventListener('click', () => {
@@ -1120,64 +1336,53 @@
             requestAnimationFrame(() => { iframe.src = activeUrl; });
         });
 
-        // ================= DỮ LIỆU GOOGLE SHEETS (CACHE + CẬP NHẬT NGẦM) =================
+        // ================= PHÂN QUYỀN (CỘT C) & ĐỒNG BỘ DỮ LIỆU =================
         const appGrid = document.getElementById('appGrid');
         const webList = document.getElementById('webList');
         const homeCount = document.getElementById('homeCount');
         const refreshHomeBtn = document.getElementById('refreshHomeBtn');
         const refreshSidebarBtn = document.getElementById('refreshSidebarBtn');
-        const homeSearch = document.getElementById('homeSearch');
-        const clearHomeSearch = document.getElementById('clearHomeSearch');
-        const sidebarSearch = document.getElementById('sidebarSearch');
+
+        function hasPermission(colC) {
+            const userRole = (userSession?.role || "user").toString().trim().toLowerCase();
+            if (userRole === "admin") return true; // Admin xem được tất cả
+
+            const raw = (colC || "").toString().trim().toLowerCase();
+            if (!raw || raw === "all") return true; // Để trống hoặc "all" -> mọi người đều xem được
+
+            const allowedRoles = raw.split(",").map(r => r.trim()).filter(Boolean);
+            return allowedRoles.includes(userRole);
+        }
 
         function showSkeleton() {
             appGrid.innerHTML = Array.from({ length: 8 }, () => `<div class="skel-card"></div>`).join('');
         }
 
-        function renderHomeGrid(apps) {
+        function renderApps(apps) {
             appGrid.innerHTML = '';
+            webList.innerHTML = '';
+
             if (!apps.length) {
-                appGrid.innerHTML = `<div class="status-card">Không tìm thấy ứng dụng phù hợp</div>`;
+                appGrid.innerHTML = `<div class="status-card">Chưa có ứng dụng nào được cấp quyền</div>`;
+                webList.innerHTML = `<li style="justify-content:center;color:var(--text-3);font-size:12.5px;pointer-events:none;padding:18px 0;">Trống</li>`;
                 return;
             }
+
             apps.forEach((app, i) => {
+                // Card màn hình chính
                 const card = document.createElement('div');
                 card.className = 'app-card' + (activeUrl === app.url ? ' is-current' : '');
                 card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
-
-                const dot = document.createElement('span');
-                dot.className = 'card-dot';
-
-                const title = document.createElement('span');
-                title.className = 'card-title';
-                title.textContent = app.name;
-
-                card.appendChild(dot);
-                card.appendChild(title);
+                card.innerHTML = `<span class="card-dot"></span><span class="card-title"></span>`;
+                card.querySelector('.card-title').textContent = app.name;
                 card.addEventListener('click', () => openApp(app));
                 appGrid.appendChild(card);
-            });
-        }
 
-        function renderSidebarList(apps) {
-            webList.innerHTML = '';
-            if (!apps.length) {
-                webList.innerHTML = `<li style="justify-content:center;color:var(--text-3);font-size:12.5px;pointer-events:none;padding:18px 0;">Không có kết quả</li>`;
-                return;
-            }
-            apps.forEach(app => {
+                // Item sidebar
                 const li = document.createElement('li');
                 if (activeUrl === app.url) li.classList.add('active');
-
-                const dot = document.createElement('span');
-                dot.className = 'list-dot';
-
-                const name = document.createElement('span');
-                name.className = 'list-name';
-                name.textContent = app.name;
-
-                li.appendChild(dot);
-                li.appendChild(name);
+                li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
+                li.querySelector('.list-name').textContent = app.name;
                 li.addEventListener('click', () => {
                     toggleSidebar(true);
                     openApp(app);
@@ -1196,9 +1401,7 @@
             topProgress.className = 'top-progress loading';
             homeScreen.classList.add('hidden');
             iframe.src = app.url;
-
-            renderHomeGrid(filterApps(homeSearch.value));
-            renderSidebarList(filterApps(sidebarSearch.value));
+            renderApps(allApps);
         }
 
         iframe.addEventListener('load', () => {
@@ -1206,28 +1409,6 @@
                 topProgress.className = 'top-progress done';
                 setTimeout(() => { topProgress.className = 'top-progress'; }, 320);
             }
-        });
-
-        function filterApps(keyword) {
-            const q = (keyword || '').trim().toLowerCase();
-            if (!q) return allApps;
-            return allApps.filter(a => a.name.toLowerCase().includes(q));
-        }
-
-        homeSearch.addEventListener('input', () => {
-            clearHomeSearch.classList.toggle('show', homeSearch.value.length > 0);
-            renderHomeGrid(filterApps(homeSearch.value));
-        });
-
-        clearHomeSearch.addEventListener('click', () => {
-            homeSearch.value = '';
-            clearHomeSearch.classList.remove('show');
-            renderHomeGrid(allApps);
-            homeSearch.focus();
-        });
-
-        sidebarSearch.addEventListener('input', () => {
-            renderSidebarList(filterApps(sidebarSearch.value));
         });
 
         function setLoadingState(loading) {
@@ -1243,15 +1424,31 @@
                 if (Array.isArray(cached) && cached.length > 0) {
                     allApps = cached;
                     homeCount.textContent = `${allApps.length}`;
-                    renderHomeGrid(allApps);
-                    renderSidebarList(allApps);
+                    renderApps(allApps);
                     return true;
                 }
             } catch {}
             return false;
         }
 
-        async function loadAppData({ silent = false } = {}) {
+        async function syncUserBalance() {
+            if (!userSession?.id) return;
+            try {
+                const res = await TaiKhoanSheet.check({ A: userSession.id });
+                if (res.exists && res.matched_data?.length) {
+                    const u = res.matched_data[0];
+                    const newBalance = Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0;
+                    userSession.soDu = newBalance;
+                    userSession.role = u.F || userSession.role || "user";
+                    userSession.hoTen = u.E || userSession.hoTen;
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                    updateBalanceUI(newBalance);
+                    document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
+                }
+            } catch {}
+        }
+
+        async function syncAllData({ silent = false } = {}) {
             if (isFetching) return;
             isFetching = true;
 
@@ -1261,13 +1458,17 @@
             }
 
             try {
+                // Cập nhật song song số dư/role và danh sách Home
+                await syncUserBalance();
                 const rows = await HomeSheet.getAll();
                 const freshApps = [];
 
                 for (let i = 0; i < rows.length; i++) {
                     const name = (rows[i].A || '').toString().trim();
                     const url = (rows[i].B || '').toString().trim();
+                    const role = (rows[i].C || '').toString().trim();
                     if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
+                    if (!hasPermission(role)) continue;
                     freshApps.push({ name, url });
                 }
 
@@ -1277,15 +1478,7 @@
                 if (hasChanged || !silent || !allApps.length) {
                     allApps = freshApps;
                     homeCount.textContent = `${allApps.length}`;
-
-                    if (!silent) {
-                        homeSearch.value = '';
-                        sidebarSearch.value = '';
-                        clearHomeSearch.classList.remove('show');
-                    }
-
-                    renderHomeGrid(filterApps(homeSearch.value));
-                    renderSidebarList(filterApps(sidebarSearch.value));
+                    renderApps(allApps);
                 }
             } catch (err) {
                 if (!allApps.length) {
@@ -1297,7 +1490,7 @@
                             <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
                         </div>
                     `;
-                    document.getElementById('retryLoadBtn')?.addEventListener('click', () => loadAppData({ silent: false }));
+                    document.getElementById('retryLoadBtn')?.addEventListener('click', () => syncAllData({ silent: false }));
                 }
             } finally {
                 isFetching = false;
@@ -1305,18 +1498,180 @@
             }
         }
 
-        refreshHomeBtn.addEventListener('click', () => loadAppData({ silent: false }));
-        refreshSidebarBtn.addEventListener('click', () => loadAppData({ silent: false }));
+        // ================= CHỨC NĂNG NẠP TIỀN (VIETQR) =================
+        const topupModal = document.getElementById("topupModal");
+        const topupStep1 = document.getElementById("topupStep1");
+        const topupStep2 = document.getElementById("topupStep2");
+        const bankListEl = document.getElementById("bankList");
+        const topupAmountInput = document.getElementById("topupAmount");
+        const createQrBtn = document.getElementById("createQrBtn");
+        const topupMsg = document.getElementById("topupMsg");
+
+        let activeBanks = [];
+        let selectedBank = null;
+
+        function showTopupMsg(text, type = "error") {
+            topupMsg.textContent = text;
+            topupMsg.className = `topup-msg ${type}`;
+        }
+
+        function resetTopupModal() {
+            topupMsg.className = "topup-msg";
+            topupStep1.classList.remove("hidden");
+            topupStep2.classList.add("hidden");
+        }
+
+        async function openTopupModal() {
+            toggleSidebar(true);
+            resetTopupModal();
+            topupModal.classList.add("open");
+
+            if (activeBanks.length) return;
+            bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-2);">Đang tải ngân hàng...</div>`;
+
+            try {
+                const rows = await NganHangSheet.getAll();
+                activeBanks = rows
+                    .filter(r => (r.F || "").toString().trim().toLowerCase() === "hoạt động")
+                    .map(r => ({
+                        id: r.A,
+                        name: r.B,
+                        bin: r.C,
+                        stk: r.D,
+                        chuTk: r.E,
+                        logo: r.G
+                    }));
+
+                if (!activeBanks.length) {
+                    bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:#fb7185;">Hiện chưa có ngân hàng nào hoạt động.</div>`;
+                    return;
+                }
+
+                selectedBank = activeBanks[0];
+                renderBanks();
+            } catch (err) {
+                bankListEl.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:#fb7185;">Lỗi tải ngân hàng: ${err.message}</div>`;
+            }
+        }
+
+        function renderBanks() {
+            bankListEl.innerHTML = "";
+            activeBanks.forEach(bank => {
+                const div = document.createElement("div");
+                div.className = "bank-item" + (selectedBank?.id === bank.id ? " selected" : "");
+                div.innerHTML = `${bank.logo ? `<img src="${bank.logo}" alt="">` : ""}<span></span>`;
+                div.querySelector("span").textContent = bank.name;
+                div.addEventListener("click", () => {
+                    selectedBank = bank;
+                    renderBanks();
+                });
+                bankListEl.appendChild(div);
+            });
+        }
+
+        document.getElementById("openTopupBtn").addEventListener("click", openTopupModal);
+        document.getElementById("sidebarTopupBtn").addEventListener("click", openTopupModal);
+        document.getElementById("closeTopupBtn").addEventListener("click", () => topupModal.classList.remove("open"));
+        topupModal.addEventListener("click", (e) => {
+            if (e.target === topupModal) topupModal.classList.remove("open");
+        });
+
+        document.querySelectorAll(".quick-btn").forEach(btn => {
+            btn.addEventListener("click", () => { topupAmountInput.value = btn.dataset.val; });
+        });
+
+        document.getElementById("backTopupBtn").addEventListener("click", resetTopupModal);
+
+        createQrBtn.addEventListener("click", async () => {
+            topupMsg.className = "topup-msg";
+            if (!selectedBank) return showTopupMsg("Vui lòng chọn ngân hàng");
+
+            const amount = parseInt(topupAmountInput.value, 10);
+            if (isNaN(amount) || amount < 10000) {
+                return showTopupMsg("Số tiền nạp tối thiểu là 10.000 đ");
+            }
+
+            createQrBtn.disabled = true;
+            createQrBtn.textContent = "Đang tạo mã QR...";
+
+            try {
+                // Ghi giao dịch vào sheet Thanh toán (A=Mã GD tự sinh, B=Thời gian tạo tự sinh)
+                const content = `NAP ${userSession.id}`;
+                const res = await ThanhToanSheet.addWithId(
+                    {
+                        C: String(amount),
+                        D: content,
+                        E: "Chờ thanh toán",
+                        F: "",
+                        G: userSession.id
+                    },
+                    { returnData: false }
+                );
+
+                const maGd = res.created_ids?.[0] || "";
+                const finalContent = maGd ? `NAP ${maGd}` : content;
+
+                const qrUrl = `https://img.vietqr.io/image/${selectedBank.bin}-${selectedBank.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(finalContent)}&accountName=${encodeURIComponent(selectedBank.chuTk)}`;
+
+                document.getElementById("qrImage").src = qrUrl;
+                document.getElementById("qrBankName").textContent = selectedBank.name;
+                document.getElementById("qrAccName").textContent = selectedBank.chuTk;
+                document.getElementById("qrStk").textContent = selectedBank.stk;
+                document.getElementById("qrAmount").textContent = formatVND(amount);
+                document.getElementById("qrContent").textContent = finalContent;
+
+                topupStep1.classList.add("hidden");
+                topupStep2.classList.remove("hidden");
+            } catch (err) {
+                showTopupMsg(err.message || "Không thể tạo giao dịch nạp tiền");
+            } finally {
+                createQrBtn.disabled = false;
+                createQrBtn.textContent = "Tạo mã QR nạp tiền";
+            }
+        });
+
+        // Sao chép nhanh STK / Nội dung CK
+        document.querySelectorAll(".copy-tag").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const text = document.getElementById(btn.dataset.copy)?.textContent || "";
+                if (!text) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const old = btn.textContent;
+                    btn.textContent = "Đã chép";
+                    setTimeout(() => { btn.textContent = old; }, 1200);
+                } catch {}
+            });
+        });
+
+        // Kiểm tra lại số dư sau khi chuyển khoản
+        document.getElementById("checkBalanceBtn").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            btn.textContent = "Đang kiểm tra...";
+            const oldBal = userSession.soDu || 0;
+            await syncUserBalance();
+            btn.disabled = false;
+            btn.textContent = "Kiểm tra số dư";
+            if ((userSession.soDu || 0) > oldBal) {
+                showTopupMsg(`Nạp tiền thành công! Số dư mới: ${formatVND(userSession.soDu)}`, "success");
+            } else {
+                showTopupMsg("Hệ thống chưa ghi nhận biến động mới, vui lòng thử lại sau vài giây.", "error");
+            }
+        });
+
+        refreshHomeBtn.addEventListener('click', () => syncAllData({ silent: false }));
+        refreshSidebarBtn.addEventListener('click', () => syncAllData({ silent: false }));
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && userSession) {
-                loadAppData({ silent: true });
+                syncAllData({ silent: true });
             }
         });
 
         if (userSession) {
             const hasCache = loadCachedApps();
-            loadAppData({ silent: hasCache });
+            syncAllData({ silent: hasCache });
         }
     </script>
 </body>
