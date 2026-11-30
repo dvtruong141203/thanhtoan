@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Đăng ký - Đinh Trường</title>
+    <title>Đăng ký</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -398,7 +398,6 @@
         </div>
     </main>
 
-    <!-- Nhúng file gửi email của bạn -->
     <script src="./Bot/email.js"></script>
 
     <script type="module">
@@ -408,7 +407,7 @@
         const SESSION_KEY = "user_session";
 
         if (localStorage.getItem(SESSION_KEY)) {
-            window.location.replace("./index.html");
+            window.location.replace("./home.html");
         }
 
         const registerForm = document.getElementById("registerForm");
@@ -470,7 +469,6 @@
             pwLabel.style.color = colors[score - 1];
         });
 
-        // Chỉ cho nhập số vào ô OTP
         otpInput.addEventListener("input", () => {
             otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
         });
@@ -498,11 +496,11 @@
             }
 
             currentOtp = String(Math.floor(100000 + Math.random() * 900000));
-            otpExpireAt = Date.now() + 5 * 60 * 1000; // Hiệu lực 5 phút
+            otpExpireAt = Date.now() + 5 * 60 * 1000;
 
-            const tieuDe = `[Đinh Trường] Mã xác thực đăng ký: ${currentOtp}`;
-            const nguoiGui = "Đinh Trường";
-            const traLoi = "no-reply@dinhtruong.vn";
+            const tieuDe = `Mã xác thực đăng ký: ${currentOtp}`;
+            const nguoiGui = "Hệ thống";
+            const traLoi = "";
             const noiDung = `
                 <div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#0b1020;color:#f8fafc;border-radius:16px;">
                     <h2 style="margin:0 0 8px;color:#38bdf8;">Xác thực đăng ký tài khoản</h2>
@@ -520,7 +518,6 @@
             }
         }
 
-        // BƯỚC 1: KIỂM TRA EMAIL & GỬI OTP
         registerForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             msgBox.className = "msg";
@@ -561,7 +558,6 @@
             }
         });
 
-        // GỬI LẠI MÃ OTP
         resendBtn.addEventListener("click", async () => {
             if (!pendingUser) return;
             msgBox.className = "msg";
@@ -578,7 +574,6 @@
             }
         });
 
-        // QUAY LẠI BƯỚC 1
         backBtn.addEventListener("click", () => {
             clearInterval(resendTimer);
             msgBox.className = "msg";
@@ -588,7 +583,6 @@
             registerForm.classList.remove("hidden");
         });
 
-        // BƯỚC 2: XÁC THỰC OTP & LƯU VÀO SHEET TaiKhoan
         otpForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             msgBox.className = "msg";
