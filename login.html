@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Đăng nhập </title>
+    <title>Đăng nhập</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,6 +343,7 @@
                     email: u.C,
                     hoTen: u.E,
                     role: u.F || "user",
+                    soDu: Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0,
                 };
 
                 localStorage.setItem(SESSION_KEY, JSON.stringify(session));
