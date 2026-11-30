@@ -66,7 +66,6 @@
             gap: 14px;
         }
 
-        /* ================= HEADER ================= */
         .top-bar {
             display: flex;
             align-items: center;
@@ -74,23 +73,32 @@
             gap: 10px;
         }
 
-        .back-btn {
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn, .sync-btn {
             display: inline-flex;
             align-items: center;
             gap: 6px;
             height: 38px;
             padding: 0 13px;
             border-radius: 13px;
+            border: none;
             background: var(--field);
             color: var(--text-1);
+            font-family: inherit;
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
+            cursor: pointer;
             transition: background 0.18s ease, transform 0.14s ease;
         }
-        .back-btn:hover { background: var(--field-hi); }
-        .back-btn:active { transform: scale(0.96); }
-        .back-btn svg {
+        .back-btn:hover, .sync-btn:hover { background: var(--field-hi); }
+        .back-btn:active, .sync-btn:active { transform: scale(0.96); }
+        .back-btn svg, .sync-btn svg {
             width: 16px;
             height: 16px;
             stroke: currentColor;
@@ -99,6 +107,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+        .sync-btn.spinning svg { animation: spin 0.75s linear infinite; }
 
         .balance-pill {
             display: inline-flex;
@@ -120,7 +129,6 @@
             box-shadow: 0 0 8px var(--ok);
         }
 
-        /* ================= THẺ KÍNH MỜ ================= */
         .card {
             padding: 22px 18px;
             border-radius: 26px;
@@ -137,7 +145,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Thẻ ngân hàng Cake */
         .bank-card {
             display: flex;
             align-items: center;
@@ -148,12 +155,7 @@
             background: var(--cake-grad);
             margin-bottom: 18px;
         }
-        .bank-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
+        .bank-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
         .bank-logo {
             width: 42px;
             height: 42px;
@@ -165,12 +167,7 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         }
         .bank-meta { min-width: 0; }
-        .bank-name {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.01em;
-        }
+        .bank-name { font-size: 14.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; }
         .bank-sub {
             font-size: 12px;
             color: rgba(248, 250, 252, 0.72);
@@ -189,7 +186,6 @@
             flex-shrink: 0;
         }
 
-        /* ================= BƯỚC 1: NHẬP SỐ TIỀN ================= */
         .field-label {
             display: block;
             font-size: 12px;
@@ -199,10 +195,7 @@
             padding-left: 2px;
         }
 
-        .amount-box {
-            position: relative;
-            margin-bottom: 12px;
-        }
+        .amount-box { position: relative; margin-bottom: 12px; }
 
         .amount-input {
             width: 100%;
@@ -261,7 +254,6 @@
         }
         .quick-btn:active { transform: scale(0.96); }
 
-        /* Nút bấm */
         .btn {
             width: 100%;
             height: 48px;
@@ -283,11 +275,7 @@
         .btn:hover:not(:disabled) { box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35); }
         .btn:active:not(:disabled) { transform: scale(0.98); }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn.ghost {
-            background: var(--field);
-            color: var(--text-1);
-            box-shadow: none;
-        }
+        .btn.ghost { background: var(--field); color: var(--text-1); box-shadow: none; }
         .btn.ghost:hover:not(:disabled) { background: var(--field-hi); box-shadow: none; }
 
         .btn-row {
@@ -309,7 +297,6 @@
         .btn.loading .spinner { display: inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ================= BƯỚC 2: HIỂN THỊ QR ================= */
         .status-banner {
             display: flex;
             align-items: center;
@@ -343,17 +330,9 @@
             background: #ffffff;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
         }
-        .qr-frame img {
-            width: 100%;
-            display: block;
-            border-radius: 10px;
-        }
+        .qr-frame img { width: 100%; display: block; border-radius: 10px; }
 
-        .info-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .info-list { display: flex; flex-direction: column; gap: 8px; }
         .info-row {
             display: flex;
             align-items: center;
@@ -385,9 +364,7 @@
             font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
-            transition: background 0.16s ease, transform 0.12s ease;
         }
-        .copy-btn:active { transform: scale(0.94); }
 
         .msg {
             display: none;
@@ -402,7 +379,6 @@
         .msg.error { display: block; background: var(--err-soft); color: var(--err); }
         .msg.success { display: block; background: var(--ok-soft); color: var(--ok); }
 
-        /* ================= LỊCH SỬ GIAO DỊCH ================= */
         .hist-head {
             display: flex;
             align-items: center;
@@ -412,11 +388,7 @@
         .hist-title { font-size: 14.5px; font-weight: 700; }
         .hist-sub { font-size: 11.5px; color: var(--text-3); }
 
-        .hist-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .hist-list { display: flex; flex-direction: column; gap: 8px; }
         .hist-item {
             display: flex;
             align-items: center;
@@ -427,25 +399,10 @@
             background: var(--field);
         }
         .hist-left { min-width: 0; }
-        .hist-code {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-1);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .hist-time {
-            font-size: 11px;
-            color: var(--text-3);
-            margin-top: 3px;
-        }
+        .hist-code { font-size: 13px; font-weight: 700; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hist-time { font-size: 11px; color: var(--text-3); margin-top: 3px; }
         .hist-right { text-align: right; flex-shrink: 0; }
-        .hist-amount {
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--text-1);
-        }
+        .hist-amount { font-size: 13.5px; font-weight: 700; color: var(--text-1); }
         .hist-badge {
             display: inline-block;
             margin-top: 3px;
@@ -456,10 +413,7 @@
             background: var(--warn-soft);
             color: var(--warn);
         }
-        .hist-badge.done {
-            background: var(--ok-soft);
-            color: var(--ok);
-        }
+        .hist-badge.done { background: var(--ok-soft); color: var(--ok); }
 
         .hidden { display: none !important; }
     </style>
@@ -469,19 +423,22 @@
     <div class="bg-glow"></div>
 
     <div class="wrap">
-        <!-- HEADER -->
         <div class="top-bar">
             <a href="./home.html" class="back-btn">
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Trang chủ</span>
             </a>
-            <div class="balance-pill">
-                <span class="balance-dot"></span>
-                <span id="balanceDisplay">0 đ</span>
+            <div class="top-right">
+                <div class="balance-pill">
+                    <span class="balance-dot"></span>
+                    <span id="balanceDisplay">0 đ</span>
+                </div>
+                <button type="button" id="syncBtn" class="sync-btn" title="Đồng bộ 3 sheet" aria-label="Đồng bộ 3 sheet">
+                    <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                </button>
             </div>
         </div>
 
-        <!-- KHUNG NẠP TIỀN -->
         <section class="card">
             <div class="bank-card">
                 <div class="bank-left">
@@ -494,7 +451,6 @@
                 <span class="bank-tag">VietQR</span>
             </div>
 
-            <!-- BƯỚC 1 -->
             <div id="step1">
                 <label class="field-label" for="amountInput">Nhập số tiền cần nạp</label>
                 <div class="amount-box">
@@ -517,7 +473,6 @@
                 </button>
             </div>
 
-            <!-- BƯỚC 2 -->
             <div id="step2" class="hidden">
                 <div class="status-banner">
                     <span class="pulse-dot"></span>
@@ -569,7 +524,6 @@
             <div id="msgBox" class="msg"></div>
         </section>
 
-        <!-- LỊCH SỬ GIAO DỊCH -->
         <section class="card">
             <div class="hist-head">
                 <div class="hist-title">Giao dịch gần đây</div>
@@ -592,8 +546,11 @@
         };
 
         const SESSION_KEY = "user_session";
-        const TaiKhoan = db.table("TaiKhoan");
-        const ThanhToan = db.table("Thanh toán");
+        const THREE_SHEETS_CACHE_KEY = "three_sheets_cache_v1";
+
+        const TaiKhoanSheet = db.table("TaiKhoan");
+        const ThanhToanSheet = db.table("Thanh toán");
+        const HomeSheet = db.table("Home");
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
 
@@ -613,6 +570,7 @@
         }
 
         const balanceDisplay = document.getElementById("balanceDisplay");
+        const syncBtn = document.getElementById("syncBtn");
         const amountInput = document.getElementById("amountInput");
         const quickBtns = document.querySelectorAll(".quick-btn");
         const step1 = document.getElementById("step1");
@@ -621,6 +579,8 @@
         const checkBtn = document.getElementById("checkBtn");
         const msgBox = document.getElementById("msgBox");
         const histList = document.getElementById("histList");
+
+        let isSyncing = false;
 
         balanceDisplay.textContent = formatVND(userSession?.soDu || 0);
 
@@ -635,7 +595,6 @@
             btn.querySelector(".btn-text").textContent = loading ? loadingText : defaultText;
         }
 
-        // Chọn nhanh mệnh giá
         quickBtns.forEach(btn => {
             btn.addEventListener("click", () => {
                 quickBtns.forEach(b => b.classList.remove("active"));
@@ -648,35 +607,27 @@
             quickBtns.forEach(b => b.classList.toggle("active", b.dataset.val === amountInput.value));
         });
 
-        // Đồng bộ số dư từ sheet TaiKhoan (cột G)
-        async function syncBalance() {
-            try {
-                const res = await TaiKhoan.check({ A: userSession.id });
-                if (res.exists && res.matched_data?.length) {
-                    const u = res.matched_data[0];
-                    const bal = Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0;
-                    userSession.soDu = bal;
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
-                    balanceDisplay.textContent = formatVND(bal);
-                }
-            } catch {}
-        }
+        function applyThreeSheetsData({ taiKhoanRows = [], thanhToanRows = [], homeRows = [] }) {
+            // 1. Cập nhật số dư & thông tin từ sheet TaiKhoan
+            const me = taiKhoanRows.find(r => String(r.A || "").trim() === String(userSession.id));
+            if (me) {
+                const bal = Number(String(me.G || "0").replace(/[^\d.-]/g, "")) || 0;
+                userSession.soDu = bal;
+                userSession.hoTen = me.E || userSession.hoTen;
+                userSession.role = me.F || userSession.role;
+                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                balanceDisplay.textContent = formatVND(bal);
+            }
 
-        // Tải lịch sử giao dịch theo đúng 9 cột A -> I của sheet Thanh toán
-        // A: Mã giao dịch, B: Email, C: ID, D: Họ và tên, E: Thời gian tạo, F: Số tiền, G: Nội dung, H: Trạng thái, I: Thời gian thanh toán
-        async function loadHistory() {
-            try {
-                const rows = await ThanhToan.getAll();
-                const mine = rows
-                    .filter(r => String(r.C || "").trim() === String(userSession.id))
-                    .slice(-5)
-                    .reverse();
+            // 2. Render lịch sử từ sheet Thanh toán (A: Mã GD, C: ID, E: Thời gian tạo, F: Số tiền, G: Nội dung, H: Trạng thái)
+            const mine = thanhToanRows
+                .filter(r => String(r.C || "").trim() === String(userSession.id))
+                .slice(-5)
+                .reverse();
 
-                if (!mine.length) {
-                    histList.innerHTML = `<div style="font-size:12.5px;color:var(--text-3);text-align:center;padding:8px 0;">Chưa có giao dịch nào</div>`;
-                    return;
-                }
-
+            if (!mine.length) {
+                histList.innerHTML = `<div style="font-size:12.5px;color:var(--text-3);text-align:center;padding:8px 0;">Chưa có giao dịch nào</div>`;
+            } else {
                 histList.innerHTML = mine.map(r => {
                     const status = (r.H || "Chờ thanh toán").toString();
                     const isDone = /thành công|đã thanh toán|hoàn thành/i.test(status);
@@ -693,12 +644,51 @@
                         </div>
                     `;
                 }).join("");
-            } catch {
-                histList.innerHTML = `<div style="font-size:12.5px;color:var(--text-3);text-align:center;padding:8px 0;">Không tải được lịch sử</div>`;
+            }
+
+            // 3. Lưu cache dữ liệu Home để dùng chung
+            if (Array.isArray(homeRows)) {
+                localStorage.setItem("home_raw_cache_v1", JSON.stringify(homeRows));
             }
         }
 
-        // Tạo giao dịch mới vào sheet Thanh toán (khớp cột A -> I) & sinh mã VietQR Cake
+        function loadCachedThreeSheets() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(THREE_SHEETS_CACHE_KEY) || "null");
+                if (cached) {
+                    applyThreeSheetsData(cached);
+                    return true;
+                }
+            } catch {}
+            return false;
+        }
+
+        // Luôn lấy dữ liệu cả 3 sheet: TaiKhoan, Thanh toán, Home
+        async function fetchAllThreeSheets({ silent = false } = {}) {
+            if (isSyncing) return;
+            isSyncing = true;
+            if (!silent) syncBtn.classList.add("spinning");
+
+            try {
+                const [taiKhoanRows, thanhToanRows, homeRows] = await Promise.all([
+                    TaiKhoanSheet.getAll(),
+                    ThanhToanSheet.getAll(),
+                    HomeSheet.getAll(),
+                ]);
+
+                const bundle = { taiKhoanRows, thanhToanRows, homeRows };
+                localStorage.setItem(THREE_SHEETS_CACHE_KEY, JSON.stringify(bundle));
+                applyThreeSheetsData(bundle);
+            } catch {
+                if (!histList.children.length) {
+                    histList.innerHTML = `<div style="font-size:12.5px;color:var(--text-3);text-align:center;padding:8px 0;">Không tải được dữ liệu</div>`;
+                }
+            } finally {
+                isSyncing = false;
+                syncBtn.classList.remove("spinning");
+            }
+        }
+
         createBtn.addEventListener("click", async () => {
             msgBox.className = "msg";
             const amount = parseInt(amountInput.value, 10);
@@ -712,7 +702,7 @@
                 const maGd = genTransactionId();
                 const content = `NAP ${maGd}`;
 
-                await ThanhToan.add(
+                await ThanhToanSheet.add(
                     {
                         A: maGd,
                         B: userSession.email || "",
@@ -735,7 +725,7 @@
 
                 step1.classList.add("hidden");
                 step2.classList.remove("hidden");
-                loadHistory();
+                await fetchAllThreeSheets({ silent: true });
             } catch (err) {
                 showMsg(err.message || "Không thể tạo giao dịch");
             } finally {
@@ -754,7 +744,7 @@
             setBtnLoading(checkBtn, true, "Đang kiểm tra...", "Kiểm tra thanh toán");
             const oldBal = userSession.soDu || 0;
 
-            await Promise.all([syncBalance(), loadHistory()]);
+            await fetchAllThreeSheets({ silent: true });
 
             setBtnLoading(checkBtn, false, "Đang kiểm tra...", "Kiểm tra thanh toán");
 
@@ -778,8 +768,16 @@
             });
         });
 
-        syncBalance();
-        loadHistory();
+        syncBtn.addEventListener("click", () => fetchAllThreeSheets({ silent: false }));
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && userSession?.id) {
+                fetchAllThreeSheets({ silent: true });
+            }
+        });
+
+        const hasCache = loadCachedThreeSheets();
+        fetchAllThreeSheets({ silent: hasCache });
     </script>
 </body>
 </html>
