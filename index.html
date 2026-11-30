@@ -1,45 +1,1099 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <title>Test data.js</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Đinh Trường</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#07090f">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #07090f;
+            --surface: rgba(255, 255, 255, 0.042);
+            --surface-hover: rgba(255, 255, 255, 0.082);
+            --panel: rgba(12, 16, 28, 0.84);
+            --border: rgba(255, 255, 255, 0.085);
+            --border-hi: rgba(255, 255, 255, 0.17);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.14);
+            --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --live: #34d399;
+            --danger: #f43f5e;
+            --sidebar-w: min(78vw, 280px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text-1);
+            overscroll-behavior: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #mainApp {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ================= THANH TẢI TRANG ================= */
+        .top-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: var(--accent-grad);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+            z-index: 10000;
+            opacity: 0;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .top-progress.loading { opacity: 1; width: 78%; }
+        .top-progress.done { opacity: 0; width: 100%; }
+
+        /* ================= KHUNG NỘI DUNG ================= */
+        .content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            flex-grow: 1;
+            background: #ffffff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+
+        /* ================= MÀN HÌNH CHÍNH GỌN GÀNG ================= */
+        .home-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(65% 42% at 50% -8%, rgba(56, 189, 248, 0.14), transparent 72%),
+                radial-gradient(50% 35% at 95% 95%, rgba(99, 102, 241, 0.11), transparent 70%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .home-screen.hidden {
+            opacity: 0;
+            transform: scale(1.02);
+            pointer-events: none;
+        }
+
+        .home-inner {
+            width: 100%;
+            max-width: 720px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: calc(16px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)) 14px;
+        }
+
+        .home-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 0 2px;
+        }
+
+        .home-title-group {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .home-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-1);
+            white-space: nowrap;
+        }
+
+        .count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+
+        .live-dot {
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 50%;
+            background: var(--live);
+            box-shadow: 0 0 7px var(--live);
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover, .icon-btn:active {
+            background: var(--surface-hover);
+            color: var(--text-1);
+            border-color: var(--border-hi);
+        }
+        .icon-btn:active { transform: scale(0.94); }
+        .icon-btn:disabled { opacity: 0.3; pointer-events: none; }
+        .icon-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Ô tìm kiếm gọn */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            margin-bottom: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        .search-bar svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--text-3);
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .search-bar input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .search-bar input::placeholder { color: var(--text-3); }
+
+        .clear-btn {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-1);
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .clear-btn.show { display: flex; }
+
+        /* Lưới thẻ ứng dụng gọn mắt */
+        .grid-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 68px;
+            scrollbar-width: none;
+        }
+        .grid-scroll::-webkit-scrollbar { display: none; }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        @media (min-width: 540px) {
+            .app-grid {
+                grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+                gap: 10px;
+            }
+        }
+
+        .app-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 54px;
+            padding: 12px 13px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-card:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-hi);
+        }
+
+        .app-card:active {
+            transform: scale(0.965);
+        }
+
+        .app-card.is-current {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.08));
+            border-color: rgba(56, 189, 248, 0.42);
+            box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 6px 20px rgba(14, 165, 233, 0.12);
+        }
+
+        .card-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.35);
+            flex-shrink: 0;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .app-card:hover .card-dot {
+            background: rgba(226, 232, 240, 0.7);
+        }
+
+        .app-card.is-current .card-dot {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .card-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #e2e8f0;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .app-card.is-current .card-title {
+            color: #ffffff;
+        }
+
+        /* Thanh quay lại trang đang mở */
+        .resume-pill {
+            position: fixed;
+            left: 50%;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            transform: translateX(-50%) translateY(18px);
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: calc(100vw - 28px);
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-hi);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .resume-pill.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .resume-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+            color: #7dd3fc;
+        }
+
+        /* Skeleton tải dữ liệu */
+        .skel-card {
+            height: 54px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: linear-gradient(110deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.075) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.3s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .status-card {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 24px 16px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .retry-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent-grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ================= MENU NỔI KÍNH MỜ ================= */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 14, 0.56);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 800;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+        }
+        .sidebar-backdrop.active { opacity: 1; visibility: visible; }
+
+        .sidebar {
+            position: fixed;
+            top: calc(10px + env(safe-area-inset-top));
+            bottom: calc(10px + env(safe-area-inset-bottom));
+            left: 10px;
+            width: var(--sidebar-w);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            backdrop-filter: blur(28px) saturate(170%);
+            -webkit-backdrop-filter: blur(28px) saturate(170%);
+            border: 1px solid var(--border-hi);
+            border-radius: 20px;
+            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateX(calc(-100% - 20px));
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+            overflow: hidden;
+        }
+
+        .sidebar.open { transform: translateX(0); }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 13px 12px 10px 14px;
+        }
+
+        .sidebar-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-actions .icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+        }
+
+        .sidebar-search {
+            padding: 0 10px 8px 10px;
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            height: 35px;
+            padding: 0 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(2, 6, 18, 0.45);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 12.5px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .sidebar-search input:focus { border-color: rgba(56, 189, 248, 0.45); }
+        .sidebar-search input::placeholder { color: var(--text-3); }
+
+        .web-list {
+            list-style: none;
+            padding: 2px 8px 10px 8px;
+            overflow-y: auto;
+            flex-grow: 1;
+            scrollbar-width: none;
+        }
+        .web-list::-webkit-scrollbar { display: none; }
+
+        .web-list li {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 11px;
+            margin-bottom: 3px;
+            border-radius: 11px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+        }
+
+        .web-list li:hover { background: var(--surface); }
+        .web-list li:active { transform: scale(0.98); }
+
+        .web-list li.active {
+            background: var(--accent-soft);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .list-dot {
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.35);
+            flex-shrink: 0;
+        }
+
+        .web-list li.active .list-dot {
+            background: var(--accent);
+            box-shadow: 0 0 7px var(--accent);
+        }
+
+        .list-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+            flex-grow: 1;
+        }
+
+        .web-list li.active .list-name { color: #ffffff; }
+
+        /* Chân menu - Cài đặt PWA */
+        .sidebar-footer {
+            display: none;
+            padding: 8px 10px 10px 10px;
+            border-top: 1px solid var(--border);
+        }
+        .sidebar-footer.visible { display: block; }
+
+        #installAppBtn {
+            width: 100%;
+            background: var(--accent-grad);
+            color: #ffffff;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        #installAppBtn:active { transform: scale(0.97); }
+
+        /* ================= NÚT TRỢ LÝ ẢO GỌN NHẸ ================= */
+        .fab-btn {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: rgba(12, 16, 28, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            transition: background 0.2s ease, border-color 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
+        }
+
+        .fab-btn.snapping {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
+        }
+
+        .fab-btn.idle { opacity: 0.38; }
+        .fab-btn:hover, .fab-btn:active, .fab-btn.is-open { opacity: 1; }
+        .fab-btn:active { cursor: grabbing; }
+
+        .fab-bar {
+            width: 15px;
+            height: 1.8px;
+            border-radius: 2px;
+            background: #ffffff;
+            pointer-events: none;
+            transition: transform 0.22s ease, width 0.22s ease;
+        }
+        .fab-bar:last-child { width: 10px; }
+
+        .fab-btn.is-open {
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            border-color: rgba(253, 164, 175, 0.48);
+            box-shadow: 0 6px 18px rgba(244, 63, 94, 0.42);
+        }
+        .fab-btn.is-open .fab-bar:first-child {
+            transform: translateY(2.9px) rotate(45deg);
+            width: 14px;
+        }
+        .fab-btn.is-open .fab-bar:last-child {
+            transform: translateY(-2.9px) rotate(-45deg);
+            width: 14px;
+        }
+    </style>
 </head>
 <body>
-  <pre id="out">Đang chạy test...</pre>
 
-  <script type="module">
-    import { db } from "./data.js";
+    <div id="mainApp">
+        <div id="topProgress" class="top-progress"></div>
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    const out = document.getElementById("out");
-    const log = (label, data) => {
-      out.textContent += `\n\n[${label}]\n` + JSON.stringify(data, null, 2);
-    };
+        <!-- MENU NỔI -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Đinh Trường</div>
+                <div class="sidebar-actions">
+                    <button id="btnHome" class="icon-btn" title="Trang chủ" aria-label="Trang chủ">
+                        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+                    </button>
+                    <button id="btnReload" class="icon-btn" title="Tải lại trang" aria-label="Tải lại trang" disabled>
+                        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                    </button>
+                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
+                        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                    </button>
+                </div>
+            </div>
 
-    (async () => {
-      try {
-        // Đổi "Sheet1" thành tên tab có thật trong Google Sheet của bạn
-        const sheet = db.table("Sheet1");
+            <div class="sidebar-search">
+                <input type="text" id="sidebarSearch" placeholder="Tìm nhanh..." autocomplete="off">
+            </div>
 
-        // 1. Thêm dòng mới tự sinh ID (cột A = ID, cột B = Timestamp)
-        const added = await sheet.addWithId({ C: "Test GitHub", D: "100" });
-        const newId = added.created_ids[0];
-        log("1. Đã thêm", { id: newId, message: added.message });
+            <ul class="web-list" id="webList"></ul>
 
-        // 2. Sửa cột D theo ID
-        await sheet.editById(newId, { D: "200" });
-        log("2. Đã sửa D -> 200", { id: newId });
+            <div class="sidebar-footer" id="installFooter">
+                <button id="installAppBtn">Cài Đặt Ứng Dụng</button>
+            </div>
+        </aside>
 
-        // 3. Kiểm tra lại dữ liệu
-        const checked = await sheet.check({ A: newId });
-        log("3. Kết quả check", checked.matched_data);
+        <!-- NÚT TRỢ LÝ ẢO -->
+        <div id="fabBtn" class="fab-btn" aria-label="Mở menu">
+            <span class="fab-bar"></span>
+            <span class="fab-bar"></span>
+        </div>
 
-        // 4. Xóa dòng test
-        await sheet.deleteById(newId);
-        log("4. Đã xóa dòng test", { id: newId });
-      } catch (err) {
-        log("LỖI", err.message);
-      }
-    })();
-  </script>
+        <!-- KHUNG CHÍNH -->
+        <main class="content">
+            <section id="homeScreen" class="home-screen">
+                <div class="home-inner">
+                    <header class="home-header">
+                        <div class="home-title-group">
+                            <h1 class="home-title">Đinh Trường</h1>
+                            <span class="count-pill">
+                                <span class="live-dot"></span>
+                                <span id="homeCount">...</span>
+                            </span>
+                        </div>
+                        <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
+                            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                        </button>
+                    </header>
+
+                    <div class="search-bar">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                        <input type="text" id="homeSearch" placeholder="Tìm ứng dụng..." autocomplete="off">
+                        <button type="button" id="clearHomeSearch" class="clear-btn">×</button>
+                    </div>
+
+                    <div class="grid-scroll">
+                        <div class="app-grid" id="appGrid"></div>
+                    </div>
+                </div>
+
+                <button type="button" id="resumePill" class="resume-pill">
+                    <span class="live-dot"></span>
+                    <span>Quay lại</span>
+                    <span class="resume-name" id="resumeName"></span>
+                </button>
+            </section>
+
+            <iframe
+                id="webFrame"
+                src="about:blank"
+                title="Nội dung"
+                allow="clipboard-read; clipboard-write; display-capture; camera; microphone; geolocation; fullscreen; autoplay; payment">
+            </iframe>
+        </main>
+    </div>
+
+    <script type="module">
+        import { db } from "./data.js";
+
+        const HomeSheet = db.table("Home");
+
+        let allApps = [];
+        let activeIdx = null;
+        let activeUrl = null;
+        let activeName = "Đinh Trường";
+
+        // ================= SERVICE WORKER & PWA =================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt;
+        const installFooter = document.getElementById('installFooter');
+        const installBtn = document.getElementById('installAppBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installFooter.classList.add('visible');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installFooter.classList.remove('visible');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installFooter.classList.remove('visible');
+        });
+
+        // ================= NÚT TRỢ LÝ ẢO (SNAP-TO-EDGE) =================
+        const fabBtn = document.getElementById('fabBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        const FAB_SIZE = 42;
+        const MARGIN = 10;
+        let isDragging = false, hasMoved = false;
+        let startClientX = 0, startClientY = 0;
+        let startPosX = 0, startPosY = 0;
+        let posX = window.innerWidth - FAB_SIZE - MARGIN;
+        let posY = Math.round(window.innerHeight * 0.74);
+        let idleTimer = null;
+
+        function clampPosition(x, y) {
+            const maxX = Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN);
+            const maxY = Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN);
+            return {
+                x: Math.min(Math.max(MARGIN, x), maxX),
+                y: Math.min(Math.max(MARGIN, y), maxY)
+            };
+        }
+
+        function applyFabPosition(x, y, snap = false) {
+            fabBtn.classList.toggle('snapping', snap);
+            const c = clampPosition(x, y);
+            posX = c.x;
+            posY = c.y;
+            fabBtn.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+        }
+
+        function resetIdleTimer() {
+            fabBtn.classList.remove('idle');
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (!sidebar.classList.contains('open') && !isDragging) {
+                    fabBtn.classList.add('idle');
+                }
+            }, 2400);
+        }
+
+        const savedPos = JSON.parse(localStorage.getItem('fabPos_v6') || 'null');
+        if (savedPos && typeof savedPos.x === 'number' && typeof savedPos.y === 'number') {
+            applyFabPosition(savedPos.x, savedPos.y, false);
+        } else {
+            applyFabPosition(posX, posY, false);
+        }
+        resetIdleTimer();
+
+        function getPoint(e) { return e.touches ? e.touches[0] : e; }
+
+        function onDragStart(e) {
+            const pt = getPoint(e);
+            isDragging = true;
+            hasMoved = false;
+            startClientX = pt.clientX;
+            startClientY = pt.clientY;
+            startPosX = posX;
+            startPosY = posY;
+            fabBtn.classList.remove('snapping');
+            resetIdleTimer();
+        }
+
+        function onDragMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const pt = getPoint(e);
+            const dx = pt.clientX - startClientX;
+            const dy = pt.clientY - startClientY;
+            if (Math.abs(dx) + Math.abs(dy) > 6) hasMoved = true;
+            applyFabPosition(startPosX + dx, startPosY + dy, false);
+        }
+
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2)
+                ? MARGIN
+                : window.innerWidth - FAB_SIZE - MARGIN;
+            applyFabPosition(snapX, posY, true);
+            localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
+            resetIdleTimer();
+        }
+
+        fabBtn.addEventListener('touchstart', onDragStart, { passive: false });
+        fabBtn.addEventListener('touchmove', onDragMove, { passive: false });
+        fabBtn.addEventListener('touchend', onDragEnd, { passive: false });
+        fabBtn.addEventListener('mousedown', onDragStart);
+        document.addEventListener('mousemove', onDragMove);
+        document.addEventListener('mouseup', onDragEnd);
+
+        window.addEventListener('resize', () => {
+            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2)
+                ? MARGIN
+                : window.innerWidth - FAB_SIZE - MARGIN;
+            applyFabPosition(snapX, posY, false);
+            localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
+        });
+
+        // ================= ĐIỀU KHIỂN MENU & TÁC VỤ =================
+        const homeScreen = document.getElementById('homeScreen');
+        const iframe = document.getElementById('webFrame');
+        const topProgress = document.getElementById('topProgress');
+        const btnHome = document.getElementById('btnHome');
+        const btnReload = document.getElementById('btnReload');
+        const resumePill = document.getElementById('resumePill');
+        const resumeName = document.getElementById('resumeName');
+
+        function toggleSidebar(forceClose = false) {
+            if (forceClose) sidebar.classList.remove('open');
+            else sidebar.classList.toggle('open');
+
+            const isOpen = sidebar.classList.contains('open');
+            sidebarBackdrop.classList.toggle('active', isOpen);
+            fabBtn.classList.toggle('is-open', isOpen);
+            resetIdleTimer();
+        }
+
+        fabBtn.addEventListener('click', () => {
+            if (hasMoved) { hasMoved = false; return; }
+            toggleSidebar();
+        });
+        sidebarBackdrop.addEventListener('click', () => toggleSidebar(true));
+
+        btnHome.addEventListener('click', () => {
+            homeScreen.classList.remove('hidden');
+            document.title = "Đinh Trường";
+            if (activeUrl) {
+                resumeName.textContent = activeName;
+                resumePill.classList.add('show');
+            }
+            toggleSidebar(true);
+        });
+
+        resumePill.addEventListener('click', () => {
+            if (!activeUrl) return;
+            homeScreen.classList.add('hidden');
+            document.title = activeName;
+        });
+
+        btnReload.addEventListener('click', () => {
+            if (!activeUrl) return;
+            toggleSidebar(true);
+            topProgress.className = 'top-progress loading';
+            homeScreen.classList.add('hidden');
+            iframe.src = 'about:blank';
+            requestAnimationFrame(() => { iframe.src = activeUrl; });
+        });
+
+        // ================= DỮ LIỆU GOOGLE SHEETS (data.js -> Home A, B) =================
+        const appGrid = document.getElementById('appGrid');
+        const webList = document.getElementById('webList');
+        const homeCount = document.getElementById('homeCount');
+        const refreshHomeBtn = document.getElementById('refreshHomeBtn');
+        const refreshSidebarBtn = document.getElementById('refreshSidebarBtn');
+        const homeSearch = document.getElementById('homeSearch');
+        const clearHomeSearch = document.getElementById('clearHomeSearch');
+        const sidebarSearch = document.getElementById('sidebarSearch');
+
+        function showSkeleton() {
+            appGrid.innerHTML = Array.from({ length: 8 }, () => `<div class="skel-card"></div>`).join('');
+        }
+
+        function renderHomeGrid(apps) {
+            appGrid.innerHTML = '';
+            if (!apps.length) {
+                appGrid.innerHTML = `<div class="status-card">Không tìm thấy ứng dụng phù hợp</div>`;
+                return;
+            }
+            apps.forEach((app, i) => {
+                const card = document.createElement('div');
+                card.className = 'app-card' + (activeIdx === app.idx ? ' is-current' : '');
+                card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
+
+                const dot = document.createElement('span');
+                dot.className = 'card-dot';
+
+                const title = document.createElement('span');
+                title.className = 'card-title';
+                title.textContent = app.name;
+
+                card.appendChild(dot);
+                card.appendChild(title);
+                card.addEventListener('click', () => openApp(app));
+                appGrid.appendChild(card);
+            });
+        }
+
+        function renderSidebarList(apps) {
+            webList.innerHTML = '';
+            if (!apps.length) {
+                webList.innerHTML = `<li style="justify-content:center;color:var(--text-3);font-size:12.5px;pointer-events:none;padding:18px 0;">Không có kết quả</li>`;
+                return;
+            }
+            apps.forEach(app => {
+                const li = document.createElement('li');
+                if (activeIdx === app.idx) li.classList.add('active');
+
+                const dot = document.createElement('span');
+                dot.className = 'list-dot';
+
+                const name = document.createElement('span');
+                name.className = 'list-name';
+                name.textContent = app.name;
+
+                li.appendChild(dot);
+                li.appendChild(name);
+                li.addEventListener('click', () => {
+                    toggleSidebar(true);
+                    openApp(app);
+                });
+                webList.appendChild(li);
+            });
+        }
+
+        function openApp(app) {
+            activeIdx = app.idx;
+            activeUrl = app.url;
+            activeName = app.name;
+            document.title = app.name;
+            btnReload.disabled = false;
+            resumePill.classList.remove('show');
+
+            topProgress.className = 'top-progress loading';
+            homeScreen.classList.add('hidden');
+            iframe.src = app.url;
+
+            renderHomeGrid(filterApps(homeSearch.value));
+            renderSidebarList(filterApps(sidebarSearch.value));
+        }
+
+        iframe.addEventListener('load', () => {
+            if (iframe.src && iframe.src !== 'about:blank') {
+                topProgress.className = 'top-progress done';
+                setTimeout(() => { topProgress.className = 'top-progress'; }, 320);
+            }
+        });
+
+        function filterApps(keyword) {
+            const q = (keyword || '').trim().toLowerCase();
+            if (!q) return allApps;
+            return allApps.filter(a => a.name.toLowerCase().includes(q));
+        }
+
+        homeSearch.addEventListener('input', () => {
+            clearHomeSearch.classList.toggle('show', homeSearch.value.length > 0);
+            renderHomeGrid(filterApps(homeSearch.value));
+        });
+
+        clearHomeSearch.addEventListener('click', () => {
+            homeSearch.value = '';
+            clearHomeSearch.classList.remove('show');
+            renderHomeGrid(allApps);
+            homeSearch.focus();
+        });
+
+        sidebarSearch.addEventListener('input', () => {
+            renderSidebarList(filterApps(sidebarSearch.value));
+        });
+
+        function setLoadingState(loading) {
+            refreshHomeBtn.classList.toggle('spinning', loading);
+            refreshSidebarBtn.classList.toggle('spinning', loading);
+            refreshHomeBtn.disabled = loading;
+            refreshSidebarBtn.disabled = loading;
+        }
+
+        async function loadAppData() {
+            setLoadingState(true);
+            if (!allApps.length) showSkeleton();
+
+            try {
+                const rows = await HomeSheet.getAll();
+                allApps = [];
+                let counter = 1;
+
+                for (let i = 0; i < rows.length; i++) {
+                    const name = (rows[i].A || '').toString().trim();
+                    const url = (rows[i].B || '').toString().trim();
+                    if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
+                    allApps.push({ idx: counter++, name, url });
+                }
+
+                homeCount.textContent = `${allApps.length}`;
+                homeSearch.value = '';
+                sidebarSearch.value = '';
+                clearHomeSearch.classList.remove('show');
+                renderHomeGrid(allApps);
+                renderSidebarList(allApps);
+            } catch (err) {
+                homeCount.textContent = 'Lỗi';
+                appGrid.innerHTML = `
+                    <div class="status-card">
+                        <div style="color:#fb7185;font-weight:600;margin-bottom:4px;">Không thể tải danh sách</div>
+                        <div>${err.message || 'Kiểm tra lại kết nối mạng và thử lại.'}</div>
+                        <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
+                    </div>
+                `;
+                document.getElementById('retryLoadBtn')?.addEventListener('click', loadAppData);
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        refreshHomeBtn.addEventListener('click', loadAppData);
+        refreshSidebarBtn.addEventListener('click', loadAppData);
+        loadAppData();
+    </script>
 </body>
 </html>
