@@ -188,6 +188,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            text-decoration: none;
             transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
             flex-shrink: 0;
         }
@@ -598,7 +599,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             padding: 6px 8px;
             border-radius: 10px;
             background: var(--surface);
@@ -625,6 +626,19 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .user-actions .icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
         }
 
         #installAppBtn {
@@ -809,9 +823,14 @@
                         <div class="user-name" id="userName">Người dùng</div>
                         <div class="user-email" id="userEmail"></div>
                     </div>
-                    <button id="logoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
-                        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    </button>
+                    <div class="user-actions">
+                        <a href="./change-password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
+                            <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        </a>
+                        <button id="logoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
+                            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <button id="installAppBtn">Cài Đặt Ứng Dụng</button>
             </div>
@@ -839,6 +858,9 @@
                             <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
+                            <a href="./change-password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
+                                <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                            </a>
                             <button id="homeLogoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
                                 <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                             </button>
