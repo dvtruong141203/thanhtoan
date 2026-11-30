@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Đăng nhập - Đinh Trường</title>
+
+    <meta name="theme-color" content="#05070e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #05070e;
+            --card: rgba(13, 18, 32, 0.72);
+            --input-bg: rgba(7, 10, 20, 0.65);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hi: rgba(255, 255, 255, 0.16);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #34d399;
+            --err: #fb7185;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Nền ánh sáng chuyển động nhẹ */
+        .bg-ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 320px;
+            height: 320px;
+            top: -100px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%);
+        }
+
+        .orb-2 {
+            width: 360px;
+            height: 360px;
+            bottom: -120px;
+            right: -90px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.5), transparent 70%);
+            animation-delay: -5s;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 25px) scale(1.08); }
+        }
+
+        /* Thẻ kính mờ chính */
+        .auth-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 396px;
+            padding: 30px 24px 26px;
+            border-radius: 26px;
+            background: var(--card);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
+            border: 1px solid var(--border-hi);
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Logo & Tiêu đề */
+        .brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-badge {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .brand-badge svg {
+            width: 24px;
+            height: 24px;
+            stroke: #ffffff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-1);
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: var(--text-2);
+            margin-top: 5px;
+        }
+
+        /* Form */
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 7px;
+            padding-left: 2px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 13px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-3);
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+            transition: stroke 0.2s ease;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 45px;
+            padding: 0 14px 0 40px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .input-wrap input.has-toggle { padding-right: 44px; }
+        .input-wrap input::placeholder { color: var(--text-3); }
+
+        .input-wrap input:focus {
+            background: rgba(10, 15, 28, 0.9);
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.14);
+        }
+
+        .input-wrap:focus-within .input-icon {
+            stroke: var(--accent);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-3);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.18s ease, background 0.18s ease;
+        }
+        .toggle-pw:hover {
+            color: var(--text-1);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .toggle-pw svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Nút chính có spinner */
+        .submit-btn {
+            margin-top: 6px;
+            height: 46px;
+            border: none;
+            border-radius: 13px;
+            background: var(--grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+        .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .submit-btn.loading .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Thông báo */
+        .msg {
+            display: none;
+            padding: 11px 13px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.45;
+            margin-top: 15px;
+            animation: fadeIn 0.22s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg.error {
+            display: block;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.32);
+            color: var(--err);
+        }
+        .msg.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            color: var(--ok);
+        }
+
+        /* Chân thẻ */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-hi), transparent);
+            margin: 20px 0 16px;
+        }
+
+        .switch-link {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-2);
+        }
+        .switch-link a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.18s ease;
+        }
+        .switch-link a:hover { color: #7dd3fc; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-ambient">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <main class="auth-card">
+        <div class="brand">
+            <div class="brand-badge">
+                <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            </div>
+            <h1>Chào mừng trở lại</h1>
+            <p>Đăng nhập vào hệ thống Đinh Trường</p>
+        </div>
+
+        <form id="loginForm" class="form" autocomplete="on">
+            <div class="field">
+                <label for="loginEmail">Email</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>
+                    <input type="email" id="loginEmail" placeholder="name@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="loginPassword">Mật khẩu</label>
+                <div class="input-wrap">
+                    <svg class="input-icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <input type="password" id="loginPassword" class="has-toggle" placeholder="Nhập mật khẩu" required>
+                    <button type="button" class="toggle-pw" id="togglePw" aria-label="Hiện mật khẩu">
+                        <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="loginBtn">
+                <span class="spinner"></span>
+                <span class="btn-text">Đăng nhập</span>
+            </button>
+        </form>
+
+        <div id="msgBox" class="msg"></div>
+
+        <div class="divider"></div>
+        <div class="switch-link">
+            Chưa có tài khoản? <a href="./register.html">Đăng ký ngay</a>
+        </div>
+    </main>
+
+    <script type="module">
+        import { db } from "./data.js";
+
+        const TaiKhoan = db.table("TaiKhoan");
+        const SESSION_KEY = "user_session";
+
+        if (localStorage.getItem(SESSION_KEY)) {
+            window.location.replace("./index.html");
+        }
+
+        const loginForm = document.getElementById("loginForm");
+        const loginEmail = document.getElementById("loginEmail");
+        const loginPassword = document.getElementById("loginPassword");
+        const loginBtn = document.getElementById("loginBtn");
+        const btnText = loginBtn.querySelector(".btn-text");
+        const msgBox = document.getElementById("msgBox");
+        const eyeIcon = document.getElementById("eyeIcon");
+
+        const EYE_OPEN = `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
+        const EYE_OFF = `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("email")) {
+            loginEmail.value = params.get("email");
+            showMsg("Đăng ký thành công! Hãy đăng nhập.", "success");
+        }
+
+        function showMsg(text, type = "error") {
+            msgBox.textContent = text;
+            msgBox.className = `msg ${type}`;
+        }
+
+        function setLoading(loading) {
+            loginBtn.disabled = loading;
+            loginBtn.classList.toggle("loading", loading);
+            btnText.textContent = loading ? "Đang kiểm tra..." : "Đăng nhập";
+        }
+
+        document.getElementById("togglePw").addEventListener("click", () => {
+            const isHidden = loginPassword.type === "password";
+            loginPassword.type = isHidden ? "text" : "password";
+            eyeIcon.innerHTML = isHidden ? EYE_OFF : EYE_OPEN;
+        });
+
+        // Cột sheet TaiKhoan: A=ID, B=NgayTao, C=Email, D=Password, E=HoTen, F=Role
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            msgBox.className = "msg";
+
+            const email = loginEmail.value.trim().toLowerCase();
+            const password = loginPassword.value;
+
+            setLoading(true);
+
+            try {
+                const res = await TaiKhoan.check({ C: email, D: password });
+
+                if (!res.exists || !res.matched_data?.length) {
+                    throw new Error("Email hoặc mật khẩu không chính xác");
+                }
+
+                const u = res.matched_data[0];
+                const session = {
+                    id: u.A,
+                    ngayTao: u.B,
+                    email: u.C,
+                    hoTen: u.E,
+                    role: u.F || "user",
+                };
+
+                localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                showMsg(`Chào mừng ${session.hoTen || session.email}!`, "success");
+                setTimeout(() => window.location.replace("./index.html"), 450);
+            } catch (err) {
+                showMsg(err.message || "Đăng nhập thất bại");
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+</html>
