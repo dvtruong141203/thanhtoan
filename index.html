@@ -702,6 +702,76 @@
             transform: translateY(-2.9px) rotate(-45deg);
             width: 14px;
         }
+
+        /* ================= HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            background: rgba(3, 6, 14, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 310px;
+            padding: 20px 18px 18px;
+            border-radius: 20px;
+            background: var(--panel);
+            border: 1px solid var(--border-hi);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            text-align: center;
+            transform: scale(0.94);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.open .modal-box { transform: scale(1); }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-1);
+            margin-bottom: 6px;
+        }
+        .modal-desc {
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .modal-btn {
+            height: 39px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.14s ease;
+        }
+        .modal-btn:active { transform: scale(0.97); }
+        .modal-btn:hover { background: var(--surface-hover); }
+        .modal-btn.confirm {
+            border: none;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(244, 63, 94, 0.32);
+        }
     </style>
 </head>
 <body>
@@ -802,10 +872,22 @@
         </main>
     </div>
 
+    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT -->
+    <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <div class="modal-title">Đăng xuất?</div>
+            <div class="modal-desc">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản hiện tại không?</div>
+            <div class="modal-actions">
+                <button type="button" id="cancelLogoutBtn" class="modal-btn">Hủy</button>
+                <button type="button" id="confirmLogoutBtn" class="modal-btn confirm">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { db } from "./data.js";
 
-        // ================= KIỂM TRA ĐĂNG NHẬP =================
+        // ================= KIỂM TRA ĐĂNG NHẬP & XÁC NHẬN ĐĂNG XUẤT =================
         const SESSION_KEY = "user_session";
         const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
@@ -815,13 +897,20 @@
             document.getElementById("userEmail").textContent = userSession.email || "";
         }
 
-        function logout() {
+        const logoutModal = document.getElementById("logoutModal");
+        const openLogoutModal = () => logoutModal.classList.add("open");
+        const closeLogoutModal = () => logoutModal.classList.remove("open");
+
+        document.getElementById("logoutBtn").addEventListener("click", openLogoutModal);
+        document.getElementById("homeLogoutBtn").addEventListener("click", openLogoutModal);
+        document.getElementById("cancelLogoutBtn").addEventListener("click", closeLogoutModal);
+        logoutModal.addEventListener("click", (e) => {
+            if (e.target === logoutModal) closeLogoutModal();
+        });
+        document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
             localStorage.removeItem(SESSION_KEY);
             window.location.replace("./login.html");
-        }
-
-        document.getElementById("logoutBtn").addEventListener("click", logout);
-        document.getElementById("homeLogoutBtn").addEventListener("click", logout);
+        });
 
         const HomeSheet = db.table("Home");
 
