@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Đăng nhập - Đinh Trường</title>
+    <title>Đăng nhập</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,21 +173,8 @@
             stroke-linejoin: round;
         }
 
-        .sub-row {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: -4px;
-        }
-        .sub-row a {
-            font-size: 12px;
-            color: var(--text-2);
-            text-decoration: none;
-            transition: color 0.18s ease;
-        }
-        .sub-row a:hover { color: var(--accent); }
-
         .submit-btn {
-            margin-top: 4px;
+            margin-top: 6px;
             height: 46px;
             border: none;
             border-radius: 14px;
@@ -255,7 +242,7 @@
                 <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             </div>
             <h1>Đăng nhập</h1>
-            <p>Chào mừng trở lại Đinh Trường</p>
+            <p>Đăng nhập để tiếp tục</p>
         </div>
 
         <form id="loginForm" class="form" autocomplete="on">
@@ -278,10 +265,6 @@
                 </div>
             </div>
 
-            <div class="sub-row">
-                <a href="./change-password.html">Đổi mật khẩu?</a>
-            </div>
-
             <button type="submit" class="submit-btn" id="loginBtn">
                 <span class="spinner"></span>
                 <span class="btn-text">Đăng nhập</span>
@@ -302,7 +285,7 @@
         const SESSION_KEY = "user_session";
 
         if (localStorage.getItem(SESSION_KEY)) {
-            window.location.replace("./index.html");
+            window.location.replace("./home.html");
         }
 
         const loginForm = document.getElementById("loginForm");
@@ -364,7 +347,7 @@
 
                 localStorage.setItem(SESSION_KEY, JSON.stringify(session));
                 showMsg(`Chào mừng ${session.hoTen || session.email}!`, "success");
-                setTimeout(() => window.location.replace("./index.html"), 450);
+                setTimeout(() => window.location.replace("./home.html"), 450);
             } catch (err) {
                 showMsg(err.message || "Đăng nhập thất bại");
                 setLoading(false);
