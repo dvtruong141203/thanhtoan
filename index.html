@@ -809,7 +809,7 @@
         const SESSION_KEY = "user_session";
         const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
-            window.location.replace("./auth.html");
+            window.location.replace("./login.html");
         } else {
             document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
             document.getElementById("userEmail").textContent = userSession.email || "";
@@ -817,7 +817,7 @@
 
         function logout() {
             localStorage.removeItem(SESSION_KEY);
-            window.location.replace("./auth.html");
+            window.location.replace("./login.html");
         }
 
         document.getElementById("logoutBtn").addEventListener("click", logout);
