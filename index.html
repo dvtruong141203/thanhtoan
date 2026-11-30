@@ -911,6 +911,8 @@
 
         // ================= KIỂM TRA ĐĂNG NHẬP & XÁC NHẬN ĐĂNG XUẤT =================
         const SESSION_KEY = "user_session";
+        const HOME_CACHE_KEY = "home_apps_cache_v1";
+
         const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
             window.location.replace("./login.html");
@@ -937,9 +939,9 @@
         const HomeSheet = db.table("Home");
 
         let allApps = [];
-        let activeIdx = null;
         let activeUrl = null;
         let activeName = "Đinh Trường";
+        let isFetching = false;
 
         // ================= SERVICE WORKER & PWA =================
         if ('serviceWorker' in navigator) {
@@ -1101,6 +1103,8 @@
                 resumePill.classList.add('show');
             }
             toggleSidebar(true);
+            // Cập nhật ngầm dữ liệu Home khi quay về trang chủ
+            loadAppData({ silent: true });
         });
 
         resumePill.addEventListener('click', () => {
@@ -1118,7 +1122,7 @@
             requestAnimationFrame(() => { iframe.src = activeUrl; });
         });
 
-        // ================= DỮ LIỆU GOOGLE SHEETS (Home A, B) =================
+        // ================= DỮ LIỆU GOOGLE SHEETS (CACHE + CẬP NHẬT NGẦM) =================
         const appGrid = document.getElementById('appGrid');
         const webList = document.getElementById('webList');
         const homeCount = document.getElementById('homeCount');
@@ -1140,7 +1144,7 @@
             }
             apps.forEach((app, i) => {
                 const card = document.createElement('div');
-                card.className = 'app-card' + (activeIdx === app.idx ? ' is-current' : '');
+                card.className = 'app-card' + (activeUrl === app.url ? ' is-current' : '');
                 card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
 
                 const dot = document.createElement('span');
@@ -1165,7 +1169,7 @@
             }
             apps.forEach(app => {
                 const li = document.createElement('li');
-                if (activeIdx === app.idx) li.classList.add('active');
+                if (activeUrl === app.url) li.classList.add('active');
 
                 const dot = document.createElement('span');
                 dot.className = 'list-dot';
@@ -1185,7 +1189,6 @@
         }
 
         function openApp(app) {
-            activeIdx = app.idx;
             activeUrl = app.url;
             activeName = app.name;
             document.title = app.name;
@@ -1236,46 +1239,91 @@
             refreshSidebarBtn.disabled = loading;
         }
 
-        async function loadAppData() {
-            setLoadingState(true);
-            if (!allApps.length) showSkeleton();
+        // Nạp dữ liệu cũ đã lưu để hiển thị ngay lập tức
+        function loadCachedApps() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
+                if (Array.isArray(cached) && cached.length > 0) {
+                    allApps = cached;
+                    homeCount.textContent = `${allApps.length}`;
+                    renderHomeGrid(allApps);
+                    renderSidebarList(allApps);
+                    return true;
+                }
+            } catch {}
+            return false;
+        }
+
+        async function loadAppData({ silent = false } = {}) {
+            if (isFetching) return;
+            isFetching = true;
+
+            if (!silent) {
+                setLoadingState(true);
+                if (!allApps.length) showSkeleton();
+            }
 
             try {
                 const rows = await HomeSheet.getAll();
-                allApps = [];
-                let counter = 1;
+                const freshApps = [];
 
                 for (let i = 0; i < rows.length; i++) {
                     const name = (rows[i].A || '').toString().trim();
                     const url = (rows[i].B || '').toString().trim();
                     if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
-                    allApps.push({ idx: counter++, name, url });
+                    freshApps.push({ name, url });
                 }
 
-                homeCount.textContent = `${allApps.length}`;
-                homeSearch.value = '';
-                sidebarSearch.value = '';
-                clearHomeSearch.classList.remove('show');
-                renderHomeGrid(allApps);
-                renderSidebarList(allApps);
+                const hasChanged = JSON.stringify(freshApps) !== JSON.stringify(allApps);
+                localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(freshApps));
+
+                if (hasChanged || !silent || !allApps.length) {
+                    allApps = freshApps;
+                    homeCount.textContent = `${allApps.length}`;
+
+                    if (!silent) {
+                        homeSearch.value = '';
+                        sidebarSearch.value = '';
+                        clearHomeSearch.classList.remove('show');
+                    }
+
+                    renderHomeGrid(filterApps(homeSearch.value));
+                    renderSidebarList(filterApps(sidebarSearch.value));
+                }
             } catch (err) {
-                homeCount.textContent = 'Lỗi';
-                appGrid.innerHTML = `
-                    <div class="status-card">
-                        <div style="color:#fb7185;font-weight:600;margin-bottom:4px;">Không thể tải danh sách</div>
-                        <div>${err.message || 'Kiểm tra lại kết nối mạng và thử lại.'}</div>
-                        <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
-                    </div>
-                `;
-                document.getElementById('retryLoadBtn')?.addEventListener('click', loadAppData);
+                // Nếu đang chạy ngầm và đã có dữ liệu cũ thì giữ nguyên giao diện, không báo lỗi
+                if (!allApps.length) {
+                    homeCount.textContent = 'Lỗi';
+                    appGrid.innerHTML = `
+                        <div class="status-card">
+                            <div style="color:#fb7185;font-weight:600;margin-bottom:4px;">Không thể tải danh sách</div>
+                            <div>${err.message || 'Kiểm tra lại kết nối mạng và thử lại.'}</div>
+                            <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
+                        </div>
+                    `;
+                    document.getElementById('retryLoadBtn')?.addEventListener('click', () => loadAppData({ silent: false }));
+                }
             } finally {
-                setLoadingState(false);
+                isFetching = false;
+                if (!silent) setLoadingState(false);
             }
         }
 
-        refreshHomeBtn.addEventListener('click', loadAppData);
-        refreshSidebarBtn.addEventListener('click', loadAppData);
-        if (userSession) loadAppData();
+        refreshHomeBtn.addEventListener('click', () => loadAppData({ silent: false }));
+        refreshSidebarBtn.addEventListener('click', () => loadAppData({ silent: false }));
+
+        // Khi quay lại ứng dụng / tab trình duyệt thì tự cập nhật ngầm
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && userSession) {
+                loadAppData({ silent: true });
+            }
+        });
+
+        // Khởi chạy: hiển thị dữ liệu cũ trước, sau đó cập nhật ngầm
+        if (userSession) {
+            const hasCache = loadCachedApps();
+            loadAppData({ silent: hasCache });
+        }
     </script>
 </body>
 </html>
