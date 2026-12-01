@@ -12,16 +12,16 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --bg: #07090f;
-            --surface: rgba(255, 255, 255, 0.042);
-            --surface-hover: rgba(255, 255, 255, 0.082);
+            --surface: rgba(255, 255, 255, 0.04);
+            --surface-hover: rgba(255, 255, 255, 0.078);
             --panel: rgba(12, 16, 28, 0.88);
-            --border: rgba(255, 255, 255, 0.085);
-            --border-hi: rgba(255, 255, 255, 0.17);
+            --border: rgba(255, 255, 255, 0.075);
+            --border-hi: rgba(255, 255, 255, 0.16);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
@@ -30,7 +30,7 @@
             --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --live: #34d399;
             --danger: #f43f5e;
-            --sidebar-w: min(78vw, 280px);
+            --sidebar-w: min(78vw, 276px);
         }
 
         * {
@@ -60,6 +60,7 @@
             overflow: hidden;
         }
 
+        /* ================= THANH TẢI TRANG ================= */
         .top-progress {
             position: fixed;
             top: 0;
@@ -75,6 +76,7 @@
         .top-progress.loading { opacity: 1; width: 78%; }
         .top-progress.done { opacity: 0; width: 100%; }
 
+        /* ================= KHUNG NỘI DUNG ================= */
         .content {
             position: relative;
             width: 100%;
@@ -91,23 +93,24 @@
             background: #ffffff;
         }
 
+        /* ================= MÀN HÌNH CHÍNH ================= */
         .home-screen {
             position: absolute;
             inset: 0;
             z-index: 20;
             background-color: var(--bg);
             background-image:
-                radial-gradient(65% 42% at 50% -8%, rgba(56, 189, 248, 0.14), transparent 72%),
-                radial-gradient(50% 35% at 95% 95%, rgba(99, 102, 241, 0.11), transparent 70%);
+                radial-gradient(65% 40% at 50% -6%, rgba(56, 189, 248, 0.14), transparent 72%),
+                radial-gradient(50% 35% at 92% 95%, rgba(99, 102, 241, 0.1), transparent 70%);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .home-screen.hidden {
             opacity: 0;
-            transform: scale(1.02);
+            transform: scale(1.015);
             pointer-events: none;
         }
 
@@ -118,42 +121,41 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            padding: calc(16px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)) 14px;
+            padding: calc(14px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+            gap: 12px;
         }
 
+        /* Thanh tiêu đề gọn */
         .home-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding: 0 2px;
+            gap: 8px;
         }
 
-        .home-title-group {
+        .brand-row {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
             min-width: 0;
         }
 
         .home-title {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 700;
-            letter-spacing: -0.025em;
+            letter-spacing: -0.02em;
             color: var(--text-1);
             white-space: nowrap;
         }
 
-        .count-pill {
+        .count-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            height: 22px;
+            height: 21px;
             padding: 0 8px;
             border-radius: 999px;
             background: var(--surface);
-            border: 1px solid var(--border);
             font-size: 11px;
             font-weight: 600;
             color: var(--text-2);
@@ -171,14 +173,14 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .icon-btn {
             width: 32px;
             height: 32px;
             border-radius: 10px;
-            border: 1px solid var(--border);
+            border: none;
             background: var(--surface);
             color: var(--text-2);
             display: inline-flex;
@@ -186,15 +188,11 @@
             justify-content: center;
             cursor: pointer;
             text-decoration: none;
-            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
             flex-shrink: 0;
         }
 
-        .icon-btn:hover, .icon-btn:active {
-            background: var(--surface-hover);
-            color: var(--text-1);
-            border-color: var(--border-hi);
-        }
+        .icon-btn:hover, .icon-btn:active { background: var(--surface-hover); color: var(--text-1); }
         .icon-btn:active { transform: scale(0.94); }
         .icon-btn:disabled { opacity: 0.3; pointer-events: none; }
         .icon-btn svg {
@@ -207,36 +205,27 @@
             stroke-linejoin: round;
         }
         .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        .icon-btn.admin {
-            color: var(--accent);
-            border-color: rgba(56, 189, 248, 0.28);
-            background: rgba(56, 189, 248, 0.08);
-        }
-        .icon-btn.danger:hover {
-            color: #fb7185;
-            border-color: rgba(244, 63, 94, 0.35);
-            background: rgba(244, 63, 94, 0.12);
-        }
+        .icon-btn.admin { color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+        .icon-btn.danger:hover { color: #fb7185; background: rgba(244, 63, 94, 0.14); }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .wallet-card {
+        /* Thanh số dư + Nạp tiền gọn 1 dòng */
+        .wallet-strip {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(99, 102, 241, 0.1));
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            gap: 10px;
+            padding: 10px 12px 10px 14px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(99, 102, 241, 0.09));
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
         }
 
-        .wallet-info { min-width: 0; }
-        .wallet-label { font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 3px; }
-        .wallet-balance {
-            font-size: 20px;
-            font-weight: 700;
+        .wallet-meta { min-width: 0; }
+        .wallet-sub { font-size: 11px; color: var(--text-2); }
+        .wallet-val {
+            font-size: 17px;
+            font-weight: 800;
             letter-spacing: -0.02em;
             color: #ffffff;
             white-space: nowrap;
@@ -244,40 +233,37 @@
             text-overflow: ellipsis;
         }
 
-        .topup-btn {
+        .topup-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 14px;
+            gap: 5px;
+            height: 34px;
+            padding: 0 13px;
             border-radius: 11px;
-            border: none;
             background: var(--accent-grad);
             color: #ffffff;
             text-decoration: none;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 700;
             flex-shrink: 0;
-            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.26);
-            transition: transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24);
+            transition: transform 0.14s ease;
         }
-        .topup-btn:active { transform: scale(0.96); }
-        .topup-btn svg {
-            width: 15px;
-            height: 15px;
+        .topup-pill:active { transform: scale(0.96); }
+        .topup-pill svg {
+            width: 14px;
+            height: 14px;
             stroke: currentColor;
             fill: none;
-            stroke-width: 2.2;
+            stroke-width: 2.3;
             stroke-linecap: round;
-            stroke-linejoin: round;
         }
 
+        /* Lưới ứng dụng gọn */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
-            padding-bottom: 68px;
+            padding-bottom: 64px;
             scrollbar-width: none;
         }
         .grid-scroll::-webkit-scrollbar { display: none; }
@@ -285,65 +271,57 @@
         .app-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 9px;
+            gap: 8px;
         }
 
         @media (min-width: 540px) {
             .app-grid {
-                grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-                gap: 10px;
+                grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+                gap: 9px;
             }
         }
 
         .app-card {
-            position: relative;
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-height: 54px;
-            padding: 12px 13px;
-            border-radius: 14px;
+            gap: 9px;
+            min-height: 48px;
+            padding: 10px 12px;
+            border-radius: 13px;
             background: var(--surface);
-            border: 1px solid var(--border);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
             cursor: pointer;
             user-select: none;
-            transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-            animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+            transition: transform 0.15s ease, background 0.16s ease, box-shadow 0.16s ease;
+            animation: fadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .app-card:hover { background: var(--surface-hover); border-color: var(--border-hi); }
-        .app-card:active { transform: scale(0.965); }
+        .app-card:hover { background: var(--surface-hover); }
+        .app-card:active { transform: scale(0.97); }
 
         .app-card.is-current {
             background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.08));
-            border-color: rgba(56, 189, 248, 0.42);
-            box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), 0 6px 20px rgba(14, 165, 233, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38);
         }
 
         .card-dot {
-            width: 6px;
-            height: 6px;
+            width: 5.5px;
+            height: 5.5px;
             border-radius: 50%;
-            background: rgba(148, 163, 184, 0.35);
+            background: rgba(148, 163, 184, 0.38);
             flex-shrink: 0;
-            transition: background 0.2s ease, box-shadow 0.2s ease;
         }
-
-        .app-card:hover .card-dot { background: rgba(226, 232, 240, 0.7); }
-        .app-card.is-current .card-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+        .app-card.is-current .card-dot { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
 
         .card-title {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             color: #e2e8f0;
-            letter-spacing: -0.01em;
-            line-height: 1.3;
+            line-height: 1.25;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -351,48 +329,48 @@
         }
         .app-card.is-current .card-title { color: #ffffff; }
 
+        /* Thanh quay lại trang đang mở */
         .resume-pill {
             position: fixed;
             left: 50%;
-            bottom: calc(16px + env(safe-area-inset-bottom));
+            bottom: calc(14px + env(safe-area-inset-bottom));
             transform: translateX(-50%) translateY(18px);
             z-index: 30;
             display: flex;
             align-items: center;
             gap: 8px;
             max-width: calc(100vw - 28px);
-            padding: 9px 15px;
+            padding: 8px 14px;
             border-radius: 999px;
-            background: rgba(15, 23, 42, 0.88);
             border: 1px solid var(--border-hi);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
             color: var(--text-1);
             font-family: inherit;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .resume-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
         .resume-name {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 180px;
+            max-width: 170px;
             color: #7dd3fc;
         }
 
         .skel-card {
-            height: 54px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            background: linear-gradient(110deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.075) 50%, rgba(255,255,255,0.03) 75%);
+            height: 48px;
+            border-radius: 13px;
+            background: linear-gradient(110deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
             background-size: 200% 100%;
-            animation: shimmer 1.3s infinite;
+            animation: shimmer 1.25s infinite;
         }
         @keyframes shimmer {
             0% { background-position: 200% 0; }
@@ -402,18 +380,16 @@
         .status-card {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 24px 16px;
+            padding: 22px 14px;
             border-radius: 14px;
             background: var(--surface);
-            border: 1px solid var(--border);
             color: var(--text-2);
             font-size: 13px;
-            line-height: 1.5;
         }
 
         .retry-btn {
             margin-top: 10px;
-            padding: 8px 16px;
+            padding: 8px 15px;
             border-radius: 10px;
             border: none;
             background: var(--accent-grad);
@@ -424,6 +400,7 @@
             cursor: pointer;
         }
 
+        /* ================= SIDEBAR KÍNH MỜ ================= */
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
@@ -433,7 +410,7 @@
             z-index: 800;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.24s ease, visibility 0.24s ease;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
         }
         .sidebar-backdrop.active { opacity: 1; visibility: visible; }
 
@@ -449,12 +426,11 @@
             background: var(--panel);
             backdrop-filter: blur(28px) saturate(170%);
             -webkit-backdrop-filter: blur(28px) saturate(170%);
-            border: 1px solid var(--border-hi);
+            border: 1px solid var(--border);
             border-radius: 20px;
-            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65);
             transform: translateX(calc(-100% - 20px));
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
         }
         .sidebar.open { transform: translateX(0); }
@@ -464,23 +440,15 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 13px 12px 10px 14px;
+            padding: 12px 12px 8px 14px;
         }
-        .sidebar-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: var(--text-1);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .sidebar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .sidebar-title { font-size: 14.5px; font-weight: 700; }
+        .sidebar-actions { display: flex; align-items: center; gap: 5px; }
         .sidebar-actions .icon-btn { width: 30px; height: 30px; border-radius: 9px; }
 
         .web-list {
             list-style: none;
-            padding: 4px 8px 10px 8px;
+            padding: 4px 8px 10px;
             overflow-y: auto;
             flex-grow: 1;
             scrollbar-width: none;
@@ -488,26 +456,23 @@
         .web-list::-webkit-scrollbar { display: none; }
 
         .web-list li {
-            position: relative;
             display: flex;
             align-items: center;
             gap: 9px;
-            padding: 10px 11px;
+            padding: 9px 11px;
             margin-bottom: 3px;
             border-radius: 11px;
             cursor: pointer;
-            border: 1px solid transparent;
-            transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+            transition: background 0.15s ease;
         }
         .web-list li:hover { background: var(--surface); }
-        .web-list li:active { transform: scale(0.98); }
-        .web-list li.active { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.35); }
+        .web-list li.active { background: var(--accent-soft); }
 
         .list-dot {
             width: 5.5px;
             height: 5.5px;
             border-radius: 50%;
-            background: rgba(148, 163, 184, 0.35);
+            background: rgba(148, 163, 184, 0.38);
             flex-shrink: 0;
         }
         .web-list li.active .list-dot { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
@@ -519,17 +484,15 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            min-width: 0;
-            flex-grow: 1;
         }
         .web-list li.active .list-name { color: #ffffff; }
 
         .sidebar-footer {
-            padding: 9px 10px 10px 10px;
+            padding: 9px 10px 10px;
             border-top: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
         }
 
         .user-bar {
@@ -538,21 +501,18 @@
             justify-content: space-between;
             gap: 6px;
             padding: 7px 9px;
-            border-radius: 10px;
+            border-radius: 11px;
             background: var(--surface);
-            border: 1px solid var(--border);
         }
-
         .user-info { min-width: 0; flex-grow: 1; }
         .user-name {
             font-size: 12.5px;
             font-weight: 600;
-            color: var(--text-1);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .user-balance { font-size: 11.5px; font-weight: 600; color: var(--live); margin-top: 1px; }
+        .user-balance { font-size: 11.5px; font-weight: 700; color: var(--live); margin-top: 1px; }
 
         .user-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
         .user-actions .icon-btn { width: 28px; height: 28px; border-radius: 8px; }
@@ -563,31 +523,29 @@
             background: var(--accent-grad);
             color: #ffffff;
             border: none;
-            padding: 10px 12px;
+            padding: 9px 12px;
             border-radius: 11px;
             font-family: inherit;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 700;
-            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
             cursor: pointer;
-            transition: transform 0.15s ease;
         }
         #installAppBtn.visible { display: block; }
-        #installAppBtn:active { transform: scale(0.97); }
 
+        /* ================= NÚT NỔI ================= */
         .fab-btn {
             position: fixed;
             top: 0;
             left: 0;
             z-index: 9999;
-            width: 42px;
-            height: 42px;
-            border-radius: 14px;
-            background: rgba(12, 16, 28, 0.72);
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: rgba(12, 16, 28, 0.76);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -596,34 +554,30 @@
             cursor: grab;
             touch-action: none;
             user-select: none;
-            transition: background 0.2s ease, border-color 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
+            transition: background 0.2s ease, opacity 0.28s ease, border-radius 0.2s ease;
         }
-        .fab-btn.snapping {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
-        }
+        .fab-btn.snapping { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.28s ease, border-radius 0.2s ease; }
         .fab-btn.idle { opacity: 0.38; }
         .fab-btn:hover, .fab-btn:active, .fab-btn.is-open { opacity: 1; }
-        .fab-btn:active { cursor: grabbing; }
 
         .fab-bar {
-            width: 15px;
+            width: 14px;
             height: 1.8px;
             border-radius: 2px;
             background: #ffffff;
             pointer-events: none;
-            transition: transform 0.22s ease, width 0.22s ease;
+            transition: transform 0.2s ease, width 0.2s ease;
         }
         .fab-bar:last-child { width: 10px; }
 
         .fab-btn.is-open {
             border-radius: 50%;
             background: linear-gradient(135deg, #f43f5e, #e11d48);
-            border-color: rgba(253, 164, 175, 0.48);
-            box-shadow: 0 6px 18px rgba(244, 63, 94, 0.42);
         }
-        .fab-btn.is-open .fab-bar:first-child { transform: translateY(2.9px) rotate(45deg); width: 14px; }
-        .fab-btn.is-open .fab-bar:last-child { transform: translateY(-2.9px) rotate(-45deg); width: 14px; }
+        .fab-btn.is-open .fab-bar:first-child { transform: translateY(2.9px) rotate(45deg); width: 13px; }
+        .fab-btn.is-open .fab-bar:last-child { transform: translateY(-2.9px) rotate(-45deg); width: 13px; }
 
+        /* ================= MODAL ĐĂNG XUẤT ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -643,41 +597,33 @@
 
         .modal-box {
             width: 100%;
-            max-width: 310px;
+            max-width: 300px;
             padding: 20px 18px 18px;
             border-radius: 20px;
             background: var(--panel);
-            border: 1px solid var(--border-hi);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
             text-align: center;
             transform: scale(0.94);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .modal-backdrop.open .modal-box { transform: scale(1); }
 
-        .modal-title { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
-        .modal-desc { font-size: 13px; color: var(--text-2); line-height: 1.45; margin-bottom: 18px; }
+        .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+        .modal-desc { font-size: 13px; color: var(--text-2); line-height: 1.45; margin-bottom: 16px; }
         .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .modal-btn {
-            height: 39px;
+            height: 38px;
             border-radius: 11px;
-            border: 1px solid var(--border);
+            border: none;
             background: var(--surface);
             color: var(--text-1);
             font-family: inherit;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.18s ease, transform 0.14s ease;
         }
-        .modal-btn:active { transform: scale(0.97); }
-        .modal-btn:hover { background: var(--surface-hover); }
-        .modal-btn.confirm {
-            border: none;
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(244, 63, 94, 0.32);
-        }
+        .modal-btn.confirm { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #ffffff; }
     </style>
 </head>
 <body>
@@ -686,7 +632,6 @@
         <div id="topProgress" class="top-progress"></div>
         <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-        <!-- MENU NỔI -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-title">Menu</div>
@@ -694,10 +639,10 @@
                     <button id="btnHome" class="icon-btn" title="Trang chủ" aria-label="Trang chủ">
                         <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
                     </button>
-                    <button id="btnReload" class="icon-btn" title="Tải lại trang" aria-label="Tải lại trang" disabled>
+                    <button id="btnReload" class="icon-btn" title="Tải lại" aria-label="Tải lại" disabled>
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     </button>
-                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ danh sách" aria-label="Đồng bộ danh sách">
+                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ" aria-label="Đồng bộ">
                         <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                     </button>
                 </div>
@@ -730,20 +675,18 @@
             </div>
         </aside>
 
-        <!-- NÚT TRỢ LÝ ẢO -->
         <div id="fabBtn" class="fab-btn" aria-label="Mở menu">
             <span class="fab-bar"></span>
             <span class="fab-bar"></span>
         </div>
 
-        <!-- KHUNG CHÍNH -->
         <main class="content">
             <section id="homeScreen" class="home-screen">
                 <div class="home-inner">
                     <header class="home-header">
-                        <div class="home-title-group">
+                        <div class="brand-row">
                             <h1 class="home-title">Trang chủ</h1>
-                            <span class="count-pill">
+                            <span class="count-badge">
                                 <span class="live-dot"></span>
                                 <span id="homeCount">...</span>
                             </span>
@@ -752,7 +695,7 @@
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
-                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ dữ liệu" aria-label="Đồng bộ dữ liệu">
+                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ" aria-label="Đồng bộ">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
                             <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
@@ -764,13 +707,12 @@
                         </div>
                     </header>
 
-                    <!-- THẺ SỐ DƯ & NẠP TIỀN -->
-                    <div class="wallet-card">
-                        <div class="wallet-info">
-                            <div class="wallet-label">Số dư hiện tại</div>
-                            <div class="wallet-balance" id="homeBalance">0 đ</div>
+                    <div class="wallet-strip">
+                        <div class="wallet-meta">
+                            <div class="wallet-sub">Số dư</div>
+                            <div class="wallet-val" id="homeBalance">0 đ</div>
                         </div>
-                        <a href="./thanhtoan.html" class="topup-btn">
+                        <a href="./thanhtoan.html" class="topup-pill">
                             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             <span>Nạp tiền</span>
                         </a>
@@ -797,7 +739,6 @@
         </main>
     </div>
 
-    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT -->
     <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-title">Đăng xuất?</div>
@@ -882,11 +823,11 @@
         const sidebar = document.getElementById('sidebar');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
 
-        const FAB_SIZE = 42, MARGIN = 10;
+        const FAB_SIZE = 40, MARGIN = 10;
         let isDragging = false, hasMoved = false;
         let startClientX = 0, startClientY = 0, startPosX = 0, startPosY = 0;
         let posX = window.innerWidth - FAB_SIZE - MARGIN;
-        let posY = Math.round(window.innerHeight * 0.74);
+        let posY = Math.round(window.innerHeight * 0.76);
         let idleTimer = null;
 
         function clampPosition(x, y) {
@@ -1046,7 +987,7 @@
             apps.forEach((app, i) => {
                 const card = document.createElement('div');
                 card.className = 'app-card' + (activeUrl === app.url ? ' is-current' : '');
-                card.style.animationDelay = `${Math.min(i * 22, 180)}ms`;
+                card.style.animationDelay = `${Math.min(i * 20, 160)}ms`;
                 card.innerHTML = `<span class="card-dot"></span><span class="card-title"></span>`;
                 card.querySelector('.card-title').textContent = app.name;
                 card.addEventListener('click', () => openApp(app));
