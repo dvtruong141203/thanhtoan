@@ -64,7 +64,6 @@
             gap: 14px;
         }
 
-        /* ================= TOP BAR ================= */
         .top-bar {
             display: flex;
             align-items: center;
@@ -104,7 +103,6 @@
         .sync-btn.spinning svg { animation: spin 0.75s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ================= HERO WALLET CARD ================= */
         .hero-wallet {
             position: relative;
             overflow: hidden;
@@ -196,7 +194,6 @@
             stroke-linecap: round;
         }
 
-        /* ================= LỊCH SỬ ================= */
         .card {
             padding: 20px 18px;
             border-radius: 26px;
@@ -295,7 +292,6 @@
             color: var(--text-3);
         }
 
-        /* ================= BOTTOM SHEET MODAL FORM ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -482,7 +478,6 @@
             </button>
         </div>
 
-        <!-- THẺ VÍ HERO -->
         <section class="hero-wallet">
             <div class="hero-top">
                 <span class="hero-label">Số dư khả dụng</span>
@@ -495,7 +490,6 @@
             </button>
         </section>
 
-        <!-- LỊCH SỬ NẠP TIỀN -->
         <section class="card">
             <div class="sec-head">
                 <div class="sec-title">Lịch sử giao dịch</div>
@@ -507,7 +501,6 @@
         </section>
     </div>
 
-    <!-- MODAL FORM NẠP TIỀN -->
     <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-sheet">
             <div class="modal-head">
@@ -555,7 +548,8 @@
 
         const SESSION_KEY = "user_session";
         const ORDER_KEY = "active_topup_order";
-        const CACHE_KEY = "topup_page_cache_v1";
+        const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
+        const AUTO_SYNC_MS = 5000;
 
         const TaiKhoanSheet = db.table("TaiKhoan");
         const ThanhToanSheet = db.table("Thanh toán");
@@ -591,6 +585,8 @@
         const msgBox = document.getElementById("msgBox");
 
         let isSyncing = false;
+        let autoSyncTimer = null;
+        let lastRenderedSignature = "";
 
         bigBalance.textContent = formatVND(userSession?.soDu || 0);
 
@@ -627,8 +623,8 @@
             window.location.href = `./qr.html?ma=${encodeURIComponent(order.maGd)}`;
         }
 
-        function renderData({ taiKhoanRows = [], thanhToanRows = [] }) {
-            const me = taiKhoanRows.find(r => String(r.A || "").trim() === String(userSession.id));
+        function renderData({ taiKhoan = [], thanhToan = [] }) {
+            const me = taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
             if (me) {
                 const bal = parseNum(me.G);
                 userSession.soDu = bal;
@@ -638,9 +634,13 @@
                 bigBalance.textContent = formatVND(bal);
             }
 
-            const mine = thanhToanRows
-                .filter(r => String(r.C || "").trim() === String(userSession.id))
+            const mine = thanhToan
+                .filter(r => String(r.C || "").trim() === String(userSession.id).trim())
                 .reverse();
+
+            const signature = JSON.stringify(mine);
+            if (signature === lastRenderedSignature && histList.children.length > 0) return;
+            lastRenderedSignature = signature;
 
             histCount.textContent = `${mine.length} đơn`;
 
@@ -703,13 +703,15 @@
             if (!silent) syncBtn.classList.add("spinning");
 
             try {
-                const [taiKhoanRows, thanhToanRows, homeRows] = await Promise.all([
+                const [taiKhoan, thanhToan, home] = await Promise.all([
                     TaiKhoanSheet.getAll(),
                     ThanhToanSheet.getAll(),
                     HomeSheet.getAll(),
                 ]);
-                const bundle = { taiKhoanRows, thanhToanRows, homeRows };
-                localStorage.setItem(CACHE_KEY, JSON.stringify(bundle));
+                const bundle = { taiKhoan, thanhToan, home, syncedAt: Date.now() };
+                try {
+                    localStorage.setItem(THREE_SHEETS_MEMORY_KEY, JSON.stringify(bundle));
+                } catch {}
                 renderData(bundle);
             } catch {
                 if (!histList.children.length) {
@@ -717,7 +719,23 @@
                 }
             } finally {
                 isSyncing = false;
-                syncBtn.classList.remove("spinning");
+                if (!silent) syncBtn.classList.remove("spinning");
+            }
+        }
+
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === "visible" && userSession?.id && !isSyncing) {
+                    syncThreeSheets({ silent: true });
+                }
+            }, AUTO_SYNC_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
             }
         }
 
@@ -781,16 +799,22 @@
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible" && userSession?.id) {
                 syncThreeSheets({ silent: true });
+                startAutoSync();
+            } else {
+                stopAutoSync();
             }
         });
 
-        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-        if (cached) {
+        window.addEventListener("beforeunload", stopAutoSync);
+
+        const cached = JSON.parse(localStorage.getItem(THREE_SHEETS_MEMORY_KEY) || "null");
+        if (cached && (Array.isArray(cached.thanhToan) || Array.isArray(cached.taiKhoan))) {
             renderData(cached);
             syncThreeSheets({ silent: true });
         } else {
             syncThreeSheets({ silent: false });
         }
+        startAutoSync();
     </script>
 </body>
 </html>
