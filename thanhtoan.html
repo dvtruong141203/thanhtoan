@@ -1,404 +1,888 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nạp Tiền Hệ Thống</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-    }
-    .preset-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nạp tiền</title>
+
+    <meta name="theme-color" content="#05070e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #05070e;
+            --card: rgba(14, 19, 34, 0.64);
+            --field: rgba(255, 255, 255, 0.045);
+            --field-hi: rgba(255, 255, 255, 0.088);
+            --hairline: rgba(255, 255, 255, 0.06);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.14);
+            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #34d399;
+            --ok-soft: rgba(52, 211, 153, 0.13);
+            --warn: #fbbf24;
+            --warn-soft: rgba(251, 191, 36, 0.13);
+            --err: #fb7185;
+            --err-soft: rgba(244, 63, 94, 0.13);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text-1);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(65% 42% at 20% -5%, rgba(56, 189, 248, 0.17), transparent 65%),
+                radial-gradient(55% 42% at 90% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            padding: calc(16px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ================= TOP BAR ================= */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .back-btn, .sync-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 13px;
+            border: none;
+            background: var(--field);
+            box-shadow: inset 0 0 0 1px var(--hairline);
+            color: var(--text-1);
+            font-family: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.14s ease;
+        }
+        .sync-btn { width: 38px; padding: 0; justify-content: center; }
+        .back-btn:hover, .sync-btn:hover { background: var(--field-hi); }
+        .back-btn:active, .sync-btn:active { transform: scale(0.96); }
+        .back-btn svg, .sync-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .sync-btn.spinning svg { animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ================= HERO WALLET ================= */
+        .hero-wallet {
+            position: relative;
+            overflow: hidden;
+            padding: 22px 20px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.15));
+            backdrop-filter: blur(36px) saturate(170%);
+            -webkit-backdrop-filter: blur(36px) saturate(170%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.48);
+            animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hero-wallet::after {
+            content: "";
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            right: -40px;
+            top: -50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .hero-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: rgba(248, 250, 252, 0.75);
+        }
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ok);
+        }
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
+
+        .hero-balance {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+
+        .hero-cta {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 15px;
+            background: var(--grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+            transition: transform 0.14s ease, box-shadow 0.2s ease;
+        }
+        .hero-cta:hover { box-shadow: 0 12px 30px rgba(56, 189, 248, 0.38); }
+        .hero-cta:active { transform: scale(0.98); }
+        .hero-cta svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.3;
+            stroke-linecap: round;
+        }
+
+        /* ================= LỊCH SỬ ================= */
+        .card {
+            padding: 20px 18px;
+            border-radius: 26px;
+            background: var(--card);
+            backdrop-filter: blur(36px) saturate(170%);
+            -webkit-backdrop-filter: blur(36px) saturate(170%);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+            animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .sec-title { font-size: 15px; font-weight: 700; }
+        .sec-count { font-size: 12px; color: var(--text-3); font-weight: 600; }
+
+        .hist-list { display: flex; flex-direction: column; gap: 9px; }
+
+        .hist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            background: var(--field);
+            cursor: pointer;
+            transition: background 0.16s ease, transform 0.12s ease;
+        }
+        .hist-item:hover { background: var(--field-hi); }
+        .hist-item:active { transform: scale(0.985); }
+
+        .hist-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+        .hist-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hist-ico.done { background: var(--ok-soft); color: var(--ok); }
+        .hist-ico.cancel { background: var(--err-soft); color: var(--err); }
+        .hist-ico svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .hist-info { min-width: 0; }
+        .hist-code {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-1);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hist-time { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+        .hist-right { text-align: right; flex-shrink: 0; }
+        .hist-amount { font-size: 14px; font-weight: 800; color: #ffffff; }
+        .hist-badge {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+        .hist-badge.done { background: var(--ok-soft); color: var(--ok); }
+        .hist-badge.cancel { background: var(--err-soft); color: var(--err); }
+
+        .empty {
+            text-align: center;
+            padding: 26px 10px;
+            font-size: 13px;
+            color: var(--text-3);
+        }
+
+        /* ================= MODAL FORM NẠP TIỀN ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(3, 6, 14, 0.74);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+        @media (min-width: 520px) {
+            .modal-backdrop { align-items: center; }
+        }
+        .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 420px;
+            padding: 22px 20px 20px;
+            border-radius: 28px;
+            background: rgba(15, 20, 35, 0.96);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+            transform: translateY(24px);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.open .modal-sheet { transform: translateY(0); }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .modal-title { font-size: 17px; font-weight: 700; }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            background: var(--field);
+            color: var(--text-2);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-btn:hover { background: var(--field-hi); color: var(--text-1); }
+        .close-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 8px;
+        }
+
+        .amount-box { position: relative; margin-bottom: 12px; }
+        .amount-input {
+            width: 100%;
+            height: 56px;
+            padding: 0 60px 0 18px;
+            border-radius: 16px;
+            border: 1px solid transparent;
+            background: var(--field);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 800;
+            outline: none;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .amount-input:focus {
+            background: var(--field-hi);
+            box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.5);
+        }
+        .amount-unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-3);
+            pointer-events: none;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .quick-btn {
+            height: 38px;
+            border-radius: 12px;
+            border: none;
+            background: var(--field);
+            color: var(--text-2);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+        .quick-btn:hover { background: var(--field-hi); color: var(--text-1); }
+        .quick-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 15px;
+            background: var(--grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+            transition: transform 0.14s ease, opacity 0.2s ease;
+        }
+        .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .spinner {
+            display: none;
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .submit-btn.loading .spinner { display: inline-block; }
+
+        .msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            text-align: center;
+            background: var(--err-soft);
+            color: var(--err);
+        }
+        .msg.show { display: block; }
+    </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body>
 
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-    <!-- Header -->
-    <div class="bg-blue-600 px-6 py-5 text-white flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold flex items-center gap-2">
-          <i class="fa-solid fa-wallet"></i> Nạp Tiền Tài Khoản
-        </h1>
-        <p class="text-blue-100 text-xs mt-0.5">Ghi dữ liệu từ Cột C qua action <code>add_id</code></p>
-      </div>
-      <a href="index.html" class="text-xs font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition">
-        Trang chủ
-      </a>
+    <div class="bg-glow"></div>
+
+    <div class="wrap">
+        <div class="top-bar">
+            <a href="./home.html" class="back-btn">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Trang chủ</span>
+            </a>
+            <button type="button" id="syncBtn" class="sync-btn" title="Đồng bộ 3 sheet" aria-label="Đồng bộ 3 sheet">
+                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+            </button>
+        </div>
+
+        <!-- THẺ SỐ DƯ HERO -->
+        <section class="hero-wallet">
+            <div class="hero-top">
+                <span class="hero-label">Số dư khả dụng</span>
+                <span class="hero-chip"><span class="live-dot"></span>VietQR 24/7</span>
+            </div>
+            <div class="hero-balance" id="bigBalance">0 đ</div>
+            <button type="button" id="openFormBtn" class="hero-cta">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Nạp tiền ngay</span>
+            </button>
+        </section>
+
+        <!-- LỊCH SỬ GIAO DỊCH -->
+        <section class="card">
+            <div class="sec-head">
+                <div class="sec-title">Lịch sử giao dịch</div>
+                <div class="sec-count" id="histCount">0 đơn</div>
+            </div>
+            <div id="histList" class="hist-list">
+                <div class="empty">Đang tải lịch sử...</div>
+            </div>
+        </section>
     </div>
 
-    <!-- Form Nạp Tiền -->
-    <form id="deposit-form" class="p-6 space-y-4">
-      <!-- Cột C: IDTK -->
-      <div>
-        <label for="idtk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-          ID Tài Khoản - Cột C (IDTK) <span class="text-red-500">*</span>
-        </label>
-        <div class="flex gap-2">
-          <input
-            type="text"
-            id="idtk"
-            placeholder="Nhập IDTK (VD: 261201667375)"
-            class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-            required
-          />
-          <button
-            type="button"
-            id="btn-lookup"
-            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition"
-            title="Tra cứu từ sheet TaiKhoan">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </button>
+    <!-- MODAL TẠO ĐƠN NẠP TIỀN -->
+    <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div class="modal-title">Tạo đơn nạp tiền</div>
+                <button type="button" id="closeFormBtn" class="close-btn" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <form id="topupForm">
+                <label class="field-label" for="amountInput">Số tiền muốn nạp</label>
+                <div class="amount-box">
+                    <input type="number" id="amountInput" class="amount-input" value="50000" min="10000" step="1000" required>
+                    <span class="amount-unit">VNĐ</span>
+                </div>
+
+                <div class="quick-grid">
+                    <button type="button" class="quick-btn" data-val="20000">20.000</button>
+                    <button type="button" class="quick-btn active" data-val="50000">50.000</button>
+                    <button type="button" class="quick-btn" data-val="100000">100.000</button>
+                    <button type="button" class="quick-btn" data-val="200000">200.000</button>
+                    <button type="button" class="quick-btn" data-val="500000">500.000</button>
+                    <button type="button" class="quick-btn" data-val="1000000">1.000.000</button>
+                </div>
+
+                <button type="submit" id="submitBtn" class="submit-btn">
+                    <span class="spinner"></span>
+                    <span class="btn-text">Tạo đơn & Mở thanh toán</span>
+                </button>
+            </form>
+
+            <div id="msgBox" class="msg"></div>
         </div>
-        <p id="lookup-status" class="text-[11px] text-slate-500 mt-1">
-          Cột A (Mã GD) và Cột B (Thời gian tạo) sẽ được <code>add_id</code> tự động tạo.
-        </p>
-      </div>
-
-      <!-- Cột D (Email) & Cột E (Họ và tên) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label for="email" class="block text-xs font-semibold text-slate-600 mb-1">Email (Cột D)</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="email@gmail.com"
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label for="ho_ten" class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên (Cột E)</label>
-          <input
-            type="text"
-            id="ho_ten"
-            placeholder="Tên chủ tài khoản"
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-      </div>
-
-      <!-- Chọn Ngân Hàng Nhận -->
-      <div>
-        <label for="bank-select" class="block text-xs font-semibold text-slate-600 mb-1">Ngân hàng thụ hưởng</label>
-        <select
-          id="bank-select"
-          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="970422|VQRQAJLBD8864|DINH VIET TRUONG|MBBank">MBBank - VQRQAJLBD8864</option>
-          <option value="970436|TGE60603130832VCB|DINH VIET TRUONG|Vietcombank">Vietcombank - TGE60603130832VCB</option>
-          <option value="970415|102873966745|DINH VIET TRUONG|VietinBank">VietinBank - 102873966745</option>
-        </select>
-      </div>
-
-      <!-- Cột F: Số tiền -->
-      <div>
-        <label for="so_tien" class="block text-xs font-semibold text-slate-600 mb-1">
-          Số tiền nạp - VNĐ (Cột F) <span class="text-red-500">*</span>
-        </label>
-        <input
-          type="number"
-          id="so_tien"
-          min="2000"
-          step="1000"
-          value="50000"
-          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-          required
-        />
-        <div class="grid grid-cols-3 gap-2 mt-2" id="preset-group">
-          <button type="button" data-val="20000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">20.000đ</button>
-          <button type="button" data-val="50000" class="preset-btn active py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">50.000đ</button>
-          <button type="button" data-val="100000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">100.000đ</button>
-          <button type="button" data-val="200000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">200.000đ</button>
-          <button type="button" data-val="500000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">500.000đ</button>
-          <button type="button" data-val="1000000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">1.000.000đ</button>
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        id="btn-submit"
-        class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-qrcode"></i> Tạo Giao Dịch &amp; Mã QR
-      </button>
-    </form>
-
-    <!-- Màn hình hiển thị QR Thanh Toán -->
-    <div id="qr-view" class="hidden p-6 space-y-4 bg-slate-50">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 text-center space-y-3">
-        <span id="status-badge" class="text-xs font-bold text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full">
-          <i class="fa-solid fa-clock mr-1"></i> Chờ thanh toán
-        </span>
-        <p class="text-xs text-slate-500">Mã GD (Cột A): <strong id="qr-id" class="text-slate-800">---</strong></p>
-
-        <div class="flex justify-center py-1">
-          <img id="qr-img" src="" alt="VietQR" class="w-52 h-52 object-contain border border-slate-200 rounded-xl p-1.5" />
-        </div>
-
-        <div class="text-left text-xs bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-500">IDTK (Cột C):</span>
-            <span id="qr-idtk" class="font-bold text-blue-600">---</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Ngân hàng:</span>
-            <span id="qr-bank" class="font-semibold text-slate-800">---</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Số tài khoản:</span>
-            <span>
-              <strong id="qr-stk" class="text-slate-800">---</strong>
-              <button type="button" data-copy="qr-stk" class="copy-btn ml-1.5 text-blue-600 font-semibold">Copy</button>
-            </span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Chủ tài khoản:</span>
-            <span id="qr-ctk" class="font-semibold text-slate-800">---</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Số tiền (Cột F):</span>
-            <span id="qr-tien" class="font-bold text-red-600">---</span>
-          </div>
-          <div class="flex justify-between items-center pt-1.5 border-t border-slate-200">
-            <span class="text-slate-500">Nội dung (Cột G):</span>
-            <span>
-              <strong id="qr-nd" class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">---</strong>
-              <button type="button" data-copy="qr-nd" class="copy-btn ml-1.5 text-blue-600 font-semibold">Copy</button>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex gap-2.5">
-        <button
-          type="button"
-          id="btn-back"
-          class="flex-1 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Tạo đơn khác
-        </button>
-        <button
-          type="button"
-          id="btn-check-status"
-          class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition">
-          <i class="fa-solid fa-rotate mr-1"></i> Kiểm tra thanh toán
-        </button>
-      </div>
     </div>
-  </div>
 
-  <script type="module">
-    import { db } from "./Bot/data.js";
+    <script type="module">
+        import { db } from "./Bot/data.js";
 
-    const SHEET_PAYMENT = "Thanh toán";
-    const SHEET_ACCOUNT = "TaiKhoan";
+        const BANK = {
+            name: "Cake by VPBank",
+            bin: "546034",
+            stk: "0342839952",
+            chuTk: "DINH VIET TRUONG",
+        };
 
-    const paymentTable = db.table(SHEET_PAYMENT);
-    const accountTable = db.table(SHEET_ACCOUNT);
+        const SESSION_KEY = "user_session";
+        const ORDER_KEY = "active_topup_order";
+        const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
+        const AUTO_SYNC_MS = 5000;
 
-    let currentRowId = "";
-    let pollTimer = null;
+        const TaiKhoanSheet = db.table("TaiKhoan");
+        const ThanhToanSheet = db.table("Thanh toán");
+        const HomeSheet = db.table("Home");
 
-    // 1. Khởi tạo: Lấy IDTK từ URL (?idtk=... hoặc ?add_id=...) hoặc localStorage & load danh sách ngân hàng
-    window.addEventListener("DOMContentLoaded", async () => {
-      const params = new URLSearchParams(window.location.search);
-      const urlId = params.get("idtk") || params.get("add_id") || localStorage.getItem("idtk") || "";
+        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
 
-      if (urlId) {
-        document.getElementById("idtk").value = urlId.trim();
-        await lookupAccount();
-      }
-
-      await loadBanksFromSheet();
-    });
-
-    // Tải danh sách ngân hàng "Hoạt động" từ sheet "Ngân hàng" nếu có
-    async function loadBanksFromSheet() {
-      try {
-        const banks = await db.table("Ngân hàng").getAll();
-        const activeBanks = banks.filter(
-          (b) => String(b["Trạng thái"] || "").trim().toLowerCase() === "hoạt động"
-        );
-        if (activeBanks.length > 0) {
-          const select = document.getElementById("bank-select");
-          select.innerHTML = activeBanks
-            .map((b) => {
-              const bin = b["Mã BIN"] || "";
-              const stk = b["Số tài khoản"] || "";
-              const ctk = b["Chủ tài khoản"] || "";
-              const name = b["Ngân hàng"] || "";
-              return `<option value="${bin}|${stk}|${ctk}|${name}">${name} - ${stk}</option>`;
-            })
-            .join("");
+        function genFallbackCode() {
+            return "GD" + Math.floor(100000 + Math.random() * 900000);
         }
-      } catch (err) {
-        console.warn("Dùng danh sách ngân hàng mặc định:", err.message);
-      }
-    }
 
-    // 2. Tra cứu thông tin tài khoản từ sheet TaiKhoan dựa theo IDTK (Cột C)
-    async function lookupAccount() {
-      const idtk = document.getElementById("idtk").value.trim();
-      const statusEl = document.getElementById("lookup-status");
-      if (!idtk) return;
+        let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!userSession?.id) {
+            window.location.replace("./login.html");
+        }
 
-      localStorage.setItem("idtk", idtk);
-      statusEl.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin"></i> Đang tra cứu tài khoản...</span>';
+        const bigBalance = document.getElementById("bigBalance");
+        const histList = document.getElementById("histList");
+        const histCount = document.getElementById("histCount");
+        const syncBtn = document.getElementById("syncBtn");
+        const formModal = document.getElementById("formModal");
+        const topupForm = document.getElementById("topupForm");
+        const amountInput = document.getElementById("amountInput");
+        const quickBtns = document.querySelectorAll(".quick-btn");
+        const submitBtn = document.getElementById("submitBtn");
+        const msgBox = document.getElementById("msgBox");
 
-      try {
-        const users = await accountTable.getAll();
-        const found = users.find((u) => String(u["ID"] || "").trim() === idtk);
+        let isSyncing = false;
+        let autoSyncTimer = null;
+        let lastRenderedSignature = "";
 
-        if (found) {
-          document.getElementById("email").value = found["Email"] || "";
-          document.getElementById("ho_ten").value = found["HoTen"] || "";
-          statusEl.innerHTML = `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check"></i> Đã khớp tài khoản: ${found["HoTen"] || idtk}</span>`;
+        bigBalance.textContent = formatVND(userSession?.soDu || 0);
+
+        function openModal() {
+            msgBox.className = "msg";
+            formModal.classList.add("open");
+            amountInput.focus();
+        }
+        function closeModal() {
+            formModal.classList.remove("open");
+        }
+
+        document.getElementById("openFormBtn").addEventListener("click", openModal);
+        document.getElementById("closeFormBtn").addEventListener("click", closeModal);
+        formModal.addEventListener("click", (e) => {
+            if (e.target === formModal) closeModal();
+        });
+
+        quickBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                quickBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                amountInput.value = btn.dataset.val;
+            });
+        });
+
+        amountInput.addEventListener("input", () => {
+            quickBtns.forEach(b => b.classList.toggle("active", b.dataset.val === amountInput.value));
+        });
+
+        function buildQrUrl(amount, content) {
+            return `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`;
+        }
+
+        function goToPaymentPage(order) {
+            sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+            localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+            window.location.href = `./qr.html?ma=${encodeURIComponent(order.maGd)}`;
+        }
+
+        function renderData({ taiKhoan = [], thanhToan = [] }) {
+            const me = taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
+            if (me) {
+                const bal = parseNum(me.G);
+                userSession.soDu = bal;
+                userSession.email = me.C || userSession.email;
+                userSession.hoTen = me.E || userSession.hoTen;
+                userSession.role = me.F || userSession.role;
+                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                bigBalance.textContent = formatVND(bal);
+            }
+
+            // Cấu trúc chuẩn sheet "Thanh toán" khi dùng add_id:
+            // A = Mã giao dịch (tự sinh)
+            // B = Thời gian tạo (tự sinh)
+            // C = IDTK (userSession.id)
+            // D = Email
+            // E = Họ và tên
+            // F = Số tiền
+            // G = Nội dung
+            // H = Trạng thái
+            // I = Thời gian thanh toán
+            const mine = thanhToan
+                .filter(r => String(r.C || "").trim() === String(userSession.id).trim())
+                .reverse();
+
+            const signature = JSON.stringify(mine);
+            if (signature === lastRenderedSignature && histList.children.length > 0) return;
+            lastRenderedSignature = signature;
+
+            histCount.textContent = `${mine.length} đơn`;
+
+            if (!mine.length) {
+                histList.innerHTML = `<div class="empty">Chưa có giao dịch nạp tiền nào</div>`;
+                return;
+            }
+
+            histList.innerHTML = "";
+            mine.forEach(r => {
+                const status = String(r.H || "Chờ thanh toán");
+                const isDone = /đã thanh toán|thành công|hoàn thành/i.test(status);
+                const isCancel = /đã hủy|hủy/i.test(status);
+                const stateCls = isDone ? "done" : isCancel ? "cancel" : "";
+                const iconSvg = isDone
+                    ? `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+                    : isCancel
+                    ? `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+                    : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+
+                const item = document.createElement("div");
+                item.className = "hist-item";
+                item.innerHTML = `
+                    <div class="hist-left">
+                        <div class="hist-ico ${stateCls}">${iconSvg}</div>
+                        <div class="hist-info">
+                            <div class="hist-code">${r.G || r.A}</div>
+                            <div class="hist-time">${r.B || ""}</div>
+                        </div>
+                    </div>
+                    <div class="hist-right">
+                        <div class="hist-amount">${formatVND(parseNum(r.F))}</div>
+                        <span class="hist-badge ${stateCls}">${status}</span>
+                    </div>
+                `;
+
+                item.addEventListener("click", () => {
+                    const amount = parseNum(r.F);
+                    const content = String(r.G || `NAP ${r.A}`);
+                    goToPaymentPage({
+                        maGd: String(r.A),
+                        amount,
+                        content,
+                        status,
+                        createdAt: String(r.B || ""),
+                        bankName: BANK.name,
+                        stk: BANK.stk,
+                        chuTk: BANK.chuTk,
+                        qrUrl: buildQrUrl(amount, content),
+                    });
+                });
+
+                histList.appendChild(item);
+            });
+        }
+
+        async function syncThreeSheets({ silent = false } = {}) {
+            if (isSyncing) return;
+            isSyncing = true;
+            if (!silent) syncBtn.classList.add("spinning");
+
+            try {
+                const res = await db.getMultiple(["TaiKhoan", "Thanh toán", "Home"]);
+                const all = res?.all_data || {};
+                const bundle = {
+                    taiKhoan: all["TaiKhoan"] || [],
+                    thanhToan: all["Thanh toán"] || [],
+                    home: all["Home"] || [],
+                    syncedAt: Date.now()
+                };
+                try {
+                    localStorage.setItem(THREE_SHEETS_MEMORY_KEY, JSON.stringify(bundle));
+                } catch {}
+                renderData(bundle);
+            } catch {
+                try {
+                    const [taiKhoan, thanhToan, home] = await Promise.all([
+                        TaiKhoanSheet.getAll(),
+                        ThanhToanSheet.getAll(),
+                        HomeSheet.getAll(),
+                    ]);
+                    const bundle = { taiKhoan, thanhToan, home, syncedAt: Date.now() };
+                    localStorage.setItem(THREE_SHEETS_MEMORY_KEY, JSON.stringify(bundle));
+                    renderData(bundle);
+                } catch {
+                    if (!histList.children.length) {
+                        histList.innerHTML = `<div class="empty">Không tải được lịch sử</div>`;
+                    }
+                }
+            } finally {
+                isSyncing = false;
+                if (!silent) syncBtn.classList.remove("spinning");
+            }
+        }
+
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === "visible" && userSession?.id && !isSyncing && !formModal.classList.contains("open")) {
+                    syncThreeSheets({ silent: true });
+                }
+            }, AUTO_SYNC_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+            }
+        }
+
+        function extractCreatedRow(res, tempCode) {
+            const directId = res?.id || res?.A || res?.new_id || res?.row?.A || res?.data?.id || res?.data?.A;
+            const list = res?.all_data?.["Thanh toán"]
+                || (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []);
+
+            if (list.length) {
+                const matched = [...list]
+                    .reverse()
+                    .find(r =>
+                        String(r.C || "").trim() === String(userSession.id).trim() &&
+                        String(r.G || "").includes(tempCode)
+                    ) || [...list].reverse().find(r => String(r.C || "").trim() === String(userSession.id).trim());
+
+                if (matched?.A) {
+                    return {
+                        maGd: String(matched.A).trim(),
+                        createdAt: String(matched.B || "").trim()
+                    };
+                }
+            }
+
+            return {
+                maGd: directId ? String(directId).trim() : "",
+                createdAt: ""
+            };
+        }
+
+        // Tạo đơn nạp tiền bằng add_id (addWithId) -> Ghi dữ liệu từ Cột C
+        topupForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            msgBox.className = "msg";
+
+            const amount = parseInt(amountInput.value, 10);
+            if (isNaN(amount) || amount < 10000) {
+                msgBox.textContent = "Số tiền nạp tối thiểu là 10.000 đ";
+                msgBox.className = "msg show";
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add("loading");
+            submitBtn.querySelector(".btn-text").textContent = "Đang tạo đơn...";
+
+            try {
+                const tempCode = genFallbackCode();
+
+                // add_id tự sinh Cột A (Mã giao dịch) và Cột B (Thời gian tạo),
+                // nhập dữ liệu từ Cột C -> Cột I:
+                const rowFromColC = [
+                    String(userSession.id || "").trim(), // C: IDTK
+                    String(userSession.email || "").trim(), // D: Email
+                    String(userSession.hoTen || "").trim(), // E: Họ và tên
+                    String(amount), // F: Số tiền
+                    `NAP ${tempCode}`, // G: Nội dung tạm để đối chiếu dòng vừa tạo
+                    "Chờ thanh toán", // H: Trạng thái
+                    "" // I: Thời gian thanh toán
+                ];
+
+                const created = await ThanhToanSheet.addWithId(rowFromColC, { returnData: true });
+                let { maGd, createdAt } = extractCreatedRow(created, tempCode);
+
+                if (!maGd) {
+                    const latestRows = await ThanhToanSheet.getAll();
+                    ({ maGd, createdAt } = extractCreatedRow(latestRows, tempCode));
+                }
+
+                if (!maGd) maGd = tempCode;
+
+                const content = `NAP ${maGd}`;
+                if (maGd !== tempCode) {
+                    await ThanhToanSheet.editById(maGd, { G: content }, { returnData: false });
+                }
+
+                goToPaymentPage({
+                    maGd,
+                    amount,
+                    content,
+                    status: "Chờ thanh toán",
+                    createdAt,
+                    bankName: BANK.name,
+                    stk: BANK.stk,
+                    chuTk: BANK.chuTk,
+                    qrUrl: buildQrUrl(amount, content),
+                });
+            } catch (err) {
+                msgBox.textContent = err.message || "Tạo đơn thất bại, thử lại";
+                msgBox.className = "msg show";
+                submitBtn.disabled = false;
+                submitBtn.classList.remove("loading");
+                submitBtn.querySelector(".btn-text").textContent = "Tạo đơn & Mở thanh toán";
+            }
+        });
+
+        syncBtn.addEventListener("click", () => syncThreeSheets({ silent: false }));
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && userSession?.id) {
+                if (!formModal.classList.contains("open")) syncThreeSheets({ silent: true });
+                startAutoSync();
+            } else {
+                stopAutoSync();
+            }
+        });
+
+        window.addEventListener("beforeunload", stopAutoSync);
+
+        const cached = JSON.parse(localStorage.getItem(THREE_SHEETS_MEMORY_KEY) || "null");
+        if (cached && (Array.isArray(cached.thanhToan) || Array.isArray(cached.taiKhoan))) {
+            renderData(cached);
+            syncThreeSheets({ silent: true });
         } else {
-          statusEl.innerHTML = `<span class="text-amber-600">Không thấy trong TaiKhoan, sẽ ghi trực tiếp IDTK <b>${idtk}</b> vào Cột C.</span>`;
+            syncThreeSheets({ silent: false });
         }
-      } catch (err) {
-        statusEl.innerHTML = `<span class="text-slate-500">Sẵn sàng ghi IDTK <b>${idtk}</b> vào Cột C.</span>`;
-      }
-    }
-
-    document.getElementById("btn-lookup").addEventListener("click", lookupAccount);
-
-    // Chọn nhanh mệnh giá
-    document.querySelectorAll("#preset-group .preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.getElementById("so_tien").value = btn.dataset.val;
-        document.querySelectorAll("#preset-group .preset-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-      });
-    });
-
-    // 3. Submit tạo giao dịch bằng addWithId (action: "add_id" -> ghi dữ liệu từ Cột C)
-    document.getElementById("deposit-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const idtk = document.getElementById("idtk").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const hoTen = document.getElementById("ho_ten").value.trim() || "Khách hàng";
-      const soTien = parseInt(document.getElementById("so_tien").value, 10);
-      const [bin, stk, ctk, bankName] = document.getElementById("bank-select").value.split("|");
-
-      if (!idtk) {
-        alert("Vui lòng nhập IDTK (Cột C)!");
-        return;
-      }
-      if (!soTien || soTien < 2000) {
-        alert("Số tiền nạp tối thiểu 2.000 VNĐ!");
-        return;
-      }
-
-      const btn = document.getElementById("btn-submit");
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang ghi dữ liệu (add_id)...';
-
-      try {
-        localStorage.setItem("idtk", idtk);
-
-        // Mảng dữ liệu từ Cột C trở đi:
-        // [Cột C: IDTK, Cột D: Email, Cột E: Họ và tên, Cột F: Số tiền, Cột G: Nội dung, Cột H: Trạng thái, Cột I: Thời gian thanh toán]
-        const rowValuesFromColC = [
-          idtk,             // Cột C: IDTK
-          email,            // Cột D: Email
-          hoTen,            // Cột E: Họ và tên
-          soTien,           // Cột F: Số tiền
-          "",               // Cột G: Nội dung (sẽ cập nhật kèm ID vừa sinh bên dưới)
-          "Chờ thanh toán", // Cột H: Trạng thái
-          ""                // Cột I: Thời gian thanh toán
-        ];
-
-        // Gọi action "add_id" từ Bot/data.js -> Server tự sinh Cột A (Mã giao dịch) và Cột B (Thời gian tạo)
-        const res = await paymentTable.addWithId(rowValuesFromColC, { returnData: true });
-
-        // Lấy Mã giao dịch (Cột A) server vừa sinh ra
-        const allRows = (res.all_data && res.all_data[SHEET_PAYMENT]) || [];
-        const createdRow = res.row_data || res.data || allRows[allRows.length - 1] || {};
-        currentRowId = String(res.id || createdRow["Mã giao dịch"] || Date.now()).trim();
-
-        const noiDung = `NAP ${currentRowId}`;
-
-        // Cập nhật Cột G (Nội dung) khớp với Mã giao dịch ở Cột A
-        await paymentTable.editById(
-          currentRowId,
-          { "Nội dung": noiDung },
-          { returnData: false }
-        );
-
-        // Tạo ảnh VietQR
-        const qrUrl = `https://img.vietqr.io/image/${bin}-${stk}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(noiDung)}&accountName=${encodeURIComponent(ctk)}`;
-
-        document.getElementById("qr-id").textContent = currentRowId;
-        document.getElementById("qr-idtk").textContent = idtk;
-        document.getElementById("qr-bank").textContent = bankName;
-        document.getElementById("qr-stk").textContent = stk;
-        document.getElementById("qr-ctk").textContent = ctk;
-        document.getElementById("qr-tien").textContent = soTien.toLocaleString("vi-VN") + " VNĐ";
-        document.getElementById("qr-nd").textContent = noiDung;
-        document.getElementById("qr-img").src = qrUrl;
-
-        document.getElementById("deposit-form").classList.add("hidden");
-        document.getElementById("qr-view").classList.remove("hidden");
-
-        startPolling();
-      } catch (err) {
-        alert("Lỗi tạo giao dịch: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Tạo Giao Dịch &amp; Mã QR';
-      }
-    });
-
-    // 4. Kiểm tra trạng thái thanh toán qua db.table("Thanh toán").check(...)
-    async function checkPaymentStatus(silent = false) {
-      if (!currentRowId) return;
-      try {
-        const res = await paymentTable.check({ "Mã giao dịch": currentRowId });
-        const row = res.row_data || res.data || (res.rows && res.rows[0]);
-        const status = row ? String(row["Trạng thái"] || "").trim() : "";
-
-        if (status === "Thành công" || status === "Đã thanh toán") {
-          clearInterval(pollTimer);
-          const badge = document.getElementById("status-badge");
-          badge.className = "text-xs font-bold text-emerald-700 bg-emerald-100 inline-block px-3 py-1 rounded-full";
-          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${status}`;
-          alert(`Giao dịch ${currentRowId} đã thanh toán thành công!`);
-        } else if (!silent) {
-          alert(`Trạng thái hiện tại: ${status || "Chờ thanh toán"}`);
-        }
-      } catch (err) {
-        if (!silent) alert("Không kiểm tra được trạng thái: " + err.message);
-      }
-    }
-
-    function startPolling() {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => checkPaymentStatus(true), 5000);
-    }
-
-    document.getElementById("btn-check-status").addEventListener("click", () => checkPaymentStatus(false));
-
-    // Sao chép nhanh
-    document.querySelectorAll(".copy-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const text = document.getElementById(btn.dataset.copy).textContent;
-        navigator.clipboard.writeText(text).then(() => alert("Đã sao chép: " + text));
-      });
-    });
-
-    // Quay lại form
-    document.getElementById("btn-back").addEventListener("click", () => {
-      if (pollTimer) clearInterval(pollTimer);
-      document.getElementById("qr-view").classList.add("hidden");
-      document.getElementById("deposit-form").classList.remove("hidden");
-    });
-  </script>
+        startAutoSync();
+    </script>
 </body>
 </html>
