@@ -61,7 +61,6 @@
             overflow: hidden;
         }
 
-        /* ================= THANH TẢI TRANG ================= */
         .top-progress {
             position: fixed;
             top: 0;
@@ -77,7 +76,6 @@
         .top-progress.loading { opacity: 1; width: 78%; }
         .top-progress.done { opacity: 0; width: 100%; }
 
-        /* ================= KHUNG NỘI DUNG ================= */
         .content {
             position: relative;
             width: 100%;
@@ -94,7 +92,6 @@
             background: #ffffff;
         }
 
-        /* ================= MÀN HÌNH CHÍNH ================= */
         .home-screen {
             position: absolute;
             inset: 0;
@@ -180,7 +177,6 @@
             min-width: 0;
         }
 
-        /* Viên thuốc số dư trên thanh trên */
         .balance-chip {
             display: inline-flex;
             align-items: center;
@@ -279,7 +275,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Lưới ứng dụng */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
@@ -361,7 +356,6 @@
         }
         .app-card.is-current .card-title { color: #ffffff; }
 
-        /* Thanh quay lại trang đang mở */
         .resume-pill {
             position: fixed;
             left: 50%;
@@ -433,7 +427,6 @@
             cursor: pointer;
         }
 
-        /* ================= SIDEBAR KÍNH MỜ ================= */
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
@@ -565,7 +558,6 @@
         }
         #installAppBtn.visible { display: block; }
 
-        /* ================= NÚT NỔI ================= */
         .fab-btn {
             position: fixed;
             top: 0;
@@ -610,7 +602,6 @@
         .fab-btn.is-open .fab-bar:first-child { transform: translateY(2.9px) rotate(45deg); width: 14px; }
         .fab-btn.is-open .fab-bar:last-child { transform: translateY(-2.9px) rotate(-45deg); width: 14px; }
 
-        /* ================= MODAL ĐĂNG XUẤT ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -675,7 +666,7 @@
                     <button id="btnReload" class="icon-btn" title="Tải lại" aria-label="Tải lại" disabled>
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     </button>
-                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ" aria-label="Đồng bộ">
+                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ 3 sheet" aria-label="Đồng bộ 3 sheet">
                         <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                     </button>
                 </div>
@@ -734,7 +725,7 @@
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
-                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ" aria-label="Đồng bộ">
+                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ 3 sheet" aria-label="Đồng bộ 3 sheet">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
                             <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
@@ -782,12 +773,22 @@
         import { db } from "./Bot/data.js";
 
         const SESSION_KEY = "user_session";
-        const HOME_CACHE_KEY = "home_apps_cache_v2";
+        const THREE_SHEETS_MEMORY_KEY = "home_three_sheets_memory_v1";
 
-        const HomeSheet = db.table("Home");
         const TaiKhoanSheet = db.table("TaiKhoan");
+        const ThanhToanSheet = db.table("Thanh toán");
+        const HomeSheet = db.table("Home");
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+
+        // Bộ nhớ trong phiên cho cả 3 sheet
+        const memoryState = {
+            taiKhoan: [],
+            thanhToan: [],
+            home: [],
+            syncedAt: 0,
+        };
 
         let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
@@ -1060,37 +1061,73 @@
             refreshSidebarBtn.disabled = loading;
         }
 
-        function loadCachedApps() {
+        // Ghi nhớ dữ liệu cả 3 sheet vào memoryState + localStorage
+        function rememberThreeSheets({ taiKhoan = [], thanhToan = [], home = [] }) {
+            memoryState.taiKhoan = taiKhoan;
+            memoryState.thanhToan = thanhToan;
+            memoryState.home = home;
+            memoryState.syncedAt = Date.now();
             try {
-                const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
-                if (Array.isArray(cached) && cached.length > 0) {
-                    allApps = cached;
+                localStorage.setItem(THREE_SHEETS_MEMORY_KEY, JSON.stringify(memoryState));
+            } catch {}
+        }
+
+        function applyThreeSheetsState(state, { forceRender = false } = {}) {
+            if (!state) return;
+
+            // 1. Sheet TaiKhoan -> đồng bộ số dư, role, họ tên
+            if (Array.isArray(state.taiKhoan) && userSession?.id) {
+                const me = state.taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
+                if (me) {
+                    const newBalance = parseNum(me.G);
+                    userSession.soDu = newBalance;
+                    userSession.role = me.F || userSession.role || "user";
+                    userSession.hoTen = me.E || userSession.hoTen;
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                    updateBalanceUI(newBalance);
+                    updateAdminUI(userSession.role);
+                    document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
+                }
+            }
+
+            // 2. Sheet Home -> lọc quyền & cập nhật danh sách ứng dụng
+            if (Array.isArray(state.home)) {
+                const freshApps = [];
+                for (let i = 0; i < state.home.length; i++) {
+                    const name = (state.home[i].A || '').toString().trim();
+                    const url = (state.home[i].B || '').toString().trim();
+                    const role = (state.home[i].C || '').toString().trim();
+                    if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
+                    if (!hasPermission(role)) continue;
+                    freshApps.push({ name, url });
+                }
+
+                const hasChanged = JSON.stringify(freshApps) !== JSON.stringify(allApps);
+                if (hasChanged || forceRender || !allApps.length) {
+                    allApps = freshApps;
                     homeCount.textContent = `${allApps.length}`;
                     renderApps(allApps);
+                }
+            }
+        }
+
+        function restoreRememberedState() {
+            if (memoryState.home.length || memoryState.taiKhoan.length) {
+                applyThreeSheetsState(memoryState, { forceRender: true });
+                return true;
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem(THREE_SHEETS_MEMORY_KEY) || "null");
+                if (saved && (Array.isArray(saved.home) || Array.isArray(saved.taiKhoan))) {
+                    rememberThreeSheets(saved);
+                    applyThreeSheetsState(memoryState, { forceRender: true });
                     return true;
                 }
             } catch {}
             return false;
         }
 
-        async function syncUserBalance() {
-            if (!userSession?.id) return;
-            try {
-                const res = await TaiKhoanSheet.check({ A: userSession.id });
-                if (res.exists && res.matched_data?.length) {
-                    const u = res.matched_data[0];
-                    const newBalance = Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0;
-                    userSession.soDu = newBalance;
-                    userSession.role = u.F || userSession.role || "user";
-                    userSession.hoTen = u.E || userSession.hoTen;
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
-                    updateBalanceUI(newBalance);
-                    updateAdminUI(userSession.role);
-                    document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
-                }
-            } catch {}
-        }
-
+        // Luôn đồng bộ cả 3 sheet: TaiKhoan, Thanh toán, Home
         async function syncAllData({ silent = false } = {}) {
             if (isFetching) return;
             isFetching = true;
@@ -1101,27 +1138,15 @@
             }
 
             try {
-                await syncUserBalance();
-                const rows = await HomeSheet.getAll();
-                const freshApps = [];
+                const [taiKhoan, thanhToan, home] = await Promise.all([
+                    TaiKhoanSheet.getAll(),
+                    ThanhToanSheet.getAll(),
+                    HomeSheet.getAll(),
+                ]);
 
-                for (let i = 0; i < rows.length; i++) {
-                    const name = (rows[i].A || '').toString().trim();
-                    const url = (rows[i].B || '').toString().trim();
-                    const role = (rows[i].C || '').toString().trim();
-                    if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
-                    if (!hasPermission(role)) continue;
-                    freshApps.push({ name, url });
-                }
-
-                const hasChanged = JSON.stringify(freshApps) !== JSON.stringify(allApps);
-                localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(freshApps));
-
-                if (hasChanged || !silent || !allApps.length) {
-                    allApps = freshApps;
-                    homeCount.textContent = `${allApps.length}`;
-                    renderApps(allApps);
-                }
+                const bundle = { taiKhoan, thanhToan, home };
+                rememberThreeSheets(bundle);
+                applyThreeSheetsState(memoryState, { forceRender: !silent });
             } catch (err) {
                 if (!allApps.length) {
                     homeCount.textContent = 'Lỗi';
@@ -1150,8 +1175,8 @@
         });
 
         if (userSession) {
-            const hasCache = loadCachedApps();
-            syncAllData({ silent: hasCache });
+            const restored = restoreRememberedState();
+            syncAllData({ silent: restored });
         }
     </script>
 </body>
