@@ -8,7 +8,7 @@
     <link rel="manifest" href="./manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#07090f">
+    <meta name="theme-color" content="#05070e">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 
     <style>
         :root {
-            --bg: #07090f;
-            --surface: rgba(255, 255, 255, 0.04);
-            --surface-hover: rgba(255, 255, 255, 0.078);
+            --bg: #05070e;
+            --surface: rgba(255, 255, 255, 0.042);
+            --surface-hover: rgba(255, 255, 255, 0.082);
             --panel: rgba(12, 16, 28, 0.88);
             --border: rgba(255, 255, 255, 0.075);
             --border-hi: rgba(255, 255, 255, 0.16);
@@ -30,7 +30,7 @@
             --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --live: #34d399;
             --danger: #f43f5e;
-            --sidebar-w: min(78vw, 276px);
+            --sidebar-w: min(78vw, 278px);
         }
 
         * {
@@ -100,8 +100,8 @@
             z-index: 20;
             background-color: var(--bg);
             background-image:
-                radial-gradient(65% 40% at 50% -6%, rgba(56, 189, 248, 0.14), transparent 72%),
-                radial-gradient(50% 35% at 92% 95%, rgba(99, 102, 241, 0.1), transparent 70%);
+                radial-gradient(65% 42% at 50% -6%, rgba(56, 189, 248, 0.16), transparent 72%),
+                radial-gradient(50% 38% at 92% 95%, rgba(99, 102, 241, 0.12), transparent 70%);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -121,11 +121,10 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            padding: calc(14px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+            padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
             gap: 12px;
         }
 
-        /* Thanh tiêu đề gọn */
         .home-header {
             display: flex;
             align-items: center;
@@ -136,14 +135,14 @@
         .brand-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             min-width: 0;
         }
 
         .home-title {
             font-size: 17px;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             color: var(--text-1);
             white-space: nowrap;
         }
@@ -151,7 +150,7 @@
         .count-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             height: 21px;
             padding: 0 8px;
             border-radius: 999px;
@@ -159,6 +158,7 @@
             font-size: 11px;
             font-weight: 600;
             color: var(--text-2);
+            flex-shrink: 0;
         }
 
         .live-dot {
@@ -174,12 +174,62 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            min-width: 0;
+        }
+
+        /* Viên thuốc số dư gọn trên thanh trên */
+        .balance-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 33px;
+            padding: 0 6px 0 11px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.12));
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
+            text-decoration: none;
+            color: #ffffff;
+            transition: transform 0.14s ease, background 0.16s ease;
+            min-width: 0;
+        }
+        .balance-chip:hover { background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.18)); }
+        .balance-chip:active { transform: scale(0.96); }
+
+        .balance-amount {
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--live);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 115px;
+        }
+
+        .balance-plus {
+            width: 21px;
+            height: 21px;
+            border-radius: 7px;
+            background: var(--accent-grad);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .balance-plus svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
         }
 
         .icon-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
+            width: 33px;
+            height: 33px;
+            border-radius: 11px;
             border: none;
             background: var(--surface);
             color: var(--text-2);
@@ -205,65 +255,15 @@
             stroke-linejoin: round;
         }
         .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        .icon-btn.admin { color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+        .icon-btn.admin { color: var(--accent); background: rgba(56, 189, 248, 0.11); }
         .icon-btn.danger:hover { color: #fb7185; background: rgba(244, 63, 94, 0.14); }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Thanh số dư + Nạp tiền gọn 1 dòng */
-        .wallet-strip {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px 10px 14px;
-            border-radius: 15px;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(99, 102, 241, 0.09));
-            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
-        }
-
-        .wallet-meta { min-width: 0; }
-        .wallet-sub { font-size: 11px; color: var(--text-2); }
-        .wallet-val {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .topup-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            height: 34px;
-            padding: 0 13px;
-            border-radius: 11px;
-            background: var(--accent-grad);
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 12.5px;
-            font-weight: 700;
-            flex-shrink: 0;
-            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24);
-            transition: transform 0.14s ease;
-        }
-        .topup-pill:active { transform: scale(0.96); }
-        .topup-pill svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.3;
-            stroke-linecap: round;
-        }
-
-        /* Lưới ứng dụng gọn */
+        /* Lưới ứng dụng */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
-            padding-bottom: 64px;
+            padding-bottom: 68px;
             scrollbar-width: none;
         }
         .grid-scroll::-webkit-scrollbar { display: none; }
@@ -271,23 +271,24 @@
         .app-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
+            gap: 9px;
         }
 
         @media (min-width: 540px) {
             .app-grid {
-                grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
-                gap: 9px;
+                grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
+                gap: 10px;
             }
+            .balance-amount { max-width: 160px; }
         }
 
         .app-card {
             display: flex;
             align-items: center;
-            gap: 9px;
-            min-height: 48px;
-            padding: 10px 12px;
-            border-radius: 13px;
+            gap: 10px;
+            min-height: 52px;
+            padding: 11px 13px;
+            border-radius: 15px;
             background: var(--surface);
             cursor: pointer;
             user-select: none;
@@ -309,8 +310,8 @@
         }
 
         .card-dot {
-            width: 5.5px;
-            height: 5.5px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: rgba(148, 163, 184, 0.38);
             flex-shrink: 0;
@@ -318,7 +319,7 @@
         .app-card.is-current .card-dot { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
 
         .card-title {
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 600;
             color: #e2e8f0;
             line-height: 1.25;
@@ -333,14 +334,14 @@
         .resume-pill {
             position: fixed;
             left: 50%;
-            bottom: calc(14px + env(safe-area-inset-bottom));
+            bottom: calc(16px + env(safe-area-inset-bottom));
             transform: translateX(-50%) translateY(18px);
             z-index: 30;
             display: flex;
             align-items: center;
             gap: 8px;
             max-width: calc(100vw - 28px);
-            padding: 8px 14px;
+            padding: 9px 15px;
             border-radius: 999px;
             border: 1px solid var(--border-hi);
             background: rgba(15, 23, 42, 0.9);
@@ -366,8 +367,8 @@
         }
 
         .skel-card {
-            height: 48px;
-            border-radius: 13px;
+            height: 52px;
+            border-radius: 15px;
             background: linear-gradient(110deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
             background-size: 200% 100%;
             animation: shimmer 1.25s infinite;
@@ -380,8 +381,8 @@
         .status-card {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 22px 14px;
-            border-radius: 14px;
+            padding: 24px 14px;
+            border-radius: 15px;
             background: var(--surface);
             color: var(--text-2);
             font-size: 13px;
@@ -389,7 +390,7 @@
 
         .retry-btn {
             margin-top: 10px;
-            padding: 8px 15px;
+            padding: 8px 16px;
             border-radius: 10px;
             border: none;
             background: var(--accent-grad);
@@ -427,7 +428,7 @@
             backdrop-filter: blur(28px) saturate(170%);
             -webkit-backdrop-filter: blur(28px) saturate(170%);
             border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: 22px;
             box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65);
             transform: translateX(calc(-100% - 20px));
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -440,7 +441,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 12px 12px 8px 14px;
+            padding: 13px 12px 8px 14px;
         }
         .sidebar-title { font-size: 14.5px; font-weight: 700; }
         .sidebar-actions { display: flex; align-items: center; gap: 5px; }
@@ -500,8 +501,8 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            padding: 7px 9px;
-            border-radius: 11px;
+            padding: 8px 10px;
+            border-radius: 12px;
             background: var(--surface);
         }
         .user-info { min-width: 0; flex-grow: 1; }
@@ -692,6 +693,12 @@
                             </span>
                         </div>
                         <div class="header-actions">
+                            <a href="./thanhtoan.html" class="balance-chip" title="Nạp tiền">
+                                <span class="balance-amount" id="homeBalance">0 đ</span>
+                                <span class="balance-plus">
+                                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </span>
+                            </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
@@ -706,17 +713,6 @@
                             </button>
                         </div>
                     </header>
-
-                    <div class="wallet-strip">
-                        <div class="wallet-meta">
-                            <div class="wallet-sub">Số dư</div>
-                            <div class="wallet-val" id="homeBalance">0 đ</div>
-                        </div>
-                        <a href="./thanhtoan.html" class="topup-pill">
-                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Nạp tiền</span>
-                        </a>
-                    </div>
 
                     <div class="grid-scroll">
                         <div class="app-grid" id="appGrid"></div>
@@ -751,7 +747,7 @@
     </div>
 
     <script type="module">
-        import { db } from "./data.js";
+        import { db } from "./Bot/data.js";
 
         const SESSION_KEY = "user_session";
         const HOME_CACHE_KEY = "home_apps_cache_v2";
