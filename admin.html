@@ -13,10 +13,10 @@
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(15, 20, 35, 0.68);
-            --field: rgba(255, 255, 255, 0.048);
-            --field-hi: rgba(255, 255, 255, 0.09);
-            --hairline: rgba(255, 255, 255, 0.068);
+            --card: rgba(14, 19, 34, 0.66);
+            --field: rgba(255, 255, 255, 0.046);
+            --field-hi: rgba(255, 255, 255, 0.088);
+            --hairline: rgba(255, 255, 255, 0.06);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
@@ -48,7 +48,7 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(60% 45% at 15% 0%, rgba(56, 189, 248, 0.15), transparent 65%),
+                radial-gradient(60% 45% at 15% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
                 radial-gradient(55% 45% at 88% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
         }
 
@@ -64,7 +64,6 @@
             gap: 14px;
         }
 
-        /* ================= TOP BAR ================= */
         .top-bar {
             display: flex;
             align-items: center;
@@ -72,11 +71,7 @@
             gap: 10px;
         }
 
-        .top-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .top-left { display: flex; align-items: center; gap: 10px; }
 
         .icon-btn, .back-btn {
             display: inline-flex;
@@ -120,7 +115,6 @@
             font-weight: 700;
         }
 
-        /* ================= THỐNG KÊ NHANH ================= */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -128,7 +122,7 @@
         }
 
         .stat-card {
-            padding: 13px 14px;
+            padding: 14px 14px;
             border-radius: 18px;
             background: var(--card);
             backdrop-filter: blur(28px);
@@ -140,7 +134,6 @@
         .stat-val.warn { color: var(--warn); }
         .stat-val.ok { color: var(--ok); }
 
-        /* ================= TABS ================= */
         .tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -169,10 +162,9 @@
             box-shadow: 0 6px 18px rgba(56, 189, 248, 0.24);
         }
 
-        /* ================= PANEL ================= */
         .panel {
             padding: 18px 16px;
-            border-radius: 24px;
+            border-radius: 26px;
             background: var(--card);
             backdrop-filter: blur(32px) saturate(160%);
             -webkit-backdrop-filter: blur(32px) saturate(160%);
@@ -218,7 +210,6 @@
             cursor: pointer;
         }
 
-        /* Danh sách item */
         .item-list { display: flex; flex-direction: column; gap: 9px; }
 
         .row-card {
@@ -232,38 +223,13 @@
             flex-wrap: wrap;
         }
         .row-main { min-width: 0; flex: 1 1 210px; }
-        .row-title {
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--text-1);
-            word-break: break-word;
-        }
-        .row-sub {
-            font-size: 12px;
-            color: var(--text-2);
-            margin-top: 3px;
-            word-break: break-all;
-        }
-        .row-meta {
-            font-size: 11px;
-            color: var(--text-3);
-            margin-top: 3px;
-        }
+        .row-title { font-size: 13.5px; font-weight: 700; color: var(--text-1); word-break: break-word; }
+        .row-sub { font-size: 12px; color: var(--text-2); margin-top: 3px; word-break: break-all; }
+        .row-meta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
 
-        .row-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
+        .row-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
-        .badge {
-            padding: 4px 9px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
+        .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
         .badge.warn { background: var(--warn-soft); color: var(--warn); }
         .badge.ok { background: var(--ok-soft); color: var(--ok); }
         .badge.err { background: var(--err-soft); color: var(--err); }
@@ -286,14 +252,8 @@
         .act-btn.err { background: var(--err-soft); color: var(--err); }
         .act-btn.info { background: var(--accent-soft); color: var(--accent); }
 
-        .empty {
-            text-align: center;
-            padding: 24px 12px;
-            font-size: 13px;
-            color: var(--text-3);
-        }
+        .empty { text-align: center; padding: 24px 12px; font-size: 13px; color: var(--text-3); }
 
-        /* ================= MODAL CHỈNH SỬA ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -315,8 +275,8 @@
             width: 100%;
             max-width: 380px;
             padding: 22px 20px;
-            border-radius: 24px;
-            background: rgba(16, 21, 36, 0.94);
+            border-radius: 26px;
+            background: rgba(15, 20, 35, 0.96);
             border: 1px solid var(--hairline);
             box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
             transform: scale(0.95);
@@ -327,13 +287,7 @@
         .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
 
         .field { margin-bottom: 12px; }
-        .field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-2);
-            margin-bottom: 6px;
-        }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
         .field input, .field select {
             width: 100%;
             height: 43px;
@@ -352,26 +306,12 @@
         }
         .field select option { background: #0f172a; color: #f8fafc; }
 
-        .modal-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 16px;
-        }
-        .m-btn {
-            height: 42px;
-            border-radius: 12px;
-            border: none;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+        .m-btn { height: 42px; border-radius: 12px; border: none; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
         .m-btn.ghost { background: var(--field); color: var(--text-1); }
         .m-btn.primary { background: var(--grad); color: #ffffff; }
         .m-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-        /* Toast */
         .toast {
             position: fixed;
             left: 50%;
@@ -399,7 +339,6 @@
     <div class="bg-glow"></div>
 
     <div class="wrap">
-        <!-- HEADER -->
         <div class="top-bar">
             <div class="top-left">
                 <a href="./home.html" class="back-btn">
@@ -413,7 +352,6 @@
             </button>
         </div>
 
-        <!-- THỐNG KÊ NHANH -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-label">Đơn chờ duyệt</div>
@@ -429,14 +367,12 @@
             </div>
         </div>
 
-        <!-- TABS ĐIỀU HƯỚNG -->
         <div class="tabs">
             <button type="button" class="tab-btn active" data-tab="payments">Nạp tiền</button>
             <button type="button" class="tab-btn" data-tab="users">Tài khoản</button>
             <button type="button" class="tab-btn" data-tab="apps">Ứng dụng</button>
         </div>
 
-        <!-- TAB 1: QUẢN LÝ NẠP TIỀN -->
         <section id="tab-payments" class="panel">
             <div class="panel-head">
                 <div class="panel-title">Giao dịch nạp tiền</div>
@@ -451,7 +387,6 @@
             </div>
         </section>
 
-        <!-- TAB 2: QUẢN LÝ TÀI KHOẢN -->
         <section id="tab-users" class="panel hidden">
             <div class="panel-head">
                 <div class="panel-title">Danh sách tài khoản</div>
@@ -461,7 +396,6 @@
             </div>
         </section>
 
-        <!-- TAB 3: QUẢN LÝ ỨNG DỤNG HOME -->
         <section id="tab-apps" class="panel hidden">
             <div class="panel-head">
                 <div class="panel-title">Ứng dụng trang chủ</div>
@@ -473,7 +407,6 @@
         </section>
     </div>
 
-    <!-- MODAL SỬA TÀI KHOẢN -->
     <div id="userModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-title" id="userModalTitle">Cập nhật tài khoản</div>
@@ -496,7 +429,6 @@
         </div>
     </div>
 
-    <!-- MODAL THÊM / SỬA ỨNG DỤNG -->
     <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-box">
             <div class="modal-title" id="appModalTitle">Thêm ứng dụng</div>
@@ -522,12 +454,11 @@
     <div id="toast" class="toast"></div>
 
     <script type="module">
-        import { db } from "./data.js";
+        import { db } from "./Bot/data.js";
 
         const SESSION_KEY = "user_session";
         const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
-        // Chỉ cho phép tài khoản có role = admin truy cập
         if (!session || String(session.role || "").toLowerCase() !== "admin") {
             window.location.replace("./home.html");
         }
@@ -559,7 +490,6 @@
         let appsData = [];
         let paymentFilter = "all";
 
-        // ================= TABS =================
         document.querySelectorAll(".tab-btn").forEach(btn => {
             btn.addEventListener("click", () => {
                 document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -580,7 +510,6 @@
             });
         });
 
-        // ================= ĐỒNG BỘ CẢ 3 SHEET =================
         const syncBtn = document.getElementById("syncBtn");
         async function syncAll() {
             syncBtn.classList.add("spinning");
@@ -616,8 +545,6 @@
             document.getElementById("statRevenue").textContent = formatVND(totalRev);
         }
 
-        // ================= 1. QUẢN LÝ NẠP TIỀN =================
-        // Cột Thanh toán: A=Mã GD, B=Email, C=ID, D=Họ tên, E=Thời gian tạo, F=Số tiền, G=Nội dung, H=Trạng thái, I=Thời gian TT
         function renderPayments() {
             const listEl = document.getElementById("paymentList");
             const filtered = [...paymentsData].reverse().filter(r => {
@@ -672,10 +599,7 @@
 
                 const newBalance = parseNum(user.G) + amount;
 
-                // 1. Cập nhật trạng thái đơn nạp -> Thành công + Thời gian thanh toán
                 await ThanhToan.editById(row.A, { H: "Thành công", I: formatNow() }, { returnData: false });
-
-                // 2. Cộng tiền vào cột G của TaiKhoan
                 await TaiKhoan.editById(user.A, { G: String(newBalance) }, { returnData: false });
 
                 showToast(`Đã duyệt ${row.A} (+${formatVND(amount)})`);
@@ -699,7 +623,6 @@
             }
         }
 
-        // ================= 2. QUẢN LÝ TÀI KHOẢN =================
         const userModal = document.getElementById("userModal");
         let editingUser = null;
 
@@ -758,9 +681,8 @@
             }
         });
 
-        // ================= 3. QUẢN LÝ ỨNG DỤNG HOME =================
         const appModal = document.getElementById("appModal");
-        let editingAppIndex = null; // null = thêm mới, số = index hàng (1-based sau header)
+        let editingAppIndex = null;
 
         function renderApps() {
             const listEl = document.getElementById("appList");
@@ -771,7 +693,7 @@
 
             listEl.innerHTML = "";
             appsData.forEach((app, idx) => {
-                const rowNumber = idx + 2; // Hàng thực tế trên Google Sheet (hàng 1 là tiêu đề)
+                const rowNumber = idx + 2;
                 const role = String(app.C || "all");
                 const card = document.createElement("div");
                 card.className = "row-card";
