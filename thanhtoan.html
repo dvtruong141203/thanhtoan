@@ -64,6 +64,7 @@
             gap: 14px;
         }
 
+        /* ================= TOP BAR ================= */
         .top-bar {
             display: flex;
             align-items: center;
@@ -80,6 +81,7 @@
             border-radius: 13px;
             border: none;
             background: var(--field);
+            box-shadow: inset 0 0 0 1px var(--hairline);
             color: var(--text-1);
             font-family: inherit;
             text-decoration: none;
@@ -103,6 +105,7 @@
         .sync-btn.spinning svg { animation: spin 0.75s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* ================= HERO WALLET ================= */
         .hero-wallet {
             position: relative;
             overflow: hidden;
@@ -194,6 +197,7 @@
             stroke-linecap: round;
         }
 
+        /* ================= LỊCH SỬ ================= */
         .card {
             padding: 20px 18px;
             border-radius: 26px;
@@ -292,6 +296,7 @@
             color: var(--text-3);
         }
 
+        /* ================= MODAL FORM NẠP TIỀN ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -473,11 +478,12 @@
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Trang chủ</span>
             </a>
-            <button type="button" id="syncBtn" class="sync-btn" title="Đồng bộ" aria-label="Đồng bộ">
+            <button type="button" id="syncBtn" class="sync-btn" title="Đồng bộ 3 sheet" aria-label="Đồng bộ 3 sheet">
                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
             </button>
         </div>
 
+        <!-- THẺ SỐ DƯ HERO -->
         <section class="hero-wallet">
             <div class="hero-top">
                 <span class="hero-label">Số dư khả dụng</span>
@@ -490,6 +496,7 @@
             </button>
         </section>
 
+        <!-- LỊCH SỬ GIAO DỊCH -->
         <section class="card">
             <div class="sec-head">
                 <div class="sec-title">Lịch sử giao dịch</div>
@@ -501,6 +508,7 @@
         </section>
     </div>
 
+    <!-- MODAL TẠO ĐƠN NẠP TIỀN -->
     <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-sheet">
             <div class="modal-head">
@@ -564,7 +572,7 @@
             return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
         }
 
-        function genOrderId() {
+        function genFallbackCode() {
             return "GD" + Math.floor(100000 + Math.random() * 900000);
         }
 
@@ -617,6 +625,10 @@
             quickBtns.forEach(b => b.classList.toggle("active", b.dataset.val === amountInput.value));
         });
 
+        function buildQrUrl(amount, content) {
+            return `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`;
+        }
+
         function goToPaymentPage(order) {
             sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
             localStorage.setItem(ORDER_KEY, JSON.stringify(order));
@@ -634,6 +646,7 @@
                 bigBalance.textContent = formatVND(bal);
             }
 
+            // Cột Thanh toán: A=Mã GD, B=Email, C=ID, D=Họ tên, E=Thời gian tạo, F=Số tiền, G=Nội dung, H=Trạng thái, I=Thời gian TT
             const mine = thanhToan
                 .filter(r => String(r.C || "").trim() === String(userSession.id).trim())
                 .reverse();
@@ -652,7 +665,7 @@
             histList.innerHTML = "";
             mine.forEach(r => {
                 const status = String(r.H || "Chờ thanh toán");
-                const isDone = /thành công|đã thanh toán|hoàn thành/i.test(status);
+                const isDone = /đã thanh toán|thành công|hoàn thành/i.test(status);
                 const isCancel = /đã hủy|hủy/i.test(status);
                 const stateCls = isDone ? "done" : isCancel ? "cancel" : "";
                 const iconSvg = isDone
@@ -689,7 +702,7 @@
                         bankName: BANK.name,
                         stk: BANK.stk,
                         chuTk: BANK.chuTk,
-                        qrUrl: `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`,
+                        qrUrl: buildQrUrl(amount, content),
                     });
                 });
 
@@ -726,7 +739,7 @@
         function startAutoSync() {
             stopAutoSync();
             autoSyncTimer = setInterval(() => {
-                if (document.visibilityState === "visible" && userSession?.id && !isSyncing) {
+                if (document.visibilityState === "visible" && userSession?.id && !isSyncing && !formModal.classList.contains("open")) {
                     syncThreeSheets({ silent: true });
                 }
             }, AUTO_SYNC_MS);
@@ -739,6 +752,24 @@
             }
         }
 
+        function extractGeneratedId(res, createdAt) {
+            const direct = res?.id || res?.A || res?.new_id || res?.row?.A || res?.data?.id || res?.data?.A;
+            if (direct) return String(direct).trim();
+
+            const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+            if (list.length) {
+                const matched = [...list]
+                    .reverse()
+                    .find(r =>
+                        String(r.C || "").trim() === String(userSession.id).trim() &&
+                        String(r.E || "").trim() === createdAt
+                    ) || list[list.length - 1];
+                if (matched?.A) return String(matched.A).trim();
+            }
+            return "";
+        }
+
+        // Tạo đơn nạp tiền bằng add_id (addWithId)
         topupForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             msgBox.className = "msg";
@@ -755,24 +786,35 @@
             submitBtn.querySelector(".btn-text").textContent = "Đang tạo đơn...";
 
             try {
-                const maGd = genOrderId();
-                const content = `NAP ${maGd}`;
                 const createdAt = formatNow();
+                const tempCode = genFallbackCode();
+                const rowPayload = {
+                    B: userSession.email || "",
+                    C: userSession.id || "",
+                    D: userSession.hoTen || "",
+                    E: createdAt,
+                    F: String(amount),
+                    G: `NAP ${tempCode}`,
+                    H: "Chờ thanh toán",
+                    I: "",
+                };
 
-                await ThanhToanSheet.add(
-                    {
-                        A: maGd,
-                        B: userSession.email || "",
-                        C: userSession.id || "",
-                        D: userSession.hoTen || "",
-                        E: createdAt,
-                        F: String(amount),
-                        G: content,
-                        H: "Chờ thanh toán",
-                        I: "",
-                    },
-                    { returnData: false }
-                );
+                const addIdFn = typeof ThanhToanSheet.addWithId === "function"
+                    ? ThanhToanSheet.addWithId.bind(ThanhToanSheet)
+                    : ThanhToanSheet.add_id.bind(ThanhToanSheet);
+
+                const created = await addIdFn(rowPayload, { returnData: true });
+                let maGd = extractGeneratedId(created, createdAt);
+
+                if (!maGd) {
+                    const latestRows = await ThanhToanSheet.getAll();
+                    maGd = extractGeneratedId(latestRows, createdAt) || tempCode;
+                }
+
+                const content = `NAP ${maGd}`;
+                if (maGd && maGd !== tempCode && typeof ThanhToanSheet.editById === "function") {
+                    await ThanhToanSheet.editById(maGd, { G: content }, { returnData: false });
+                }
 
                 goToPaymentPage({
                     maGd,
@@ -783,7 +825,7 @@
                     bankName: BANK.name,
                     stk: BANK.stk,
                     chuTk: BANK.chuTk,
-                    qrUrl: `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`,
+                    qrUrl: buildQrUrl(amount, content),
                 });
             } catch (err) {
                 msgBox.textContent = err.message || "Tạo đơn thất bại, thử lại";
@@ -798,7 +840,7 @@
 
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible" && userSession?.id) {
-                syncThreeSheets({ silent: true });
+                if (!formModal.classList.contains("open")) syncThreeSheets({ silent: true });
                 startAutoSync();
             } else {
                 stopAutoSync();
