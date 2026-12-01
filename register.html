@@ -13,10 +13,10 @@
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(16, 21, 36, 0.58);
-            --field: rgba(255, 255, 255, 0.045);
-            --field-focus: rgba(255, 255, 255, 0.075);
-            --hairline: rgba(255, 255, 255, 0.055);
+            --card: rgba(16, 21, 36, 0.62);
+            --field: rgba(255, 255, 255, 0.048);
+            --field-focus: rgba(255, 255, 255, 0.082);
+            --hairline: rgba(255, 255, 255, 0.065);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
@@ -186,7 +186,6 @@
         .pw-bar { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); transition: background 0.25s ease; }
         .pw-label { font-size: 11px; font-weight: 600; color: var(--text-3); min-width: 60px; text-align: right; }
 
-        /* Giao diện nhập OTP */
         .otp-info {
             text-align: center;
             font-size: 13px;
@@ -305,13 +304,13 @@
     <main class="auth-card">
         <div class="brand">
             <div class="brand-logo">
-                <svg id="brandIcon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
             </div>
             <h1 id="brandTitle">Tạo tài khoản</h1>
             <p id="brandSub">Đăng ký để bắt đầu sử dụng</p>
         </div>
 
-        <!-- BƯỚC 1: NHẬP THÔNG TIN ĐĂNG KÝ -->
+        <!-- BƯỚC 1: NHẬP THÔNG TIN -->
         <form id="registerForm" class="form" autocomplete="off">
             <div class="field">
                 <label for="regName">Họ tên</label>
@@ -398,12 +397,14 @@
         </div>
     </main>
 
+    <script src="./Bot/email.js"></script>
+
     <script type="module">
         import { db } from "./data.js";
-        import { receiveDataAndSend } from "./Bot/email.js";
 
         const TaiKhoan = db.table("TaiKhoan");
         const SESSION_KEY = "user_session";
+        const FALLBACK_WEBHOOK = "https://script.google.com/macros/s/AKfycbzwHgK7DRFY4AOtGu7wiyYs-cGSeiLNU_9BNSWwg0fMek4C3jwM5_TqCBl7RBT_T2_5ow/exec";
 
         if (localStorage.getItem(SESSION_KEY)) {
             window.location.replace("./home.html");
@@ -489,6 +490,29 @@
             }, 1000);
         }
 
+        async function dispatchMail(tieuDe, emailNhan, nguoiGui, traLoi, noiDung) {
+            if (typeof window.receiveDataAndSend === "function") {
+                return await window.receiveDataAndSend(tieuDe, emailNhan, nguoiGui, traLoi, noiDung);
+            }
+            try {
+                await fetch(FALLBACK_WEBHOOK, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        tieu_de: tieuDe,
+                        email_nhan: emailNhan,
+                        nguoi_gui: nguoiGui,
+                        tra_loi: traLoi,
+                        noi_dung: noiDung,
+                    }),
+                });
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
         async function sendOtpEmail(hoTen, email) {
             currentOtp = String(Math.floor(100000 + Math.random() * 900000));
             otpExpireAt = Date.now() + 5 * 60 * 1000;
@@ -507,7 +531,7 @@
                 </div>
             `;
 
-            const sent = await receiveDataAndSend(tieuDe, email, nguoiGui, traLoi, noiDung);
+            const sent = await dispatchMail(tieuDe, email, nguoiGui, traLoi, noiDung);
             if (!sent) {
                 throw new Error("Không thể gửi email OTP, vui lòng kiểm tra kết nối mạng");
             }
