@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Thanh toán QR</title>
+
+    <meta name="theme-color" content="#05070e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #05070e;
+            --card: rgba(15, 20, 35, 0.68);
+            --field: rgba(255, 255, 255, 0.048);
+            --field-hi: rgba(255, 255, 255, 0.088);
+            --hairline: rgba(255, 255, 255, 0.065);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.15);
+            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #34d399;
+            --ok-soft: rgba(52, 211, 153, 0.14);
+            --warn: #fbbf24;
+            --warn-soft: rgba(251, 191, 36, 0.14);
+            --err: #fb7185;
+            --err-soft: rgba(244, 63, 94, 0.14);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text-1);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(60% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+                radial-gradient(50% 45% at 88% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: calc(16px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 13px;
+            background: var(--field);
+            color: var(--text-1);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.18s ease;
+        }
+        .back-btn:hover { background: var(--field-hi); }
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 13px;
+            background: var(--warn-soft);
+            color: var(--warn);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .status-chip.done { background: var(--ok-soft); color: var(--ok); }
+
+        .card {
+            padding: 22px 18px;
+            border-radius: 26px;
+            background: var(--card);
+            backdrop-filter: blur(36px) saturate(170%);
+            -webkit-backdrop-filter: blur(36px) saturate(170%);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+            animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .qr-box {
+            width: 224px;
+            margin: 0 auto 18px;
+            padding: 11px;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+        }
+        .qr-box img { width: 100%; display: block; border-radius: 10px; }
+
+        .copy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .copy-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            border-radius: 14px;
+            background: var(--field);
+        }
+
+        .copy-left { min-width: 0; }
+        .copy-label { font-size: 11.5px; color: var(--text-3); margin-bottom: 2px; }
+        .copy-val {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-1);
+            word-break: break-all;
+        }
+        .copy-val.money { color: var(--ok); font-size: 14.5px; }
+        .copy-val.code { color: var(--accent); }
+
+        .copy-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 9px;
+            border: none;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+        }
+        .copy-btn:hover { background: rgba(56, 189, 248, 0.24); }
+        .copy-btn:active { transform: scale(0.95); }
+        .copy-btn.copied { background: var(--ok-soft); color: var(--ok); }
+
+        .check-btn {
+            margin-top: 16px;
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 15px;
+            background: var(--grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+            transition: transform 0.14s ease, opacity 0.2s ease;
+        }
+        .check-btn:active:not(:disabled) { transform: scale(0.98); }
+        .check-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            text-align: center;
+        }
+        .msg.error { display: block; background: var(--err-soft); color: var(--err); }
+        .msg.success { display: block; background: var(--ok-soft); color: var(--ok); }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <div class="wrap">
+        <div class="top-bar">
+            <a href="./thanhtoan.html" class="back-btn">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Danh sách nạp</span>
+            </a>
+            <div class="status-chip" id="orderStatus">Chờ thanh toán</div>
+        </div>
+
+        <section class="card">
+            <div class="qr-box">
+                <img id="qrImg" src="" alt="Mã VietQR">
+            </div>
+
+            <div class="copy-list">
+                <div class="copy-item">
+                    <div class="copy-left">
+                        <div class="copy-label">Ngân hàng</div>
+                        <div class="copy-val" id="valBank">Cake by VPBank</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-target="valBank">Sao chép</button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-left">
+                        <div class="copy-label">Số tài khoản</div>
+                        <div class="copy-val" id="valStk">0342839952</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-target="valStk">Sao chép</button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-left">
+                        <div class="copy-label">Chủ tài khoản</div>
+                        <div class="copy-val" id="valOwner">DINH VIET TRUONG</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-target="valOwner">Sao chép</button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-left">
+                        <div class="copy-label">Số tiền</div>
+                        <div class="copy-val money" id="valAmount" data-raw="">0 đ</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-target="valAmount" data-raw-copy="1">Sao chép</button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-left">
+                        <div class="copy-label">Nội dung</div>
+                        <div class="copy-val code" id="valContent"></div>
+                    </div>
+                    <button type="button" class="copy-btn" data-target="valContent">Sao chép</button>
+                </div>
+            </div>
+
+            <button type="button" id="checkBtn" class="check-btn">Kiểm tra thanh toán</button>
+            <div id="msgBox" class="msg"></div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { db } from "./data.js";
+
+        const BANK = {
+            name: "Cake by VPBank",
+            bin: "546034",
+            stk: "0342839952",
+            chuTk: "DINH VIET TRUONG",
+        };
+
+        const SESSION_KEY = "user_session";
+        const ORDER_KEY = "active_topup_order";
+
+        const TaiKhoanSheet = db.table("TaiKhoan");
+        const ThanhToanSheet = db.table("Thanh toán");
+        const HomeSheet = db.table("Home");
+
+        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+
+        const userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!userSession?.id) {
+            window.location.replace("./login.html");
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const maParam = params.get("ma");
+
+        let order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || localStorage.getItem(ORDER_KEY) || "null");
+
+        function applyOrderToUI(ord) {
+            if (!ord) return;
+            const amount = parseNum(ord.amount);
+            const content = String(ord.content || `NAP ${ord.maGd || ""}`).trim();
+            const bankName = String(ord.bankName || BANK.name);
+            const stk = String(ord.stk || BANK.stk);
+            const chuTk = String(ord.chuTk || BANK.chuTk);
+            const status = String(ord.status || "Chờ thanh toán");
+
+            document.getElementById("valBank").textContent = bankName;
+            document.getElementById("valStk").textContent = stk;
+            document.getElementById("valOwner").textContent = chuTk;
+
+            const amountEl = document.getElementById("valAmount");
+            amountEl.textContent = formatVND(amount);
+            amountEl.dataset.raw = String(amount);
+
+            document.getElementById("valContent").textContent = content;
+            document.getElementById("qrImg").src =
+                ord.qrUrl ||
+                `https://img.vietqr.io/image/${BANK.bin}-${stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(chuTk)}`;
+
+            const chip = document.getElementById("orderStatus");
+            chip.textContent = status;
+            chip.classList.toggle("done", /thành công|đã thanh toán|hoàn thành/i.test(status));
+        }
+
+        // Nếu mở qua query ?ma=... nhưng thiếu order trong cache thì tra cứu từ 3 sheet
+        async function resolveOrderFromSheets() {
+            const [taiKhoanRows, thanhToanRows] = await Promise.all([
+                TaiKhoanSheet.getAll(),
+                ThanhToanSheet.getAll(),
+                HomeSheet.getAll(),
+            ]);
+
+            if (maParam) {
+                const found = thanhToanRows.find(r => String(r.A || "").trim() === maParam.trim());
+                if (found) {
+                    const amount = parseNum(found.F);
+                    const content = String(found.G || `NAP ${found.A}`);
+                    order = {
+                        maGd: String(found.A),
+                        amount,
+                        content,
+                        status: String(found.H || "Chờ thanh toán"),
+                        bankName: BANK.name,
+                        stk: BANK.stk,
+                        chuTk: BANK.chuTk,
+                        qrUrl: `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`,
+                    };
+                    sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+                    applyOrderToUI(order);
+                }
+            }
+
+            const me = taiKhoanRows.find(r => String(r.A || "").trim() === String(userSession.id));
+            if (me && userSession) {
+                userSession.soDu = parseNum(me.G);
+                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+            }
+        }
+
+        if (order && (!maParam || order.maGd === maParam)) {
+            applyOrderToUI(order);
+        } else if (maParam) {
+            resolveOrderFromSheets();
+        } else {
+            window.location.replace("./thanhtoan.html");
+        }
+
+        // Sao chép tất cả các trường
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const target = document.getElementById(btn.dataset.target);
+                if (!target) return;
+                const text = btn.dataset.rawCopy ? (target.dataset.raw || target.textContent) : target.textContent;
+                if (!text) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    const ta = document.createElement("textarea");
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    ta.remove();
+                }
+                const prev = btn.textContent;
+                btn.textContent = "Đã chép";
+                btn.classList.add("copied");
+                setTimeout(() => {
+                    btn.textContent = prev;
+                    btn.classList.remove("copied");
+                }, 1200);
+            });
+        });
+
+        // Kiểm tra trạng thái đơn & số dư
+        const checkBtn = document.getElementById("checkBtn");
+        const msgBox = document.getElementById("msgBox");
+
+        checkBtn.addEventListener("click", async () => {
+            msgBox.className = "msg";
+            checkBtn.disabled = true;
+            checkBtn.textContent = "Đang kiểm tra...";
+            try {
+                await resolveOrderFromSheets();
+                const isDone = order && /thành công|đã thanh toán|hoàn thành/i.test(order.status || "");
+                if (isDone) {
+                    msgBox.textContent = `Đã thanh toán thành công! Số dư hiện tại: ${formatVND(userSession?.soDu || 0)}`;
+                    msgBox.className = "msg success";
+                } else {
+                    msgBox.textContent = "Đơn đang chờ thanh toán. Vui lòng thử lại sau khi chuyển khoản.";
+                    msgBox.className = "msg error";
+                }
+            } catch {
+                msgBox.textContent = "Không thể kiểm tra lúc này, thử lại sau.";
+                msgBox.className = "msg error";
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = "Kiểm tra thanh toán";
+            }
+        });
+    </script>
+</body>
+</html>
