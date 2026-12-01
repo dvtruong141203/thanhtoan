@@ -254,7 +254,7 @@
                 <div class="qr-box">
                     <img id="qrImg" src="" alt="Mã VietQR">
                 </div>
-                <div class="qr-hint">Quét mã bằng ứng dụng ngân hàng bất kỳ</div>
+                <div class="qr-hint">Tự động cập nhật trạng thái mỗi 5 giây</div>
             </div>
 
             <div class="copy-list">
@@ -316,6 +316,8 @@
 
         const SESSION_KEY = "user_session";
         const ORDER_KEY = "active_topup_order";
+        const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
+        const AUTO_SYNC_MS = 5000;
 
         const TaiKhoanSheet = db.table("TaiKhoan");
         const ThanhToanSheet = db.table("Thanh toán");
@@ -333,6 +335,11 @@
         const maParam = params.get("ma");
 
         let order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || localStorage.getItem(ORDER_KEY) || "null");
+        let isSyncing = false;
+        let autoSyncTimer = null;
+
+        const checkBtn = document.getElementById("checkBtn");
+        const msgBox = document.getElementById("msgBox");
 
         function applyOrderToUI(ord) {
             if (!ord) return;
@@ -357,48 +364,97 @@
                 `https://img.vietqr.io/image/${BANK.bin}-${stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(chuTk)}`;
 
             const chip = document.getElementById("orderStatus");
+            const isDone = /thành công|đã thanh toán|hoàn thành/i.test(status);
             document.getElementById("statusText").textContent = status;
-            chip.classList.toggle("done", /thành công|đã thanh toán|hoàn thành/i.test(status));
+            chip.classList.toggle("done", isDone);
+
+            if (isDone) {
+                msgBox.textContent = `Đã thanh toán thành công! Số dư hiện tại: ${formatVND(userSession?.soDu || 0)}`;
+                msgBox.className = "msg success";
+                stopAutoSync();
+            }
         }
 
-        async function resolveOrderFromSheets() {
-            const [taiKhoanRows, thanhToanRows] = await Promise.all([
-                TaiKhoanSheet.getAll(),
-                ThanhToanSheet.getAll(),
-                HomeSheet.getAll(),
-            ]);
+        async function resolveOrderFromSheets({ notifyPending = false } = {}) {
+            if (isSyncing) return;
+            isSyncing = true;
+            try {
+                const [taiKhoan, thanhToan, home] = await Promise.all([
+                    TaiKhoanSheet.getAll(),
+                    ThanhToanSheet.getAll(),
+                    HomeSheet.getAll(),
+                ]);
 
-            if (maParam) {
-                const found = thanhToanRows.find(r => String(r.A || "").trim() === maParam.trim());
-                if (found) {
-                    const amount = parseNum(found.F);
-                    const content = String(found.G || `NAP ${found.A}`);
-                    order = {
-                        maGd: String(found.A),
-                        amount,
-                        content,
-                        status: String(found.H || "Chờ thanh toán"),
-                        bankName: BANK.name,
-                        stk: BANK.stk,
-                        chuTk: BANK.chuTk,
-                        qrUrl: `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`,
-                    };
-                    sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
-                    applyOrderToUI(order);
+                try {
+                    localStorage.setItem(THREE_SHEETS_MEMORY_KEY, JSON.stringify({
+                        taiKhoan,
+                        thanhToan,
+                        home,
+                        syncedAt: Date.now(),
+                    }));
+                } catch {}
+
+                const me = taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
+                if (me && userSession) {
+                    userSession.soDu = parseNum(me.G);
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
                 }
-            }
 
-            const me = taiKhoanRows.find(r => String(r.A || "").trim() === String(userSession.id));
-            if (me && userSession) {
-                userSession.soDu = parseNum(me.G);
-                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                const targetMa = (maParam || order?.maGd || "").trim();
+                if (targetMa) {
+                    const found = thanhToan.find(r => String(r.A || "").trim() === targetMa);
+                    if (found) {
+                        const amount = parseNum(found.F);
+                        const content = String(found.G || `NAP ${found.A}`);
+                        order = {
+                            maGd: String(found.A),
+                            amount,
+                            content,
+                            status: String(found.H || "Chờ thanh toán"),
+                            bankName: BANK.name,
+                            stk: BANK.stk,
+                            chuTk: BANK.chuTk,
+                            qrUrl: `https://img.vietqr.io/image/${BANK.bin}-${BANK.stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(BANK.chuTk)}`,
+                        };
+                        sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+                        localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+                        applyOrderToUI(order);
+
+                        const isDone = /thành công|đã thanh toán|hoàn thành/i.test(order.status || "");
+                        if (!isDone && notifyPending) {
+                            msgBox.textContent = "Đơn đang chờ thanh toán. Hệ thống vẫn tự kiểm tra mỗi 5 giây.";
+                            msgBox.className = "msg error";
+                        }
+                    }
+                }
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === "visible" && userSession?.id && !isSyncing) {
+                    resolveOrderFromSheets({ notifyPending: false });
+                }
+            }, AUTO_SYNC_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
             }
         }
 
         if (order && (!maParam || order.maGd === maParam)) {
             applyOrderToUI(order);
+            resolveOrderFromSheets({ notifyPending: false });
+            startAutoSync();
         } else if (maParam) {
-            resolveOrderFromSheets();
+            resolveOrderFromSheets({ notifyPending: false });
+            startAutoSync();
         } else {
             window.location.replace("./thanhtoan.html");
         }
@@ -429,23 +485,12 @@
             });
         });
 
-        const checkBtn = document.getElementById("checkBtn");
-        const msgBox = document.getElementById("msgBox");
-
         checkBtn.addEventListener("click", async () => {
             msgBox.className = "msg";
             checkBtn.disabled = true;
             checkBtn.textContent = "Đang kiểm tra...";
             try {
-                await resolveOrderFromSheets();
-                const isDone = order && /thành công|đã thanh toán|hoàn thành/i.test(order.status || "");
-                if (isDone) {
-                    msgBox.textContent = `Đã thanh toán thành công! Số dư hiện tại: ${formatVND(userSession?.soDu || 0)}`;
-                    msgBox.className = "msg success";
-                } else {
-                    msgBox.textContent = "Đơn đang chờ thanh toán. Vui lòng thử lại sau khi chuyển khoản.";
-                    msgBox.className = "msg error";
-                }
+                await resolveOrderFromSheets({ notifyPending: true });
             } catch {
                 msgBox.textContent = "Không thể kiểm tra lúc này, thử lại sau.";
                 msgBox.className = "msg error";
@@ -454,6 +499,17 @@
                 checkBtn.textContent = "Kiểm tra thanh toán";
             }
         });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && userSession?.id) {
+                resolveOrderFromSheets({ notifyPending: false });
+                startAutoSync();
+            } else {
+                stopAutoSync();
+            }
+        });
+
+        window.addEventListener("beforeunload", stopAutoSync);
     </script>
 </body>
 </html>
