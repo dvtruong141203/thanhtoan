@@ -773,7 +773,8 @@
         import { db } from "./Bot/data.js";
 
         const SESSION_KEY = "user_session";
-        const THREE_SHEETS_MEMORY_KEY = "home_three_sheets_memory_v1";
+        const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
+        const AUTO_SYNC_MS = 5000;
 
         const TaiKhoanSheet = db.table("TaiKhoan");
         const ThanhToanSheet = db.table("Thanh toán");
@@ -782,7 +783,6 @@
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
 
-        // Bộ nhớ trong phiên cho cả 3 sheet
         const memoryState = {
             taiKhoan: [],
             thanhToan: [],
@@ -940,6 +940,7 @@
         let activeUrl = null;
         let activeName = "Trang chủ";
         let isFetching = false;
+        let autoSyncTimer = null;
 
         function toggleSidebar(forceClose = false) {
             if (forceClose) sidebar.classList.remove('open');
@@ -1061,7 +1062,6 @@
             refreshSidebarBtn.disabled = loading;
         }
 
-        // Ghi nhớ dữ liệu cả 3 sheet vào memoryState + localStorage
         function rememberThreeSheets({ taiKhoan = [], thanhToan = [], home = [] }) {
             memoryState.taiKhoan = taiKhoan;
             memoryState.thanhToan = thanhToan;
@@ -1075,7 +1075,6 @@
         function applyThreeSheetsState(state, { forceRender = false } = {}) {
             if (!state) return;
 
-            // 1. Sheet TaiKhoan -> đồng bộ số dư, role, họ tên
             if (Array.isArray(state.taiKhoan) && userSession?.id) {
                 const me = state.taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
                 if (me) {
@@ -1090,7 +1089,6 @@
                 }
             }
 
-            // 2. Sheet Home -> lọc quyền & cập nhật danh sách ứng dụng
             if (Array.isArray(state.home)) {
                 const freshApps = [];
                 for (let i = 0; i < state.home.length; i++) {
@@ -1127,7 +1125,6 @@
             return false;
         }
 
-        // Luôn đồng bộ cả 3 sheet: TaiKhoan, Thanh toán, Home
         async function syncAllData({ silent = false } = {}) {
             if (isFetching) return;
             isFetching = true;
@@ -1165,18 +1162,40 @@
             }
         }
 
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && userSession && !isFetching) {
+                    syncAllData({ silent: true });
+                }
+            }, AUTO_SYNC_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+            }
+        }
+
         refreshHomeBtn.addEventListener('click', () => syncAllData({ silent: false }));
         refreshSidebarBtn.addEventListener('click', () => syncAllData({ silent: false }));
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && userSession) {
                 syncAllData({ silent: true });
+                startAutoSync();
+            } else {
+                stopAutoSync();
             }
         });
+
+        window.addEventListener('beforeunload', stopAutoSync);
 
         if (userSession) {
             const restored = restoreRememberedState();
             syncAllData({ silent: restored });
+            startAutoSync();
         }
     </script>
 </body>
