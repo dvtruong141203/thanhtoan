@@ -88,6 +88,6 @@ export function createSheetClient(customConfig = {}) {
       deleteByRow: (row, opts) => post({ action: "delete", sheet, row, ...formatOpts(opts) }),
     }),
   };
-} 
+}
 
 export const db = createSheetClient();
