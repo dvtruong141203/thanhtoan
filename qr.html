@@ -13,15 +13,15 @@
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(15, 20, 35, 0.68);
-            --field: rgba(255, 255, 255, 0.048);
+            --card: rgba(14, 19, 34, 0.66);
+            --field: rgba(255, 255, 255, 0.045);
             --field-hi: rgba(255, 255, 255, 0.088);
-            --hairline: rgba(255, 255, 255, 0.065);
+            --hairline: rgba(255, 255, 255, 0.06);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
             --accent: #38bdf8;
-            --accent-soft: rgba(56, 189, 248, 0.15);
+            --accent-soft: rgba(56, 189, 248, 0.14);
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
             --ok-soft: rgba(52, 211, 153, 0.14);
@@ -48,8 +48,8 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(60% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
-                radial-gradient(50% 45% at 88% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
+                radial-gradient(65% 42% at 50% -5%, rgba(56, 189, 248, 0.17), transparent 65%),
+                radial-gradient(50% 42% at 88% 95%, rgba(99, 102, 241, 0.16), transparent 68%);
         }
 
         .wrap {
@@ -109,6 +109,18 @@
             font-weight: 700;
         }
         .status-chip.done { background: var(--ok-soft); color: var(--ok); }
+        .pulse-dot {
+            width: 6.5px;
+            height: 6.5px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 1.4s infinite;
+        }
+        .status-chip.done .pulse-dot { animation: none; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
 
         .card {
             padding: 22px 18px;
@@ -126,20 +138,30 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .qr-box {
-            width: 224px;
-            margin: 0 auto 18px;
-            padding: 11px;
-            border-radius: 20px;
-            background: #ffffff;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+        .qr-stage {
+            text-align: center;
+            margin-bottom: 18px;
         }
-        .qr-box img { width: 100%; display: block; border-radius: 10px; }
+
+        .qr-box {
+            width: 226px;
+            margin: 0 auto 10px;
+            padding: 11px;
+            border-radius: 22px;
+            background: #ffffff;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+        }
+        .qr-box img { width: 100%; display: block; border-radius: 12px; }
+
+        .qr-hint {
+            font-size: 12px;
+            color: var(--text-2);
+        }
 
         .copy-list {
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 8px;
         }
 
         .copy-item {
@@ -153,14 +175,14 @@
         }
 
         .copy-left { min-width: 0; }
-        .copy-label { font-size: 11.5px; color: var(--text-3); margin-bottom: 2px; }
+        .copy-label { font-size: 11px; color: var(--text-3); margin-bottom: 2px; }
         .copy-val {
             font-size: 13.5px;
             font-weight: 700;
             color: var(--text-1);
             word-break: break-all;
         }
-        .copy-val.money { color: var(--ok); font-size: 14.5px; }
+        .copy-val.money { color: var(--ok); font-size: 15px; }
         .copy-val.code { color: var(--accent); }
 
         .copy-btn {
@@ -221,12 +243,18 @@
                 <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Danh sách nạp</span>
             </a>
-            <div class="status-chip" id="orderStatus">Chờ thanh toán</div>
+            <div class="status-chip" id="orderStatus">
+                <span class="pulse-dot"></span>
+                <span id="statusText">Chờ thanh toán</span>
+            </div>
         </div>
 
         <section class="card">
-            <div class="qr-box">
-                <img id="qrImg" src="" alt="Mã VietQR">
+            <div class="qr-stage">
+                <div class="qr-box">
+                    <img id="qrImg" src="" alt="Mã VietQR">
+                </div>
+                <div class="qr-hint">Quét mã bằng ứng dụng ngân hàng bất kỳ</div>
             </div>
 
             <div class="copy-list">
@@ -277,7 +305,7 @@
     </div>
 
     <script type="module">
-        import { db } from "./data.js";
+        import { db } from "./Bot/data.js";
 
         const BANK = {
             name: "Cake by VPBank",
@@ -329,11 +357,10 @@
                 `https://img.vietqr.io/image/${BANK.bin}-${stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(chuTk)}`;
 
             const chip = document.getElementById("orderStatus");
-            chip.textContent = status;
+            document.getElementById("statusText").textContent = status;
             chip.classList.toggle("done", /thành công|đã thanh toán|hoàn thành/i.test(status));
         }
 
-        // Nếu mở qua query ?ma=... nhưng thiếu order trong cache thì tra cứu từ 3 sheet
         async function resolveOrderFromSheets() {
             const [taiKhoanRows, thanhToanRows] = await Promise.all([
                 TaiKhoanSheet.getAll(),
@@ -376,7 +403,6 @@
             window.location.replace("./thanhtoan.html");
         }
 
-        // Sao chép tất cả các trường
         document.querySelectorAll(".copy-btn").forEach(btn => {
             btn.addEventListener("click", async () => {
                 const target = document.getElementById(btn.dataset.target);
@@ -403,7 +429,6 @@
             });
         });
 
-        // Kiểm tra trạng thái đơn & số dư
         const checkBtn = document.getElementById("checkBtn");
         const msgBox = document.getElementById("msgBox");
 
