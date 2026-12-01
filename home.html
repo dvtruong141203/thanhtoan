@@ -60,7 +60,6 @@
             overflow: hidden;
         }
 
-        /* ================= THANH TẢI TRANG ================= */
         .top-progress {
             position: fixed;
             top: 0;
@@ -76,7 +75,6 @@
         .top-progress.loading { opacity: 1; width: 78%; }
         .top-progress.done { opacity: 0; width: 100%; }
 
-        /* ================= KHUNG NỘI DUNG ================= */
         .content {
             position: relative;
             width: 100%;
@@ -93,7 +91,6 @@
             background: #ffffff;
         }
 
-        /* ================= MÀN HÌNH CHÍNH ================= */
         .home-screen {
             position: absolute;
             inset: 0;
@@ -210,6 +207,11 @@
             stroke-linejoin: round;
         }
         .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
+        .icon-btn.admin {
+            color: var(--accent);
+            border-color: rgba(56, 189, 248, 0.28);
+            background: rgba(56, 189, 248, 0.08);
+        }
         .icon-btn.danger:hover {
             color: #fb7185;
             border-color: rgba(244, 63, 94, 0.35);
@@ -217,7 +219,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ================= THẺ SỐ DƯ & NẠP TIỀN ================= */
         .wallet-card {
             display: flex;
             align-items: center;
@@ -232,14 +233,7 @@
         }
 
         .wallet-info { min-width: 0; }
-
-        .wallet-label {
-            font-size: 11.5px;
-            font-weight: 500;
-            color: var(--text-2);
-            margin-bottom: 3px;
-        }
-
+        .wallet-label { font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 3px; }
         .wallet-balance {
             font-size: 20px;
             font-weight: 700;
@@ -280,7 +274,6 @@
             stroke-linejoin: round;
         }
 
-        /* Lưới ứng dụng */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
@@ -324,11 +317,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .app-card:hover {
-            background: var(--surface-hover);
-            border-color: var(--border-hi);
-        }
-
+        .app-card:hover { background: var(--surface-hover); border-color: var(--border-hi); }
         .app-card:active { transform: scale(0.965); }
 
         .app-card.is-current {
@@ -347,10 +336,7 @@
         }
 
         .app-card:hover .card-dot { background: rgba(226, 232, 240, 0.7); }
-        .app-card.is-current .card-dot {
-            background: var(--accent);
-            box-shadow: 0 0 8px var(--accent);
-        }
+        .app-card.is-current .card-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
         .card-title {
             font-size: 13.5px;
@@ -363,10 +349,8 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-
         .app-card.is-current .card-title { color: #ffffff; }
 
-        /* Thanh quay lại trang đang mở */
         .resume-pill {
             position: fixed;
             left: 50%;
@@ -393,13 +377,7 @@
             pointer-events: none;
             transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
         }
-
-        .resume-pill.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-            pointer-events: auto;
-        }
-
+        .resume-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
         .resume-name {
             white-space: nowrap;
             overflow: hidden;
@@ -408,7 +386,6 @@
             color: #7dd3fc;
         }
 
-        /* Skeleton & trạng thái */
         .skel-card {
             height: 54px;
             border-radius: 14px;
@@ -447,7 +424,6 @@
             cursor: pointer;
         }
 
-        /* ================= MENU NỔI KÍNH MỜ ================= */
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
@@ -481,7 +457,6 @@
             will-change: transform;
             overflow: hidden;
         }
-
         .sidebar.open { transform: translateX(0); }
 
         .sidebar-header {
@@ -491,7 +466,6 @@
             gap: 8px;
             padding: 13px 12px 10px 14px;
         }
-
         .sidebar-title {
             font-size: 14.5px;
             font-weight: 700;
@@ -501,19 +475,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
-        .sidebar-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-
-        .sidebar-actions .icon-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-        }
+        .sidebar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .sidebar-actions .icon-btn { width: 30px; height: 30px; border-radius: 9px; }
 
         .web-list {
             list-style: none;
@@ -536,14 +499,9 @@
             border: 1px solid transparent;
             transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
         }
-
         .web-list li:hover { background: var(--surface); }
         .web-list li:active { transform: scale(0.98); }
-
-        .web-list li.active {
-            background: var(--accent-soft);
-            border-color: rgba(56, 189, 248, 0.35);
-        }
+        .web-list li.active { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.35); }
 
         .list-dot {
             width: 5.5px;
@@ -552,11 +510,7 @@
             background: rgba(148, 163, 184, 0.35);
             flex-shrink: 0;
         }
-
-        .web-list li.active .list-dot {
-            background: var(--accent);
-            box-shadow: 0 0 7px var(--accent);
-        }
+        .web-list li.active .list-dot { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
 
         .list-name {
             font-size: 13px;
@@ -568,10 +522,8 @@
             min-width: 0;
             flex-grow: 1;
         }
-
         .web-list li.active .list-name { color: #ffffff; }
 
-        /* Chân menu - Tài khoản & Số dư */
         .sidebar-footer {
             padding: 9px 10px 10px 10px;
             border-top: 1px solid var(--border);
@@ -592,7 +544,6 @@
         }
 
         .user-info { min-width: 0; flex-grow: 1; }
-
         .user-name {
             font-size: 12.5px;
             font-weight: 600;
@@ -601,26 +552,10 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .user-balance { font-size: 11.5px; font-weight: 600; color: var(--live); margin-top: 1px; }
 
-        .user-balance {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--live);
-            margin-top: 1px;
-        }
-
-        .user-actions {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
-        .user-actions .icon-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-        }
+        .user-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .user-actions .icon-btn { width: 28px; height: 28px; border-radius: 8px; }
 
         #installAppBtn {
             display: none;
@@ -640,7 +575,6 @@
         #installAppBtn.visible { display: block; }
         #installAppBtn:active { transform: scale(0.97); }
 
-        /* ================= NÚT TRỢ LÝ ẢO ================= */
         .fab-btn {
             position: fixed;
             top: 0;
@@ -664,11 +598,9 @@
             user-select: none;
             transition: background 0.2s ease, border-color 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
         }
-
         .fab-btn.snapping {
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.3s ease, border-radius 0.2s ease;
         }
-
         .fab-btn.idle { opacity: 0.38; }
         .fab-btn:hover, .fab-btn:active, .fab-btn.is-open { opacity: 1; }
         .fab-btn:active { cursor: grabbing; }
@@ -689,16 +621,9 @@
             border-color: rgba(253, 164, 175, 0.48);
             box-shadow: 0 6px 18px rgba(244, 63, 94, 0.42);
         }
-        .fab-btn.is-open .fab-bar:first-child {
-            transform: translateY(2.9px) rotate(45deg);
-            width: 14px;
-        }
-        .fab-btn.is-open .fab-bar:last-child {
-            transform: translateY(-2.9px) rotate(-45deg);
-            width: 14px;
-        }
+        .fab-btn.is-open .fab-bar:first-child { transform: translateY(2.9px) rotate(45deg); width: 14px; }
+        .fab-btn.is-open .fab-bar:last-child { transform: translateY(-2.9px) rotate(-45deg); width: 14px; }
 
-        /* ================= HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT ================= */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -730,23 +655,9 @@
         }
         .modal-backdrop.open .modal-box { transform: scale(1); }
 
-        .modal-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-1);
-            margin-bottom: 6px;
-        }
-        .modal-desc {
-            font-size: 13px;
-            color: var(--text-2);
-            line-height: 1.45;
-            margin-bottom: 18px;
-        }
-        .modal-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
+        .modal-title { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
+        .modal-desc { font-size: 13px; color: var(--text-2); line-height: 1.45; margin-bottom: 18px; }
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .modal-btn {
             height: 39px;
             border-radius: 11px;
@@ -801,6 +712,9 @@
                         <div class="user-balance" id="sidebarBalance">0 đ</div>
                     </div>
                     <div class="user-actions">
+                        <a href="./admin.html" id="sidebarAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
+                            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </a>
                         <a href="./thanhtoan.html" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
                             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         </a>
@@ -835,6 +749,9 @@
                             </span>
                         </div>
                         <div class="header-actions">
+                            <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
+                                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </a>
                             <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ dữ liệu" aria-label="Đồng bộ dữ liệu">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
@@ -903,13 +820,13 @@
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
 
-        // ================= KIỂM TRA ĐĂNG NHẬP =================
         let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (!userSession) {
             window.location.replace("./login.html");
         } else {
             document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
             updateBalanceUI(userSession.soDu || 0);
+            updateAdminUI(userSession.role);
         }
 
         function updateBalanceUI(balance) {
@@ -918,7 +835,12 @@
             document.getElementById("sidebarBalance").textContent = text;
         }
 
-        // ================= XÁC NHẬN ĐĂNG XUẤT =================
+        function updateAdminUI(role) {
+            const isAdmin = String(role || "").trim().toLowerCase() === "admin";
+            document.getElementById("homeAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+            document.getElementById("sidebarAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+        }
+
         const logoutModal = document.getElementById("logoutModal");
         const openLogoutModal = () => logoutModal.classList.add("open");
         const closeLogoutModal = () => logoutModal.classList.remove("open");
@@ -934,7 +856,6 @@
             window.location.replace("./login.html");
         });
 
-        // ================= SERVICE WORKER & PWA =================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -957,7 +878,6 @@
         });
         window.addEventListener('appinstalled', () => installBtn.classList.remove('visible'));
 
-        // ================= NÚT TRỢ LÝ ẢO =================
         const fabBtn = document.getElementById('fabBtn');
         const sidebar = document.getElementById('sidebar');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
@@ -1038,7 +958,6 @@
             localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
         });
 
-        // ================= ĐIỀU KHIỂN MENU & TÁC VỤ =================
         const homeScreen = document.getElementById('homeScreen');
         const iframe = document.getElementById('webFrame');
         const topProgress = document.getElementById('topProgress');
@@ -1093,7 +1012,6 @@
             requestAnimationFrame(() => { iframe.src = activeUrl; });
         });
 
-        // ================= PHÂN QUYỀN (CỘT C) & ĐỒNG BỘ DỮ LIỆU =================
         const appGrid = document.getElementById('appGrid');
         const webList = document.getElementById('webList');
         const homeCount = document.getElementById('homeCount');
@@ -1198,6 +1116,7 @@
                     userSession.hoTen = u.E || userSession.hoTen;
                     localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
                     updateBalanceUI(newBalance);
+                    updateAdminUI(userSession.role);
                     document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
                 }
             } catch {}
