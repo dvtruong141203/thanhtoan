@@ -10,9 +10,9 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
+      background-color: #f8fafc;
     }
-    .amount-btn.active {
+    .preset-btn.active {
       background-color: #2563eb;
       color: #ffffff;
       border-color: #2563eb;
@@ -21,363 +21,384 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
 
-  <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
     <!-- Header -->
-    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-xl font-bold flex items-center gap-2">
-            <i class="fa-solid fa-wallet"></i> Nạp Tiền Tài Khoản
-          </h1>
-          <p class="text-blue-100 text-xs mt-1">Hệ thống nạp tiền tự động 24/7 qua VietQR</p>
-        </div>
-        <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
-          Tự động duyệt
-        </span>
+    <div class="bg-blue-600 px-6 py-5 text-white flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold flex items-center gap-2">
+          <i class="fa-solid fa-wallet"></i> Nạp Tiền Tài Khoản
+        </h1>
+        <p class="text-blue-100 text-xs mt-0.5">Ghi dữ liệu từ Cột C qua action <code>add_id</code></p>
       </div>
+      <a href="index.html" class="text-xs font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full transition">
+        Trang chủ
+      </a>
     </div>
 
-    <!-- Form Nhập Thông Tin -->
-    <div id="deposit-form-section" class="p-6 space-y-5">
-      
-      <!-- Trường add_id (Dữ liệu từ Cột C - IDTK) -->
+    <!-- Form Nạp Tiền -->
+    <form id="deposit-form" class="p-6 space-y-4">
+      <!-- Cột C: IDTK -->
       <div>
-        <label for="add_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-          Mã tài khoản (add_id / Cột C - IDTK) <span class="text-red-500">*</span>
+        <label for="idtk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+          ID Tài Khoản - Cột C (IDTK) <span class="text-red-500">*</span>
         </label>
-        <div class="relative flex gap-2">
-          <div class="relative flex-1">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-              <i class="fa-solid fa-id-card"></i>
-            </span>
-            <input 
-              type="text" 
-              id="add_id" 
-              name="add_id"
-              placeholder="Nhập hoặc tự động điền IDTK (VD: 261201667375)" 
-              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-              required
-            />
-          </div>
-          <button 
-            type="button" 
-            onclick="fetchUserByAddId()" 
-            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 transition whitespace-nowrap"
-            title="Kiểm tra thông tin tài khoản từ Sheet">
-            <i class="fa-solid fa-magnifying-glass mr-1"></i> Kiểm tra
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="idtk"
+            placeholder="Nhập IDTK (VD: 261201667375)"
+            class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+            required
+          />
+          <button
+            type="button"
+            id="btn-lookup"
+            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition"
+            title="Tra cứu từ sheet TaiKhoan">
+            <i class="fa-solid fa-magnifying-glass"></i>
           </button>
         </div>
-        <p id="user-info-status" class="text-xs text-slate-500 mt-1.5">
-          Dữ liệu <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600">add_id</code> được đồng bộ trực tiếp với <strong>Cột C (IDTK)</strong>.
+        <p id="lookup-status" class="text-[11px] text-slate-500 mt-1">
+          Cột A (Mã GD) và Cột B (Thời gian tạo) sẽ được <code>add_id</code> tự động tạo.
         </p>
       </div>
 
-      <!-- Thông tin khách hàng (Tự động điền nếu tìm thấy IDTK hoặc nhập tay) -->
+      <!-- Cột D (Email) & Cột E (Họ và tên) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label for="fullname" class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên (Cột E)</label>
-          <input 
-            type="text" 
-            id="fullname" 
-            placeholder="Tên chủ tài khoản"
-            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          <label for="email" class="block text-xs font-semibold text-slate-600 mb-1">Email (Cột D)</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="email@gmail.com"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
         <div>
-          <label for="email" class="block text-xs font-semibold text-slate-600 mb-1">Email (Cột D)</label>
-          <input 
-            type="email" 
-            id="email" 
-            placeholder="example@gmail.com"
-            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          <label for="ho_ten" class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên (Cột E)</label>
+          <input
+            type="text"
+            id="ho_ten"
+            placeholder="Tên chủ tài khoản"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
       </div>
 
       <!-- Chọn Ngân Hàng Nhận -->
       <div>
-        <label for="bank-select" class="block text-sm font-semibold text-slate-700 mb-1.5">
-          Ngân hàng thụ hưởng
-        </label>
-        <select 
-          id="bank-select" 
+        <label for="bank-select" class="block text-xs font-semibold text-slate-600 mb-1">Ngân hàng thụ hưởng</label>
+        <select
+          id="bank-select"
           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="970422|VQRQAJLBD8864|DINH VIET TRUONG|MBBank">MBBank - VQRQAJLBD8864 (DINH VIET TRUONG)</option>
-          <option value="970436|TGE60603130832VCB|DINH VIET TRUONG|Vietcombank">Vietcombank - TGE60603130832VCB (DINH VIET TRUONG)</option>
-          <option value="970415|102873966745|DINH VIET TRUONG|VietinBank">VietinBank - 102873966745 (DINH VIET TRUONG)</option>
+          <option value="970422|VQRQAJLBD8864|DINH VIET TRUONG|MBBank">MBBank - VQRQAJLBD8864</option>
+          <option value="970436|TGE60603130832VCB|DINH VIET TRUONG|Vietcombank">Vietcombank - TGE60603130832VCB</option>
+          <option value="970415|102873966745|DINH VIET TRUONG|VietinBank">VietinBank - 102873966745</option>
         </select>
       </div>
 
-      <!-- Nhập Số Tiền Nạp -->
+      <!-- Cột F: Số tiền -->
       <div>
-        <label for="amount" class="block text-sm font-semibold text-slate-700 mb-1.5">
-          Số tiền muốn nạp (VNĐ) <span class="text-red-500">*</span>
+        <label for="so_tien" class="block text-xs font-semibold text-slate-600 mb-1">
+          Số tiền nạp - VNĐ (Cột F) <span class="text-red-500">*</span>
         </label>
-        <div class="relative">
-          <input 
-            type="number" 
-            id="amount" 
-            min="2000" 
-            step="1000"
-            value="50000"
-            placeholder="Nhập số tiền (tối thiểu 2.000đ)" 
-            class="w-full pl-4 pr-14 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-            required
-          />
-          <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400">
-            VNĐ
-          </span>
-        </div>
-
-        <!-- Chọn nhanh mệnh giá -->
-        <div class="grid grid-cols-3 gap-2 mt-2.5">
-          <button type="button" onclick="setAmount(20000, this)" class="amount-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">20.000đ</button>
-          <button type="button" onclick="setAmount(50000, this)" class="amount-btn active py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">50.000đ</button>
-          <button type="button" onclick="setAmount(100000, this)" class="amount-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">100.000đ</button>
-          <button type="button" onclick="setAmount(200000, this)" class="amount-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">200.000đ</button>
-          <button type="button" onclick="setAmount(500000, this)" class="amount-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">500.000đ</button>
-          <button type="button" onclick="setAmount(1000000, this)" class="amount-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">1.000.000đ</button>
+        <input
+          type="number"
+          id="so_tien"
+          min="2000"
+          step="1000"
+          value="50000"
+          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+          required
+        />
+        <div class="grid grid-cols-3 gap-2 mt-2" id="preset-group">
+          <button type="button" data-val="20000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">20.000đ</button>
+          <button type="button" data-val="50000" class="preset-btn active py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">50.000đ</button>
+          <button type="button" data-val="100000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">100.000đ</button>
+          <button type="button" data-val="200000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">200.000đ</button>
+          <button type="button" data-val="500000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">500.000đ</button>
+          <button type="button" data-val="1000000" class="preset-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600">1.000.000đ</button>
         </div>
       </div>
 
-      <!-- Nút Tạo Giao Dịch -->
-      <button 
-        type="button" 
+      <button
+        type="submit"
         id="btn-submit"
-        onclick="createDepositOrder()" 
-        class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-qrcode"></i> Tạo Mã QR Thanh Toán
+        class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-qrcode"></i> Tạo Giao Dịch &amp; Mã QR
       </button>
-    </div>
+    </form>
 
-    <!-- Khu vực hiển thị QR Thanh Toán (Ẩn mặc định) -->
-    <div id="qr-payment-section" class="hidden p-6 space-y-5 bg-slate-50">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
-        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
-          <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chờ thanh toán...
+    <!-- Màn hình hiển thị QR Thanh Toán -->
+    <div id="qr-view" class="hidden p-6 space-y-4 bg-slate-50">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 text-center space-y-3">
+        <span id="status-badge" class="text-xs font-bold text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full">
+          <i class="fa-solid fa-clock mr-1"></i> Chờ thanh toán
         </span>
-        <h2 class="text-base font-bold text-slate-800">Quét mã QR để nạp tiền</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Mã giao dịch: <strong id="display-trans-id" class="text-slate-800">---</strong></p>
+        <p class="text-xs text-slate-500">Mã GD (Cột A): <strong id="qr-id" class="text-slate-800">---</strong></p>
 
-        <!-- Ảnh VietQR -->
-        <div class="my-4 flex justify-center">
-          <div class="p-2 bg-white border-2 border-blue-100 rounded-2xl shadow-inner">
-            <img id="qr-image" src="" alt="Mã QR Thanh Toán" class="w-56 h-56 object-contain rounded-xl" />
-          </div>
+        <div class="flex justify-center py-1">
+          <img id="qr-img" src="" alt="VietQR" class="w-52 h-52 object-contain border border-slate-200 rounded-xl p-1.5" />
         </div>
 
-        <!-- Chi tiết chuyển khoản -->
-        <div class="text-left bg-slate-50 rounded-xl p-3.5 space-y-2.5 text-xs border border-slate-200/80">
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">ID Tài khoản (add_id):</span>
-            <span id="display-add-id" class="font-bold text-blue-600">---</span>
+        <div class="text-left text-xs bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-slate-500">IDTK (Cột C):</span>
+            <span id="qr-idtk" class="font-bold text-blue-600">---</span>
           </div>
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between">
             <span class="text-slate-500">Ngân hàng:</span>
-            <span id="display-bank" class="font-bold text-slate-800">---</span>
+            <span id="qr-bank" class="font-semibold text-slate-800">---</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-slate-500">Số tài khoản:</span>
-            <div class="flex items-center gap-1.5">
-              <span id="display-account" class="font-bold text-slate-800">---</span>
-              <button onclick="copyText('display-account')" class="text-blue-600 hover:text-blue-800 font-semibold">Copy</button>
-            </div>
+            <span>
+              <strong id="qr-stk" class="text-slate-800">---</strong>
+              <button type="button" data-copy="qr-stk" class="copy-btn ml-1.5 text-blue-600 font-semibold">Copy</button>
+            </span>
           </div>
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between">
             <span class="text-slate-500">Chủ tài khoản:</span>
-            <span id="display-holder" class="font-bold text-slate-800">---</span>
+            <span id="qr-ctk" class="font-semibold text-slate-800">---</span>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Số tiền nạp:</span>
-            <span id="display-amount" class="font-bold text-red-600 text-sm">---</span>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Số tiền (Cột F):</span>
+            <span id="qr-tien" class="font-bold text-red-600">---</span>
           </div>
           <div class="flex justify-between items-center pt-1.5 border-t border-slate-200">
-            <span class="text-slate-500">Nội dung CK:</span>
-            <div class="flex items-center gap-1.5">
-              <span id="display-content" class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">---</span>
-              <button onclick="copyText('display-content')" class="text-blue-600 hover:text-blue-800 font-semibold">Copy</button>
-            </div>
+            <span class="text-slate-500">Nội dung (Cột G):</span>
+            <span>
+              <strong id="qr-nd" class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">---</strong>
+              <button type="button" data-copy="qr-nd" class="copy-btn ml-1.5 text-blue-600 font-semibold">Copy</button>
+            </span>
           </div>
         </div>
       </div>
 
-      <div class="flex gap-3">
-        <button 
-          type="button" 
-          onclick="resetForm()" 
-          class="flex-1 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl transition">
+      <div class="flex gap-2.5">
+        <button
+          type="button"
+          id="btn-back"
+          class="flex-1 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition">
           <i class="fa-solid fa-arrow-left mr-1"></i> Tạo đơn khác
         </button>
-        <button 
-          type="button" 
-          onclick="checkPaymentStatus()" 
-          class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow transition">
-          <i class="fa-solid fa-rotate mr-1"></i> Kiểm tra trạng thái
+        <button
+          type="button"
+          id="btn-check-status"
+          class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition">
+          <i class="fa-solid fa-rotate mr-1"></i> Kiểm tra thanh toán
         </button>
       </div>
     </div>
   </div>
 
-  <script>
-    // URL Web App Apps Script kết nối với "Sheet thanh toán" của bạn
-    const API_URL = "https://script.google.com/macros/s/AKfycbzU2-uP0jUUia8w74BBQ7U78OUn3d_SE7cEd_LBZJbq2b2g4HCJyFRAOLKMU9p2zb0F/exec";
-    let currentTransId = "";
-    let pollingTimer = null;
+  <script type="module">
+    import { db } from "./Bot/data.js";
 
-    // 1. Tự động lấy giá trị add_id (Cột C - IDTK) từ URL (?add_id=...) hoặc localStorage khi mở trang
-    window.addEventListener("DOMContentLoaded", () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const paramAddId = urlParams.get("add_id") || urlParams.get("idtk") || localStorage.getItem("add_id");
+    const SHEET_PAYMENT = "Thanh toán";
+    const SHEET_ACCOUNT = "TaiKhoan";
 
-      if (paramAddId) {
-        document.getElementById("add_id").value = paramAddId.trim();
-        fetchUserByAddId(); // Tự động lấy thông tin Họ tên & Email theo Cột C
+    const paymentTable = db.table(SHEET_PAYMENT);
+    const accountTable = db.table(SHEET_ACCOUNT);
+
+    let currentRowId = "";
+    let pollTimer = null;
+
+    // 1. Khởi tạo: Lấy IDTK từ URL (?idtk=... hoặc ?add_id=...) hoặc localStorage & load danh sách ngân hàng
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("idtk") || params.get("add_id") || localStorage.getItem("idtk") || "";
+
+      if (urlId) {
+        document.getElementById("idtk").value = urlId.trim();
+        await lookupAccount();
       }
+
+      await loadBanksFromSheet();
     });
 
-    // 2. Tra cứu thông tin tài khoản từ Sheet dựa vào add_id (Cột C - IDTK)
-    async function fetchUserByAddId() {
-      const addId = document.getElementById("add_id").value.trim();
-      const statusEl = document.getElementById("user-info-status");
-
-      if (!addId) {
-        statusEl.innerHTML = '<span class="text-red-500">Vui lòng nhập mã add_id (IDTK ở cột C).</span>';
-        return;
-      }
-
-      localStorage.setItem("add_id", addId);
-      statusEl.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin"></i> Đang đồng bộ dữ liệu cột C (IDTK)...</span>';
-
+    // Tải danh sách ngân hàng "Hoạt động" từ sheet "Ngân hàng" nếu có
+    async function loadBanksFromSheet() {
       try {
-        const res = await fetch(`${API_URL}?action=getUser&add_id=${encodeURIComponent(addId)}`);
-        const data = await res.json();
-
-        if (data && (data.success || data.email || data.hoTen)) {
-          if (data.hoTen) document.getElementById("fullname").value = data.hoTen;
-          if (data.email) document.getElementById("email").value = data.email;
-          statusEl.innerHTML = `<span class="text-emerald-600 font-medium"><i class="fa-solid fa-circle-check"></i> Đã khớp IDTK (Cột C): <b>${addId}</b></span>`;
-        } else {
-          statusEl.innerHTML = `<span class="text-amber-600"><i class="fa-solid fa-circle-info"></i> Sử dụng add_id: <b>${addId}</b> (ghi trực tiếp vào Cột C).</span>`;
+        const banks = await db.table("Ngân hàng").getAll();
+        const activeBanks = banks.filter(
+          (b) => String(b["Trạng thái"] || "").trim().toLowerCase() === "hoạt động"
+        );
+        if (activeBanks.length > 0) {
+          const select = document.getElementById("bank-select");
+          select.innerHTML = activeBanks
+            .map((b) => {
+              const bin = b["Mã BIN"] || "";
+              const stk = b["Số tài khoản"] || "";
+              const ctk = b["Chủ tài khoản"] || "";
+              const name = b["Ngân hàng"] || "";
+              return `<option value="${bin}|${stk}|${ctk}|${name}">${name} - ${stk}</option>`;
+            })
+            .join("");
         }
       } catch (err) {
-        // Trường hợp API chưa bật action getUser vẫn cho phép nạp tiền bình thường với add_id này
-        statusEl.innerHTML = `<span class="text-slate-600"><i class="fa-solid fa-check"></i> Sẵn sàng nạp với add_id (Cột C): <b>${addId}</b></span>`;
+        console.warn("Dùng danh sách ngân hàng mặc định:", err.message);
       }
     }
 
-    // Chọn nhanh số tiền
-    function setAmount(val, btn) {
-      document.getElementById("amount").value = val;
-      document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+    // 2. Tra cứu thông tin tài khoản từ sheet TaiKhoan dựa theo IDTK (Cột C)
+    async function lookupAccount() {
+      const idtk = document.getElementById("idtk").value.trim();
+      const statusEl = document.getElementById("lookup-status");
+      if (!idtk) return;
+
+      localStorage.setItem("idtk", idtk);
+      statusEl.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin"></i> Đang tra cứu tài khoản...</span>';
+
+      try {
+        const users = await accountTable.getAll();
+        const found = users.find((u) => String(u["ID"] || "").trim() === idtk);
+
+        if (found) {
+          document.getElementById("email").value = found["Email"] || "";
+          document.getElementById("ho_ten").value = found["HoTen"] || "";
+          statusEl.innerHTML = `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check"></i> Đã khớp tài khoản: ${found["HoTen"] || idtk}</span>`;
+        } else {
+          statusEl.innerHTML = `<span class="text-amber-600">Không thấy trong TaiKhoan, sẽ ghi trực tiếp IDTK <b>${idtk}</b> vào Cột C.</span>`;
+        }
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-slate-500">Sẵn sàng ghi IDTK <b>${idtk}</b> vào Cột C.</span>`;
+      }
     }
 
-    // 3. Tạo đơn nạp tiền & gửi add_id vào Cột C của Sheet Thanh toán
-    async function createDepositOrder() {
-      const addId = document.getElementById("add_id").value.trim();
-      const fullname = document.getElementById("fullname").value.trim() || "Khách hàng";
-      const email = document.getElementById("email").value.trim() || "";
-      const amount = parseInt(document.getElementById("amount").value, 10);
-      const bankRaw = document.getElementById("bank-select").value.split("|");
+    document.getElementById("btn-lookup").addEventListener("click", lookupAccount);
 
-      if (!addId) {
-        alert("Vui lòng nhập mã tài khoản (add_id / Cột C)!");
-        document.getElementById("add_id").focus();
+    // Chọn nhanh mệnh giá
+    document.querySelectorAll("#preset-group .preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("so_tien").value = btn.dataset.val;
+        document.querySelectorAll("#preset-group .preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // 3. Submit tạo giao dịch bằng addWithId (action: "add_id" -> ghi dữ liệu từ Cột C)
+    document.getElementById("deposit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const idtk = document.getElementById("idtk").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const hoTen = document.getElementById("ho_ten").value.trim() || "Khách hàng";
+      const soTien = parseInt(document.getElementById("so_tien").value, 10);
+      const [bin, stk, ctk, bankName] = document.getElementById("bank-select").value.split("|");
+
+      if (!idtk) {
+        alert("Vui lòng nhập IDTK (Cột C)!");
         return;
       }
-      if (!amount || amount < 2000) {
-        alert("Số tiền nạp tối thiểu là 2.000 VNĐ!");
+      if (!soTien || soTien < 2000) {
+        alert("Số tiền nạp tối thiểu 2.000 VNĐ!");
         return;
       }
-
-      const [bin, accountNo, accountName, bankName] = bankRaw;
-      const randomDigits = Math.floor(100000 + Math.random() * 900000);
-      currentTransId = "GD" + randomDigits; // Khớp định dạng Mã giao dịch (Cột A): GD662518
-      const transferContent = "NAP " + currentTransId; // Khớp định dạng Nội dung (Cột G): NAP GD662518
 
       const btn = document.getElementById("btn-submit");
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang khởi tạo giao dịch...';
-
-      // Payload gửi lên Google Apps Script (Map đúng thứ tự cột A -> I trong Sheet Thanh toán)
-      const payload = {
-        action: "createDeposit",
-        maGiaoDich: currentTransId, // Cột A: Mã giao dịch
-        add_id: addId,              // Cột C: IDTK (dữ liệu từ add_id)
-        idtk: addId,                // Dự phòng nếu Apps Script đọc biến idtk
-        email: email,               // Cột D: Email
-        hoTen: fullname,            // Cột E: Họ và tên
-        soTien: amount,             // Cột F: Số tiền
-        noiDung: transferContent,   // Cột G: Nội dung
-        trangThai: "Chờ thanh toán" // Cột H: Trạng thái
-      };
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang ghi dữ liệu (add_id)...';
 
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors", // Đảm bảo không bị chặn CORS khi gọi Google Apps Script
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (e) {
-        console.error("Lỗi gửi dữ liệu lên Sheet:", e);
+        localStorage.setItem("idtk", idtk);
+
+        // Mảng dữ liệu từ Cột C trở đi:
+        // [Cột C: IDTK, Cột D: Email, Cột E: Họ và tên, Cột F: Số tiền, Cột G: Nội dung, Cột H: Trạng thái, Cột I: Thời gian thanh toán]
+        const rowValuesFromColC = [
+          idtk,             // Cột C: IDTK
+          email,            // Cột D: Email
+          hoTen,            // Cột E: Họ và tên
+          soTien,           // Cột F: Số tiền
+          "",               // Cột G: Nội dung (sẽ cập nhật kèm ID vừa sinh bên dưới)
+          "Chờ thanh toán", // Cột H: Trạng thái
+          ""                // Cột I: Thời gian thanh toán
+        ];
+
+        // Gọi action "add_id" từ Bot/data.js -> Server tự sinh Cột A (Mã giao dịch) và Cột B (Thời gian tạo)
+        const res = await paymentTable.addWithId(rowValuesFromColC, { returnData: true });
+
+        // Lấy Mã giao dịch (Cột A) server vừa sinh ra
+        const allRows = (res.all_data && res.all_data[SHEET_PAYMENT]) || [];
+        const createdRow = res.row_data || res.data || allRows[allRows.length - 1] || {};
+        currentRowId = String(res.id || createdRow["Mã giao dịch"] || Date.now()).trim();
+
+        const noiDung = `NAP ${currentRowId}`;
+
+        // Cập nhật Cột G (Nội dung) khớp với Mã giao dịch ở Cột A
+        await paymentTable.editById(
+          currentRowId,
+          { "Nội dung": noiDung },
+          { returnData: false }
+        );
+
+        // Tạo ảnh VietQR
+        const qrUrl = `https://img.vietqr.io/image/${bin}-${stk}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(noiDung)}&accountName=${encodeURIComponent(ctk)}`;
+
+        document.getElementById("qr-id").textContent = currentRowId;
+        document.getElementById("qr-idtk").textContent = idtk;
+        document.getElementById("qr-bank").textContent = bankName;
+        document.getElementById("qr-stk").textContent = stk;
+        document.getElementById("qr-ctk").textContent = ctk;
+        document.getElementById("qr-tien").textContent = soTien.toLocaleString("vi-VN") + " VNĐ";
+        document.getElementById("qr-nd").textContent = noiDung;
+        document.getElementById("qr-img").src = qrUrl;
+
+        document.getElementById("deposit-form").classList.add("hidden");
+        document.getElementById("qr-view").classList.remove("hidden");
+
+        startPolling();
+      } catch (err) {
+        alert("Lỗi tạo giao dịch: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Tạo Giao Dịch &amp; Mã QR';
       }
+    });
 
-      // Tạo link mã QR VietQR
-      const qrUrl = `https://img.vietqr.io/image/${bin}-${accountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(transferContent)}&accountName=${encodeURIComponent(accountName)}`;
-
-      // Hiển thị lên giao diện thanh toán
-      document.getElementById("qr-image").src = qrUrl;
-      document.getElementById("display-trans-id").textContent = currentTransId;
-      document.getElementById("display-add-id").textContent = addId;
-      document.getElementById("display-bank").textContent = bankName;
-      document.getElementById("display-account").textContent = accountNo;
-      document.getElementById("display-holder").textContent = accountName;
-      document.getElementById("display-amount").textContent = amount.toLocaleString("vi-VN") + " VNĐ";
-      document.getElementById("display-content").textContent = transferContent;
-
-      document.getElementById("deposit-form-section").classList.add("hidden");
-      document.getElementById("qr-payment-section").classList.remove("hidden");
-
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Tạo Mã QR Thanh Toán';
-
-      // Tự động kiểm tra trạng thái thanh toán mỗi 5 giây
-      startPollingStatus();
-    }
-
-    function startPollingStatus() {
-      if (pollingTimer) clearInterval(pollingTimer);
-      pollingTimer = setInterval(checkPaymentStatus, 5000);
-    }
-
-    async function checkPaymentStatus() {
-      if (!currentTransId) return;
+    // 4. Kiểm tra trạng thái thanh toán qua db.table("Thanh toán").check(...)
+    async function checkPaymentStatus(silent = false) {
+      if (!currentRowId) return;
       try {
-        const res = await fetch(`${API_URL}?action=checkStatus&maGiaoDich=${currentTransId}`);
-        const data = await res.json();
-        if (data && (data.trangThai === "Thành công" || data.trangThai === "Đã thanh toán")) {
-          clearInterval(pollingTimer);
-          alert(`Thanh toán thành công giao dịch ${currentTransId}! Số dư đã được cộng vào IDTK: ${document.getElementById("add_id").value}`);
-          resetForm();
+        const res = await paymentTable.check({ "Mã giao dịch": currentRowId });
+        const row = res.row_data || res.data || (res.rows && res.rows[0]);
+        const status = row ? String(row["Trạng thái"] || "").trim() : "";
+
+        if (status === "Thành công" || status === "Đã thanh toán") {
+          clearInterval(pollTimer);
+          const badge = document.getElementById("status-badge");
+          badge.className = "text-xs font-bold text-emerald-700 bg-emerald-100 inline-block px-3 py-1 rounded-full";
+          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${status}`;
+          alert(`Giao dịch ${currentRowId} đã thanh toán thành công!`);
+        } else if (!silent) {
+          alert(`Trạng thái hiện tại: ${status || "Chờ thanh toán"}`);
         }
-      } catch (e) {
-        // Bỏ qua nếu đang chờ webhook cập nhật
+      } catch (err) {
+        if (!silent) alert("Không kiểm tra được trạng thái: " + err.message);
       }
     }
 
-    function copyText(elementId) {
-      const text = document.getElementById(elementId).textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        alert("Đã sao chép: " + text);
-      });
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => checkPaymentStatus(true), 5000);
     }
 
-    function resetForm() {
-      if (pollingTimer) clearInterval(pollingTimer);
-      document.getElementById("qr-payment-section").classList.add("hidden");
-      document.getElementById("deposit-form-section").classList.remove("hidden");
-    }
+    document.getElementById("btn-check-status").addEventListener("click", () => checkPaymentStatus(false));
+
+    // Sao chép nhanh
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(() => alert("Đã sao chép: " + text));
+      });
+    });
+
+    // Quay lại form
+    document.getElementById("btn-back").addEventListener("click", () => {
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("qr-view").classList.add("hidden");
+      document.getElementById("deposit-form").classList.remove("hidden");
+    });
   </script>
 </body>
 </html>
