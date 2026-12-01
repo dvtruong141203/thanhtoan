@@ -398,10 +398,9 @@
         </div>
     </main>
 
-    <script src="./Bot/email.js"></script>
-
     <script type="module">
         import { db } from "./data.js";
+        import { receiveDataAndSend } from "./Bot/email.js";
 
         const TaiKhoan = db.table("TaiKhoan");
         const SESSION_KEY = "user_session";
@@ -491,10 +490,6 @@
         }
 
         async function sendOtpEmail(hoTen, email) {
-            if (typeof window.receiveDataAndSend !== "function") {
-                throw new Error("Không tìm thấy file Bot/email.js");
-            }
-
             currentOtp = String(Math.floor(100000 + Math.random() * 900000));
             otpExpireAt = Date.now() + 5 * 60 * 1000;
 
@@ -512,9 +507,9 @@
                 </div>
             `;
 
-            const sent = await window.receiveDataAndSend(tieuDe, email, nguoiGui, traLoi, noiDung);
+            const sent = await receiveDataAndSend(tieuDe, email, nguoiGui, traLoi, noiDung);
             if (!sent) {
-                throw new Error("Không thể gửi email OTP, vui lòng thử lại");
+                throw new Error("Không thể gửi email OTP, vui lòng kiểm tra kết nối mạng");
             }
         }
 
@@ -607,6 +602,7 @@
                         D: pendingUser.password,
                         E: pendingUser.hoTen,
                         F: "user",
+                        G: "0",
                     },
                     { returnData: false }
                 );
