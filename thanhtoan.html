@@ -176,6 +176,7 @@
             stroke-linejoin: round;
         }
         .refresh-btn.spinning svg { animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .balance-hero {
             position: relative;
@@ -262,9 +263,7 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
-        .panel-head {
-            margin-bottom: 16px;
-        }
+        .panel-head { margin-bottom: 16px; }
         .panel-title {
             font-size: 17px;
             font-weight: 800;
@@ -409,7 +408,6 @@
             animation: spin 0.7s linear infinite;
         }
         .submit-btn.loading .spinner { display: inline-block; }
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         .msg {
             display: none;
@@ -433,85 +431,6 @@
             color: var(--ok);
         }
 
-        .order-box {
-            display: none;
-            margin-top: 16px;
-            padding: 15px 16px;
-            border-radius: 18px;
-            background: rgba(56, 189, 248, 0.06);
-            border: 1px solid rgba(56, 189, 248, 0.24);
-            font-size: 13px;
-        }
-        .order-box.show { display: block; animation: cardIn 0.28s ease both; }
-
-        .order-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-        }
-        .order-title {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #7dd3fc;
-        }
-
-        .order-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 7px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .order-row:last-child { border-bottom: none; padding-bottom: 0; }
-        .order-key { color: var(--text-2); font-size: 12.5px; }
-        .order-val-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            min-width: 0;
-        }
-        .order-val {
-            font-weight: 700;
-            color: var(--text-1);
-            text-align: right;
-            word-break: break-all;
-        }
-
-        .copy-mini {
-            border: none;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 7px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .copy-mini:hover { background: rgba(255, 255, 255, 0.14); }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-        .status-pending {
-            background: rgba(251, 191, 36, 0.15);
-            color: var(--warn);
-        }
-        .status-done {
-            background: rgba(52, 211, 153, 0.15);
-            color: var(--ok);
-        }
-
         .history-list {
             display: flex;
             flex-direction: column;
@@ -530,6 +449,7 @@
             transition: background 0.15s ease;
         }
         .history-item:hover { background: var(--field-hover); }
+        .history-item.clickable { cursor: pointer; }
 
         .history-left { min-width: 0; }
         .history-top {
@@ -557,6 +477,23 @@
             color: var(--ok);
             text-align: right;
             flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .status-pending {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--warn);
+        }
+        .status-done {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--ok);
         }
 
         .empty-state {
@@ -602,8 +539,8 @@
 
         <section class="panel">
             <div class="panel-head">
-                <h1 class="panel-title">Nạp tiền vào ví</h1>
-                <p class="panel-desc">Chọn mệnh giá hoặc nhập số tiền cần nạp để tạo mã giao dịch.</p>
+                <h1 class="panel-title">Nạp tiền qua QR</h1>
+                <p class="panel-desc">Tạo lệnh nạp tiền và chuyển sang trang mã QR để thanh toán.</p>
             </div>
 
             <div class="presets" id="presetList">
@@ -640,36 +577,11 @@
 
                 <button type="submit" class="submit-btn" id="submitBtn">
                     <span class="spinner"></span>
-                    <span class="btn-text">Tạo lệnh nạp tiền</span>
+                    <span class="btn-text">Tạo lệnh & Mở QR</span>
                 </button>
             </form>
 
             <div id="msgBox" class="msg"></div>
-
-            <div id="orderBox" class="order-box">
-                <div class="order-header">
-                    <span class="order-title">Thông tin lệnh vừa tạo</span>
-                    <span class="status-badge status-pending" id="orderStatus">Chờ xử lý</span>
-                </div>
-                <div class="order-row">
-                    <span class="order-key">Mã giao dịch</span>
-                    <div class="order-val-wrap">
-                        <span class="order-val" id="orderCode">-</span>
-                        <button type="button" class="copy-mini" data-copy-target="orderCode">Copy</button>
-                    </div>
-                </div>
-                <div class="order-row">
-                    <span class="order-key">Số tiền</span>
-                    <span class="order-val" style="color:var(--ok);" id="orderAmount">-</span>
-                </div>
-                <div class="order-row">
-                    <span class="order-key">Nội dung CK</span>
-                    <div class="order-val-wrap">
-                        <span class="order-val" id="orderMemo">-</span>
-                        <button type="button" class="copy-mini" data-copy-target="orderMemo">Copy</button>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <section class="panel">
@@ -685,6 +597,7 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script>
         const SESSION_KEY = "user_session";
+        const PENDING_ORDER_KEY = "pending_payment_order";
         const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
         if (!session?.email) {
@@ -702,10 +615,8 @@
         const btnText = submitBtn.querySelector(".btn-text");
         const syncBtn = document.getElementById("syncBtn");
         const msgBox = document.getElementById("msgBox");
-        const orderBox = document.getElementById("orderBox");
         const historyList = document.getElementById("historyList");
 
-        let currentOrderId = null;
         currentBalanceEl.textContent = formatVND(session?.soDu || 0);
         accountLabelEl.textContent = `${session?.hoTen ? session.hoTen + " · " : ""}${session?.email || ""}`;
 
@@ -724,19 +635,6 @@
             });
         });
 
-        document.querySelectorAll(".copy-mini").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-                const el = document.getElementById(btn.dataset.copyTarget);
-                if (!el) return;
-                try {
-                    await navigator.clipboard.writeText(el.textContent.trim());
-                    const old = btn.textContent;
-                    btn.textContent = "Đã copy";
-                    setTimeout(() => { btn.textContent = old; }, 1000);
-                } catch {}
-            });
-        });
-
         function showMsg(text, type = "error") {
             msgBox.textContent = text;
             msgBox.className = `msg ${type}`;
@@ -745,7 +643,7 @@
         function setLoading(loading) {
             submitBtn.disabled = loading;
             submitBtn.classList.toggle("loading", loading);
-            btnText.textContent = loading ? "Đang tạo lệnh..." : "Tạo lệnh nạp tiền";
+            btnText.textContent = loading ? "Đang tạo lệnh..." : "Tạo lệnh & Mở QR";
         }
 
         function extractRows(res, sheetName) {
@@ -763,18 +661,27 @@
             );
         }
 
-        function renderOrder(row) {
-            if (!row) return;
-            const status = String(row.G || "Chờ xử lý");
-            const isDone = isApprovedStatus(status);
+        function goToQrPage({ id = "", amount = 0, memo = "", status = "Chờ xử lý" }) {
+            const orderPayload = {
+                id,
+                amount: parseNum(amount),
+                memo: memo || `NAP ${id || ""}`,
+                email: session?.email || "",
+                name: session?.hoTen || "",
+                status
+            };
+            try {
+                localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(orderPayload));
+            } catch {}
 
-            document.getElementById("orderCode").textContent = row.A || "-";
-            document.getElementById("orderAmount").textContent = formatVND(parseNum(row.D));
-            document.getElementById("orderMemo").textContent = row.F || `NAP ${row.A || ""}`;
-            const statusEl = document.getElementById("orderStatus");
-            statusEl.textContent = status;
-            statusEl.className = `status-badge ${isDone ? "status-done" : "status-pending"}`;
-            orderBox.classList.add("show");
+            const params = new URLSearchParams({
+                id: orderPayload.id,
+                amount: String(orderPayload.amount),
+                memo: orderPayload.memo,
+                email: orderPayload.email,
+                name: orderPayload.name
+            });
+            window.location.href = `./qr.html?${params.toString()}`;
         }
 
         function renderHistory(transactions) {
@@ -790,27 +697,35 @@
                 return;
             }
 
-            historyList.innerHTML = mine.map((r) => {
+            historyList.innerHTML = "";
+            mine.forEach((r) => {
                 const status = String(r.G || "Chờ xử lý");
                 const isDone = isApprovedStatus(status);
-                return `
-                    <div class="history-item">
-                        <div class="history-left">
-                            <div class="history-top">
-                                <span class="history-id">${r.A || "Giao dịch"}</span>
-                                <span class="status-badge ${isDone ? "status-done" : "status-pending"}">${status}</span>
-                            </div>
-                            <div class="history-meta">${r.B || ""}${r.F ? " · " + r.F : ""}</div>
-                        </div>
-                        <div class="history-amount">+${formatVND(parseNum(r.D))}</div>
-                    </div>
-                `;
-            }).join("");
+                const amount = parseNum(r.D);
+                const memo = r.F || `NAP ${r.A || ""}`;
 
-            if (currentOrderId) {
-                const found = mine.find((r) => String(r.A) === String(currentOrderId));
-                if (found) renderOrder(found);
-            }
+                const item = document.createElement("div");
+                item.className = "history-item" + (!isDone ? " clickable" : "");
+                item.innerHTML = `
+                    <div class="history-left">
+                        <div class="history-top">
+                            <span class="history-id">${r.A || "Giao dịch"}</span>
+                            <span class="status-badge ${isDone ? "status-done" : "status-pending"}">${status}</span>
+                        </div>
+                        <div class="history-meta">${r.B || ""}${memo ? " · " + memo : ""}</div>
+                    </div>
+                    <div class="history-amount">+${formatVND(amount)}</div>
+                `;
+
+                if (!isDone) {
+                    item.title = "Bấm để mở QR thanh toán";
+                    item.addEventListener("click", () => {
+                        goToQrPage({ id: r.A || "", amount, memo, status });
+                    });
+                }
+
+                historyList.appendChild(item);
+            });
         }
 
         async function syncTopupState() {
@@ -868,21 +783,20 @@
 
                 const rawCreated = addRes?.data ?? addRes?.matched_data ?? addRes?.all_data?.["Thanh toán"];
                 const createdRow = Array.isArray(rawCreated) ? rawCreated[0] : (rawCreated || addRes);
-                currentOrderId = createdRow?.A || createdRow?.id || "";
+                const orderId = createdRow?.A || createdRow?.id || "";
+                const finalMemo = createdRow?.F || memo;
 
-                renderOrder({
-                    A: currentOrderId,
-                    D: amount,
-                    F: memo,
-                    G: "Chờ xử lý"
-                });
-
-                showMsg("Đã tạo lệnh nạp tiền thành công. Vui lòng chuyển khoản đúng nội dung.", "success");
-                noteInput.value = "";
-                await syncTopupState();
+                showMsg("Đã tạo lệnh nạp tiền! Đang chuyển tới trang thanh toán QR...", "success");
+                setTimeout(() => {
+                    goToQrPage({
+                        id: orderId,
+                        amount,
+                        memo: finalMemo,
+                        status: "Chờ xử lý"
+                    });
+                }, 300);
             } catch (err) {
                 showMsg(err.message || "Không thể tạo lệnh nạp tiền.");
-            } finally {
                 setLoading(false);
             }
         });
