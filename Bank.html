@@ -3,69 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo thanhtoan.js (20 cột A - T)</title>
+  <title>Quản lý thanhtoan.js - 9 chức năng (20 cột A → T)</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, sans-serif; margin: 20px; background: #f8fafc; color: #0f172a; }
     .box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
     h2 { margin: 0 0 12px; font-size: 16px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
-    .grid-20 { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+    .grid-20 { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
     label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
     input, select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
-    button { padding: 8px 14px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; }
-    button:hover { opacity: 0.92; }
+    button { padding: 8px 13px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button:hover { opacity: 0.9; }
     .btn-green { background: #16a34a; }
+    .btn-teal { background: #0d9488; }
     .btn-amber { background: #d97706; }
     .btn-red { background: #dc2626; }
     .btn-gray { background: #64748b; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
     .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
     th, td { padding: 7px 10px; border: 1px solid #e2e8f0; text-align: left; }
     th { background: #f1f5f9; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: #f8fafc; }
+    .queue-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 10px; margin-top: 10px; }
+    .queue-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; margin-top: 6px; font-size: 12px; }
     pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow: auto; max-height: 240px; font-size: 12px; margin: 0; }
-    #status { font-size: 13px; font-weight: 600; color: #1d4ed8; }
+    #status { font-size: 13px; font-weight: 600; color: #1d4ed8; margin-top: 6px; }
+    .hint { font-size: 12px; color: #64748b; }
   </style>
 </head>
 <body>
 
-  <!-- CẤU HÌNH CHUNG -->
+  <!-- 1 & 2: ĐỌC DỮ LIỆU -->
   <div class="box">
-    <h2>1. Cấu hình Sheet &amp; Đọc dữ liệu</h2>
+    <h2>Đọc dữ liệu (1 &amp; 2)</h2>
     <div class="row">
       <div style="min-width: 200px;">
-        <label for="sheetName">Tên bảng (Sheet)</label>
+        <label for="sheetName">Tên bảng (TenSheet)</label>
         <input id="sheetName" value="DonHang" />
       </div>
-      <button onclick="docBang()">1. get()</button>
+      <button onclick="fn1_get()">1. get() — Đọc 1 bảng</button>
 
       <div style="min-width: 240px;">
         <label for="multiSheets">Nhiều bảng (cách nhau dấu phẩy)</label>
         <input id="multiSheets" value="DonHang, KhachHang" />
       </div>
-      <button class="btn-gray" onclick="docNhieuBang()">2. getMultiple()</button>
+      <button class="btn-gray" onclick="fn2_getMultiple()">2. getMultiple() — Đọc nhiều bảng</button>
     </div>
     <div id="status">Sẵn sàng.</div>
   </div>
 
-  <!-- NHẬP LIỆU 20 CỘT A - T -->
+  <!-- 3 -> 9: NHẬP LIỆU 20 CỘT A - T -->
   <div class="box">
-    <h2>2. Nhập liệu phạm vi 20 cột (A → T)</h2>
+    <h2>Nhập liệu 20 cột (A → T)</h2>
     <div id="inputs20" class="grid-20"></div>
 
+    <!-- 3, 4, 6 -->
     <div class="row">
-      <button onclick="timKiem()">3. check() theo các cột đã nhập</button>
-      <button class="btn-green" onclick="themThuong()">4. add() (cột A → T)</button>
-      <button class="btn-green" onclick="themTuTaoId()">5. addId() (bỏ qua A, B — gửi C → T)</button>
-      <button class="btn-gray" onclick="xoaForm()">Xóa trắng ô nhập</button>
+      <button onclick="fn3_check()">3. check() — Tìm kiếm</button>
+      <button class="btn-green" onclick="fn4_addOne()">4. add() — Thêm 1 dòng thường</button>
+      <button class="btn-teal" onclick="fn6_addIdOne()">6. addId() — Thêm 1 dòng tự tạo ID</button>
+      <button class="btn-gray" onclick="xoaForm()">Xóa trắng form</button>
+    </div>
+
+    <!-- 5 & 7: HÀNG ĐỢI THÊM NHIỀU DÒNG -->
+    <div class="queue-box">
+      <div class="row" style="margin-bottom: 4px;">
+        <button class="btn-gray" onclick="themVaoHangDoi()">+ Đưa dữ liệu form vào hàng đợi nhiều dòng</button>
+        <button class="btn-green" onclick="fn5_addMany()">5. add([...]) — Thêm nhiều dòng thường</button>
+        <button class="btn-teal" onclick="fn7_addIdMany()">7. addId([...]) — Thêm nhiều dòng tự tạo ID</button>
+        <button class="btn-red btn-sm" onclick="xoaHangDoi()">Xóa hết hàng đợi</button>
+      </div>
+      <div class="hint" id="queueCount">Hàng đợi hiện có: 0 dòng</div>
+      <div id="queueList"></div>
     </div>
 
     <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
 
-    <!-- SỬA / XÓA THEO ID HOẶC ROW -->
+    <!-- 8 & 9: SỬA / XÓA THEO ID HOẶC ROW -->
     <div class="row">
-      <div style="width: 140px;">
-        <label for="targetType">Xác định theo</label>
+      <div style="width: 150px;">
+        <label for="targetType">Xác định dòng theo</label>
         <select id="targetType">
           <option value="id">id (Cột A)</option>
           <option value="row">row (Số hàng)</option>
@@ -75,9 +95,10 @@
         <label for="targetValue">Giá trị ID hoặc Số hàng</label>
         <input id="targetValue" placeholder="VD: 261202... hoặc 5" />
       </div>
-      <button class="btn-amber" onclick="suaDuLieu()">6. edit() (lấy các cột đã nhập)</button>
-      <button class="btn-red" onclick="xoaDuLieu()">7. delete()</button>
+      <button class="btn-amber" onclick="fn8_edit()">8. edit() — Sửa dòng</button>
+      <button class="btn-red" onclick="fn9_delete()">9. delete() — Xóa dòng</button>
     </div>
+    <div class="hint">Mẹo: Click vào bất kỳ dòng nào ở bảng bên dưới để tự nạp dữ liệu lên form &amp; điền sẵn ID/row.</div>
   </div>
 
   <!-- BẢNG HIỂN THỊ 20 CỘT -->
@@ -95,16 +116,17 @@
 
   <!-- LOG JSON -->
   <div class="box">
-    <h2>Kết quả trả về (Console / JSON)</h2>
+    <h2>Phản hồi JSON</h2>
     <pre id="output">{}</pre>
   </div>
 
-  <script src="https://dvtruong141203.github.io/thanhtoan/Bot/thanhtoan.js"></script>
+  <script src="./thanhtoan.js"></script>
   <script>
-    // Phạm vi 20 cột: A, B, C, ..., T
-    const COLS = Array.from({ length: 20 }, (_, i) => String.fromCharCode(65 + i));
+    const COLS = Array.from({ length: 20 }, (_, i) => String.fromCharCode(65 + i)); // A -> T
+    let batchQueue = [];
+    let currentRows = [];
 
-    // Tạo 20 ô input và tiêu đề bảng A -> T
+    // Khởi tạo 20 ô input và tiêu đề bảng
     document.getElementById("inputs20").innerHTML = COLS.map(col => `
       <div>
         <label for="col_${col}">Cột ${col}</label>
@@ -120,10 +142,11 @@
     `;
 
     function getSheet() {
-      return document.getElementById("sheetName").value.trim();
+      const s = document.getElementById("sheetName").value.trim();
+      if (!s) throw new Error("Vui lòng nhập tên Sheet.");
+      return s;
     }
 
-    // Gom dữ liệu các cột đã nhập (skipAB = true khi dùng addId)
     function layDuLieuForm(skipAB = false) {
       const obj = {};
       COLS.forEach(col => {
@@ -137,7 +160,7 @@
     function layTarget() {
       const type = document.getElementById("targetType").value;
       const val = document.getElementById("targetValue").value.trim();
-      if (!val) throw new Error("Vui lòng nhập ID hoặc số hàng.");
+      if (!val) throw new Error("Vui lòng nhập ID hoặc số hàng (row).");
       return type === "row" ? { row: Number(val) } : { id: val };
     }
 
@@ -153,130 +176,201 @@
       }
     }
 
+    // Quản lý hàng đợi thêm nhiều dòng (cho mục 5 & 7)
+    function themVaoHangDoi() {
+      const rowData = layDuLieuForm(false);
+      if (!Object.keys(rowData).length) {
+        setLog("Có lỗi: Nhập ít nhất 1 cột trước khi đưa vào hàng đợi.");
+        return;
+      }
+      batchQueue.push(rowData);
+      xoaForm();
+      renderQueue();
+      setLog(`Đã thêm vào hàng đợi (${batchQueue.length} dòng).`);
+    }
+
+    function xoaKhoiHangDoi(idx) {
+      batchQueue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function xoaHangDoi() {
+      batchQueue = [];
+      renderQueue();
+    }
+
+    function renderQueue() {
+      document.getElementById("queueCount").textContent = `Hàng đợi hiện có: ${batchQueue.length} dòng`;
+      document.getElementById("queueList").innerHTML = batchQueue.map((item, idx) => `
+        <div class="queue-item">
+          <span><strong>#${idx + 1}:</strong> ${JSON.stringify(item)}</span>
+          <button class="btn-red btn-sm" onclick="xoaKhoiHangDoi(${idx})">Bỏ</button>
+        </div>
+      `).join("");
+    }
+
+    function getCell(row, col, cIdx) {
+      return Array.isArray(row) ? (row[cIdx] ?? "") : (row[col] ?? "");
+    }
+
     function renderTable(rows = []) {
+      currentRows = Array.isArray(rows) ? rows : [];
       const tbody = document.getElementById("tbody");
-      if (!rows.length) {
+      if (!currentRows.length) {
         tbody.innerHTML = `<tr><td colspan="21" style="text-align:center; color:#64748b;">Không có dữ liệu.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.map((row, idx) => `
-        <tr>
+      tbody.innerHTML = currentRows.map((row, idx) => `
+        <tr onclick="chonDong(${idx})">
           <td>${idx + 1}</td>
-          ${COLS.map((col, cIdx) => {
-            const val = Array.isArray(row) ? (row[cIdx] ?? "") : (row[col] ?? "");
-            return `<td>${String(val).replace(/</g, "&lt;")}</td>`;
-          }).join("")}
+          ${COLS.map((col, cIdx) => `<td>${String(getCell(row, col, cIdx)).replace(/</g, "&lt;")}</td>`).join("")}
         </tr>
       `).join("");
     }
 
-    // 1. Đọc dữ liệu bảng
-    async function docBang() {
+    function chonDong(idx) {
+      const row = currentRows[idx];
+      if (!row) return;
+      COLS.forEach((col, cIdx) => {
+        document.getElementById(`col_${col}`).value = getCell(row, col, cIdx);
+      });
+      const idVal = getCell(row, "A", 0);
+      if (idVal) {
+        document.getElementById("targetType").value = "id";
+        document.getElementById("targetValue").value = idVal;
+      } else {
+        document.getElementById("targetType").value = "row";
+        document.getElementById("targetValue").value = idx + 1;
+      }
+      setLog(`Đã nạp dòng #${idx + 1} vào form.`);
+    }
+
+    // 1. Đọc 1 bảng
+    async function fn1_get() {
       try {
         const sheet = getSheet();
         setLog(`Đang đọc bảng "${sheet}"...`);
-        const resGet = await thanhtoan(sheet).get();
-        const rows = resGet.all_data?.[sheet] || [];
+        const res = await thanhtoan(sheet).get();
+        const rows = res.all_data?.[sheet] || [];
         renderTable(rows);
-        setLog(`Danh sách (${rows.length} dòng):`, resGet);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        setLog(`1. get() thành công (${rows.length} dòng).`, res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 2. Đọc nhiều bảng cùng lúc
-    async function docNhieuBang() {
+    // 2. Đọc nhiều bảng
+    async function fn2_getMultiple() {
       try {
         const sheets = document.getElementById("multiSheets").value
           .split(",").map(s => s.trim()).filter(Boolean);
+        if (!sheets.length) throw new Error("Nhập ít nhất 1 tên bảng.");
         setLog(`Đang đọc nhiều bảng: ${sheets.join(", ")}...`);
-        const resMulti = await thanhtoan.getMultiple(sheets);
-        const firstRows = resMulti.all_data?.[sheets[0]] || [];
-        renderTable(firstRows);
-        setLog("Nhiều bảng:", resMulti.all_data);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        const res = await thanhtoan.getMultiple(sheets);
+        renderTable(res.all_data?.[sheets[0]] || []);
+        setLog(`2. getMultiple() thành công (${sheets.length} bảng).`, res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 3. Kiểm tra / tìm kiếm theo các cột đã nhập (A -> T)
-    async function timKiem() {
+    // 3. Tìm kiếm / kiểm tra theo cột
+    async function fn3_check() {
       try {
         const sheet = getSheet();
         const conditions = layDuLieuForm(false);
         if (!Object.keys(conditions).length) throw new Error("Nhập ít nhất 1 cột để tìm.");
         setLog("Đang tìm kiếm...");
-        const resCheck = await thanhtoan(sheet).check(conditions);
-        renderTable(resCheck.matched_data || []);
-        setLog(`Tồn tại: ${resCheck.exists} | Khớp: ${resCheck.count ?? 0}`, resCheck);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        const res = await thanhtoan(sheet).check(conditions);
+        renderTable(res.matched_data || []);
+        setLog(`3. check() — Tồn tại: ${res.exists}, Khớp: ${res.count ?? 0}`, res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 4. Thêm dữ liệu thường (A -> T)
-    async function themThuong() {
+    // 4. Thêm 1 dòng thường (A -> T)
+    async function fn4_addOne() {
       try {
         const sheet = getSheet();
         const rowData = layDuLieuForm(false);
         if (!Object.keys(rowData).length) throw new Error("Nhập ít nhất 1 cột.");
-        setLog("Đang thêm thường...");
+        setLog("Đang thêm 1 dòng thường...");
         const res = await thanhtoan(sheet).add(rowData, { return_data: true });
         if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
-        setLog("Đã thêm thường (add):", res);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        xoaForm();
+        setLog("4. add() 1 dòng thành công.", res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 5. Thêm dữ liệu tự tạo ID (cột A) và thời gian (cột B), gửi C -> T
-    async function themTuTaoId() {
+    // 5. Thêm nhiều dòng thường (mảng)
+    async function fn5_addMany() {
+      try {
+        const sheet = getSheet();
+        if (!batchQueue.length) throw new Error("Hàng đợi đang trống. Hãy thêm ít nhất 1 dòng vào hàng đợi.");
+        setLog(`Đang thêm ${batchQueue.length} dòng thường...`);
+        const res = await thanhtoan(sheet).add(batchQueue, { return_data: true });
+        if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
+        xoaHangDoi();
+        setLog("5. add([...]) nhiều dòng thành công.", res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
+    }
+
+    // 6. Thêm 1 dòng tự tạo ID (cột A) & thời gian (cột B), gửi C -> T
+    async function fn6_addIdOne() {
       try {
         const sheet = getSheet();
         const rowData = layDuLieuForm(true);
         if (!Object.keys(rowData).length) throw new Error("Nhập ít nhất 1 cột từ C đến T.");
-        setLog("Đang thêm tự tạo ID...");
-        const resAdd = await thanhtoan(sheet).addId(rowData, { return_data: true });
-        const idMoi = resAdd.created_ids?.[0] || "";
+        setLog("Đang thêm 1 dòng tự tạo ID...");
+        const res = await thanhtoan(sheet).addId(rowData, { return_data: true });
+        const idMoi = res.created_ids?.[0] || "";
         if (idMoi) {
           document.getElementById("targetType").value = "id";
           document.getElementById("targetValue").value = idMoi;
         }
-        if (resAdd.all_data?.[sheet]) renderTable(resAdd.all_data[sheet]);
-        setLog(`ID mới tạo: ${idMoi}`, resAdd);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
+        xoaForm();
+        setLog(`6. addId() 1 dòng thành công. ID mới: ${idMoi}`, res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 6. Sửa dữ liệu theo ID hoặc row (lấy lại bảng với return_data: true)
-    async function suaDuLieu() {
+    // 7. Thêm nhiều dòng tự tạo ID & thời gian (tự bỏ cột A, B nếu có)
+    async function fn7_addIdMany() {
+      try {
+        const sheet = getSheet();
+        if (!batchQueue.length) throw new Error("Hàng đợi đang trống. Hãy thêm ít nhất 1 dòng vào hàng đợi.");
+        const cleanedRows = batchQueue.map(row => {
+          const { A, B, ...rest } = row;
+          return rest;
+        }).filter(r => Object.keys(r).length > 0);
+        if (!cleanedRows.length) throw new Error("Các dòng trong hàng đợi cần có ít nhất 1 cột từ C đến T.");
+        setLog(`Đang thêm ${cleanedRows.length} dòng tự tạo ID...`);
+        const res = await thanhtoan(sheet).addId(cleanedRows, { return_data: true });
+        if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
+        xoaHangDoi();
+        setLog(`7. addId([...]) thành công. IDs mới: ${(res.created_ids || []).join(", ")}`, res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
+    }
+
+    // 8. Sửa theo ID hoặc số hàng (row)
+    async function fn8_edit() {
       try {
         const sheet = getSheet();
         const target = layTarget();
         const fields = layDuLieuForm(false);
         if (!Object.keys(fields).length) throw new Error("Nhập ít nhất 1 cột cần sửa.");
         setLog("Đang sửa dữ liệu...");
-        const resEdit = await thanhtoan(sheet).edit(target, fields, { return_data: true });
-        if (resEdit.all_data?.[sheet]) renderTable(resEdit.all_data[sheet]);
-        setLog("Đã sửa dữ liệu:", resEdit);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        const res = await thanhtoan(sheet).edit(target, fields, { return_data: true });
+        if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
+        setLog("8. edit() thành công.", res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
 
-    // 7. Xóa dữ liệu theo ID hoặc row
-    async function xoaDuLieu() {
+    // 9. Xóa theo ID hoặc số hàng (row)
+    async function fn9_delete() {
       try {
         const sheet = getSheet();
         const target = layTarget();
         setLog("Đang xóa dữ liệu...");
-        const resDel = await thanhtoan(sheet).delete(target, { return_data: true });
-        if (resDel.all_data?.[sheet]) renderTable(resDel.all_data[sheet]);
-        setLog("Đã xóa dữ liệu:", resDel);
-      } catch (err) {
-        setLog("Có lỗi: " + err.message);
-      }
+        const res = await thanhtoan(sheet).delete(target, { return_data: true });
+        if (res.all_data?.[sheet]) renderTable(res.all_data[sheet]);
+        setLog("9. delete() thành công.", res);
+      } catch (err) { setLog("Có lỗi: " + err.message); }
     }
   </script>
 </body>
