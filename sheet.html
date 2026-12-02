@@ -222,7 +222,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             text-align: left;
             white-space: nowrap;
-            max-width: 260px;
+            max-width: 280px;
             overflow: hidden;
             text-overflow: ellipsis;
         }
@@ -297,7 +297,7 @@
             line-height: 1.5;
             color: #e2e8f0;
             padding: 12px;
-            max-height: 280px;
+            max-height: 300px;
             overflow: auto;
             white-space: pre;
         }
@@ -395,9 +395,12 @@
         }
 
         function extractRows(res, sheetName) {
-            const raw = res?.data?.[sheetName] ?? res?.[sheetName] ?? [];
-            const rows = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []);
-            return rows.filter((r, idx) => !(idx === 0 && Number(r?._row || r?.row) === 1));
+            const source = res?.all_data?.[sheetName] ?? res?.data?.[sheetName] ?? res?.[sheetName] ?? [];
+            const rows = Array.isArray(source) ? source : (Array.isArray(source?.data) ? source.data : []);
+            return rows.filter((row) => {
+                if (!row || typeof row !== "object") return false;
+                return Object.keys(row).some((k) => k !== "row" && k !== "_row" && String(row[k] ?? "").trim() !== "");
+            });
         }
 
         function getActiveColumns(rows) {
@@ -436,9 +439,9 @@
             }
 
             const cols = getActiveColumns(allRows);
-            const thead = `<thead><tr><th>#</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+            const thead = `<thead><tr><th>row</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
             const tbody = `<tbody>${filteredRows.map((row, i) => {
-                const rowNum = row?._row || row?.row || (i + 2);
+                const rowNum = row?.row ?? row?._row ?? (i + 2);
                 const cells = cols.map((c) => {
                     const val = row?.[c] ?? "";
                     const str = typeof val === "object" ? JSON.stringify(val) : String(val);
