@@ -279,9 +279,9 @@
     </main>
 
     <script type="module">
-        import { db } from "./data.js";
+        import { thanhtoan } from "./Bot/thanhtoan.js";
 
-        const TaiKhoan = db.table("TaiKhoan");
+        const TaiKhoan = thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
 
         if (localStorage.getItem(SESSION_KEY)) {
@@ -332,11 +332,16 @@
             setLoading(true);
             try {
                 const res = await TaiKhoan.check({ C: email, D: password });
-                if (!res.exists || !res.matched_data?.length) {
+                const rawMatches = res?.data ?? res?.matched_data ?? [];
+                const matched = Array.isArray(rawMatches)
+                    ? rawMatches.filter((r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "") === password)
+                    : [];
+
+                if (!res?.exists || !matched.length) {
                     throw new Error("Email hoặc mật khẩu không chính xác");
                 }
 
-                const u = res.matched_data[0];
+                const u = matched[0];
                 const session = {
                     id: u.A,
                     ngayTao: u.B,
