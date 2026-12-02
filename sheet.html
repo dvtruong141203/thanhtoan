@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Sheets</title>
+    <title>Sheet - Dữ liệu 3 Sheet</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -253,7 +253,7 @@
         <div class="top-bar">
             <div class="top-left">
                 <a href="./home.html" class="back-link">← Trang chủ</a>
-                <h1 class="page-title">Sheets</h1>
+                <h1 class="page-title">Dữ liệu 3 Sheet</h1>
             </div>
             <button type="button" class="btn primary" id="reloadBtn">Làm mới</button>
         </div>
@@ -289,11 +289,6 @@
 
     <script src="./Bot/thanhtoan.js"></script>
     <script>
-        const SESSION_KEY = "user_session";
-        if (!localStorage.getItem(SESSION_KEY)) {
-            window.location.replace("./login.html");
-        }
-
         const SHEET_LIST = ["TaiKhoan", "Thanh toán", "Home"];
         const COL_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"];
 
