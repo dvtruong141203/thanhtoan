@@ -5,28 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Thanh toán QR</title>
 
-    <meta name="theme-color" content="#05070e">
+    <meta name="theme-color" content="#050811">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg: #05070e;
-            --card: rgba(14, 19, 34, 0.74);
-            --card-border: rgba(255, 255, 255, 0.085);
-            --field: rgba(255, 255, 255, 0.045);
-            --field-hover: rgba(255, 255, 255, 0.075);
-            --field-focus: rgba(56, 189, 248, 0.08);
+            --bg: #050811;
+            --card: rgba(12, 18, 32, 0.88);
+            --card-border: rgba(56, 189, 248, 0.14);
+            --row-bg: rgba(18, 25, 44, 0.86);
+            --row-border: rgba(255, 255, 255, 0.06);
+            --copy-bg: rgba(30, 41, 68, 0.9);
+            --copy-border: rgba(56, 189, 248, 0.24);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
-            --text-3: #64748b;
             --accent: #38bdf8;
-            --accent-2: #818cf8;
-            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
             --ok: #34d399;
             --warn: #fbbf24;
-            --err: #fb7185;
         }
 
         * {
@@ -42,7 +40,10 @@
             width: 100%;
             background: var(--bg);
             color: var(--text-1);
-            padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
@@ -53,27 +54,9 @@
             z-index: 0;
             pointer-events: none;
             overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.42;
-        }
-        .orb-1 {
-            width: 340px;
-            height: 340px;
-            top: -90px;
-            left: -70px;
-            background: #0ea5e9;
-        }
-        .orb-2 {
-            width: 360px;
-            height: 360px;
-            bottom: -110px;
-            right: -80px;
-            background: #6366f1;
+            background:
+                radial-gradient(65% 40% at 15% 5%, rgba(14, 165, 233, 0.16), transparent 70%),
+                radial-gradient(55% 42% at 88% 92%, rgba(139, 92, 246, 0.16), transparent 72%);
         }
 
         .grid-overlay {
@@ -82,420 +65,323 @@
             z-index: 0;
             pointer-events: none;
             background-image:
-                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+                linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
             background-size: 36px 36px;
-            mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+            mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 88%);
+            -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 88%);
         }
 
-        .container {
+        .wrapper {
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
+            max-width: 420px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+            gap: 12px;
+            animation: cardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         @keyframes cardIn {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .top-bar {
+        .qr-panel {
+            padding: 24px 18px 20px;
+            border-radius: 26px;
+            background: var(--card);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                0 24px 64px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
         }
 
-        .back-link, .top-btn {
+        .qr-box {
+            width: 214px;
+            height: 214px;
+            padding: 12px;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow:
+                0 0 28px rgba(56, 189, 248, 0.34),
+                0 12px 30px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .save-qr-btn {
+            margin-top: 16px;
+            margin-bottom: 18px;
+            height: 38px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 11px;
+            background: var(--grad);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 13px;
-            border-radius: 13px;
-            background: var(--card);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--card-border);
-            color: var(--text-1);
-            text-decoration: none;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.16s ease, border-color 0.16s ease;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
         }
-        .back-link:hover, .top-btn:hover {
-            background: var(--field-hover);
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-        .back-link svg, .top-btn svg {
+        .save-qr-btn:hover { box-shadow: 0 10px 26px rgba(56, 189, 248, 0.48); }
+        .save-qr-btn:active { transform: scale(0.97); }
+        .save-qr-btn svg {
             width: 15px;
             height: 15px;
             stroke: currentColor;
             fill: none;
-            stroke-width: 2.1;
+            stroke-width: 2.2;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .top-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
 
-        .qr-card {
-            padding: 24px 22px;
-            border-radius: 28px;
-            background: var(--card);
-            backdrop-filter: blur(36px) saturate(165%);
-            -webkit-backdrop-filter: blur(36px) saturate(165%);
-            border: 1px solid var(--card-border);
-            box-shadow:
-                0 28px 75px rgba(0, 0, 0, 0.62),
-                inset 0 1px 0 rgba(255, 255, 255, 0.09);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .lookup-bar {
-            width: 100%;
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .lookup-input {
-            flex: 1;
-            min-width: 0;
-            height: 40px;
-            padding: 0 12px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: var(--field);
-            color: var(--text-1);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12.5px;
-            outline: none;
-        }
-        .lookup-input::placeholder {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: var(--text-3);
-        }
-        .lookup-input:focus {
-            background: var(--field-focus);
-            border-color: rgba(56, 189, 248, 0.45);
-        }
-
-        .lookup-btn {
-            height: 40px;
-            padding: 0 13px;
-            border-radius: 12px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            background: rgba(56, 189, 248, 0.14);
-            color: #7dd3fc;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .lookup-btn:hover {
-            background: rgba(56, 189, 248, 0.24);
-            color: #ffffff;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 13px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-        .status-pill.pending {
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            color: var(--warn);
-        }
-        .status-pill.done {
-            background: rgba(52, 211, 153, 0.15);
-            border: 1px solid rgba(52, 211, 153, 0.32);
-            color: var(--ok);
-        }
-
-        .pulse-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-            box-shadow: 0 0 8px currentColor;
-        }
-
-        .amount-display {
-            font-size: 28px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: #ffffff;
-            text-align: center;
-        }
-        .amount-sub {
-            font-size: 12.5px;
-            color: var(--text-2);
-            margin-top: 4px;
-            margin-bottom: 18px;
-            text-align: center;
-        }
-
-        .qr-frame {
-            position: relative;
-            width: 224px;
-            height: 224px;
-            padding: 12px;
-            border-radius: 22px;
-            background: #ffffff;
-            box-shadow:
-                0 16px 40px rgba(0, 0, 0, 0.45),
-                0 0 0 1px rgba(255, 255, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 14px;
-        }
-
-        .qr-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 12px;
-            display: block;
-        }
-
-        .qr-actions {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .link-action {
-            border: none;
-            background: transparent;
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .link-action:hover { text-decoration: underline; }
-
-        .info-list {
+        .info-stack {
             width: 100%;
             display: flex;
             flex-direction: column;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 4px 14px;
-            margin-bottom: 16px;
+            gap: 10px;
         }
 
-        .info-row {
+        .info-tile {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 11px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-size: 12.5px;
-        }
-        .info-row:last-child { border-bottom: none; }
-        .info-key { color: var(--text-2); flex-shrink: 0; }
-        .info-right {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            min-width: 0;
-        }
-        .info-val {
-            font-weight: 700;
-            color: var(--text-1);
-            text-align: right;
-            word-break: break-all;
-        }
-        .info-val.mono {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: #7dd3fc;
-        }
-
-        .copy-mini {
-            border: none;
-            background: rgba(56, 189, 248, 0.14);
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 9px;
-            border-radius: 8px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background 0.15s ease;
-        }
-        .copy-mini:hover { background: rgba(56, 189, 248, 0.24); }
-
-        .primary-btn {
-            width: 100%;
-            height: 47px;
-            border: none;
+            gap: 12px;
+            padding: 12px 14px;
             border-radius: 14px;
-            background: var(--grad);
-            color: #ffffff;
-            font-family: inherit;
+            background: var(--row-bg);
+            border: 1px solid var(--row-border);
+        }
+
+        .info-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-2);
+            margin-bottom: 3px;
+        }
+
+        .info-value {
             font-size: 14px;
+            font-weight: 800;
+            color: var(--text-1);
+            word-break: break-all;
+            line-height: 1.3;
+        }
+
+        .info-value.amount-hl {
+            color: var(--accent);
+        }
+
+        .info-value.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
             font-weight: 700;
-            cursor: pointer;
+        }
+
+        .copy-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--copy-border);
+            background: var(--copy-bg);
+            color: var(--accent);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.28);
-            transition: transform 0.15s ease, opacity 0.2s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
         }
-        .primary-btn:active { transform: scale(0.985); }
-        .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .msg {
-            display: none;
-            width: 100%;
-            padding: 11px 13px;
-            border-radius: 13px;
-            font-size: 12.5px;
-            line-height: 1.45;
-            margin-top: 12px;
-            text-align: center;
+        .copy-btn:hover {
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
         }
-        .msg.success {
-            display: block;
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.28);
+        .copy-btn.copied {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(52, 211, 153, 0.18);
             color: var(--ok);
         }
-        .msg.error {
-            display: block;
-            background: rgba(244, 63, 94, 0.14);
-            border: 1px solid rgba(244, 63, 94, 0.28);
-            color: var(--err);
+        .copy-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
+
+        .notice-box {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(12, 18, 32, 0.85);
+            border: 1px solid var(--row-border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11.5px;
+            color: var(--text-2);
+            line-height: 1.4;
+        }
+
+        .notice-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        .dot.cyan { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+        .dot.amber { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+        .dot.green { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
     </style>
 </head>
 <body>
-    <div class="ambient-bg">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-    </div>
+    <div class="ambient-bg"></div>
     <div class="grid-overlay"></div>
 
-    <main class="container">
-        <div class="top-bar">
-            <a href="./thanhtoan.html" class="back-link">
-                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>Quay lại nạp tiền</span>
-            </a>
-            <button type="button" class="top-btn" id="checkNowBtn">
-                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                <span>Kiểm tra</span>
-            </button>
-        </div>
-
-        <section class="qr-card">
-            <div class="lookup-bar">
-                <input type="text" id="orderLookupInput" class="lookup-input" placeholder="Nhập mã giao dịch...">
-                <button type="button" id="orderLookupBtn" class="lookup-btn">Lấy GD</button>
-            </div>
-
-            <div class="status-pill pending" id="statusPill">
-                <span class="pulse-dot"></span>
-                <span id="statusText">Đang xử lí</span>
-            </div>
-
-            <div class="amount-display" id="amountDisplay">0 đ</div>
-            <div class="amount-sub" id="watchHint">Đang tự động kiểm tra trạng thái thanh toán...</div>
-
-            <div class="qr-frame">
+    <main class="wrapper">
+        <section class="qr-panel">
+            <div class="qr-box">
                 <img id="qrImage" alt="Mã QR chuyển khoản">
             </div>
 
-            <div class="qr-actions">
-                <a id="downloadQrLink" class="link-action" download="vietqr-thanh-toan.png">Tải mã QR</a>
-                <button type="button" id="switchBankBtn" class="link-action">Đổi ngân hàng</button>
-            </div>
+            <a id="saveQrBtn" class="save-qr-btn" download="ma-qr-thanh-toan.png">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Lưu mã QR</span>
+            </a>
 
-            <div class="info-list">
-                <div class="info-row">
-                    <span class="info-key">Mã giao dịch</span>
-                    <div class="info-right">
-                        <span class="info-val mono" id="orderIdVal">-</span>
-                        <button type="button" class="copy-mini" data-copy="orderIdVal">Copy</button>
+            <div class="info-stack">
+                <div class="info-tile">
+                    <div class="info-meta">
+                        <div class="info-label">Ngân hàng</div>
+                        <div class="info-value" id="bankName">Cake by VPBank</div>
                     </div>
+                    <button type="button" class="copy-btn" data-copy="bankName" title="Sao chép" aria-label="Sao chép ngân hàng">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
-                <div class="info-row">
-                    <span class="info-key">Ngân hàng</span>
-                    <span class="info-val" id="bankName">Cake by VPBank</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-key">Số tài khoản</span>
-                    <div class="info-right">
-                        <span class="info-val mono" id="accountNo">0342839952</span>
-                        <button type="button" class="copy-mini" data-copy="accountNo">Copy</button>
+
+                <div class="info-tile">
+                    <div class="info-meta">
+                        <div class="info-label">Số tài khoản</div>
+                        <div class="info-value mono" id="accountNo">0342839952</div>
                     </div>
+                    <button type="button" class="copy-btn" data-copy="accountNo" title="Sao chép" aria-label="Sao chép số tài khoản">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
-                <div class="info-row">
-                    <span class="info-key">Chủ tài khoản</span>
-                    <span class="info-val" id="accountHolder">DINH VIET TRUONG</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-key">Nội dung CK</span>
-                    <div class="info-right">
-                        <span class="info-val mono" id="memoVal">-</span>
-                        <button type="button" class="copy-mini" data-copy="memoVal">Copy</button>
+
+                <div class="info-tile">
+                    <div class="info-meta">
+                        <div class="info-label">Chủ tài khoản</div>
+                        <div class="info-value" id="accountHolder">DINH VIET TRUONG</div>
                     </div>
+                    <button type="button" class="copy-btn" data-copy="accountHolder" title="Sao chép" aria-label="Sao chép chủ tài khoản">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
-                <div class="info-row">
-                    <span class="info-key">Thời gian TT</span>
-                    <span class="info-val" id="paidAtVal">-----</span>
+
+                <div class="info-tile">
+                    <div class="info-meta">
+                        <div class="info-label">Số tiền thanh toán</div>
+                        <div class="info-value amount-hl" id="amountVal">0 VNĐ</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy-raw="amount" title="Sao chép" aria-label="Sao chép số tiền">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                </div>
+
+                <div class="info-tile">
+                    <div class="info-meta">
+                        <div class="info-label">Nội dung (Bắt buộc)</div>
+                        <div class="info-value mono" id="memoVal">-</div>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy="memoVal" title="Sao chép" aria-label="Sao chép nội dung chuyển khoản">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
             </div>
+        </section>
 
-            <button type="button" class="primary-btn" id="doneActionBtn">Đã thanh toán — Về trang chủ</button>
-            <div id="msgBox" class="msg"></div>
+        <section class="notice-box" id="noticeBox">
+            <div class="notice-item">
+                <span class="dot cyan"></span>
+                <span>Hệ thống quét mã và duyệt tự động 24/7.</span>
+            </div>
+            <div class="notice-item">
+                <span class="dot amber" id="statusDot"></span>
+                <span id="statusLine">Tuyệt đối không sửa số tiền và nội dung chuyển khoản.</span>
+            </div>
         </section>
     </main>
 
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const BANK_PRESETS = [
-            { bankId: "CAKE", bankName: "Cake by VPBank", accountNo: "0342839952", accountName: "DINH VIET TRUONG" },
-            { bankId: "MB", bankName: "MB Bank", accountNo: "0394141203", accountName: "DINH VIET TRUONG" }
-        ];
+        const BANK_INFO = {
+            bankId: "CAKE",
+            bankName: "Cake by VPBank",
+            accountNo: "0342839952",
+            accountName: "DINH VIET TRUONG"
+        };
 
         const SESSION_KEY = "user_session";
         const PENDING_ORDER_KEY = "pending_payment_order";
 
-        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " VNĐ";
 
-        const params = new URLSearchParams(window.location.search);
+        function extractTailIdFromUrl() {
+            const rawSearch = window.location.search.replace(/^\?/, "");
+            if (rawSearch) {
+                const sp = new URLSearchParams(rawSearch);
+                const explicit = sp.get("id") || sp.get("maGD") || sp.get("orderId");
+                if (explicit && explicit.trim()) return explicit.trim();
+
+                // Nếu chỉ truyền ?<ID> sau đuôi
+                const firstKey = rawSearch.split("&")[0].split("=")[0];
+                if (firstKey && !rawSearch.includes("=")) {
+                    return decodeURIComponent(firstKey).trim();
+                }
+            }
+            const rawHash = window.location.hash.replace(/^#/, "").trim();
+            return rawHash ? decodeURIComponent(rawHash) : "";
+        }
+
         let savedOrder = {};
         try {
             savedOrder = JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || "{}") || {};
@@ -506,39 +392,24 @@
             session = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}") || {};
         } catch {}
 
-        let orderId = (params.get("id") || params.get("maGD") || params.get("orderId") || savedOrder.id || "").trim();
-        let amount = parseNum(params.get("amount") || savedOrder.amount || 0);
-        let memo = (params.get("memo") || savedOrder.memo || "").trim();
-        let email = (params.get("email") || savedOrder.email || session.email || "").trim().toLowerCase();
-        let status = (params.get("status") || savedOrder.status || "Đang xử lí").trim();
-        let paidAt = (params.get("paidAt") || savedOrder.paidAt || "-----").trim();
-
-        let bankIdx = 0;
+        const sp = new URLSearchParams(window.location.search);
+        let orderId = extractTailIdFromUrl() || String(savedOrder.id || "").trim();
+        let amount = parseNum(sp.get("amount") || savedOrder.amount || 0);
+        let memo = String(sp.get("memo") || savedOrder.memo || "").trim();
+        let email = String(sp.get("email") || savedOrder.email || session.email || "").trim().toLowerCase();
+        let status = String(sp.get("status") || savedOrder.status || "Đang xử lí").trim();
+        let paidAt = String(sp.get("paidAt") || savedOrder.paidAt || "-----").trim();
         let balanceCredited = false;
-        let isManualChecking = false;
 
-        const orderLookupInput = document.getElementById("orderLookupInput");
-        const orderLookupBtn = document.getElementById("orderLookupBtn");
-        const statusPill = document.getElementById("statusPill");
-        const statusText = document.getElementById("statusText");
-        const amountDisplay = document.getElementById("amountDisplay");
-        const watchHint = document.getElementById("watchHint");
         const qrImage = document.getElementById("qrImage");
-        const downloadQrLink = document.getElementById("downloadQrLink");
-        const switchBankBtn = document.getElementById("switchBankBtn");
+        const saveQrBtn = document.getElementById("saveQrBtn");
         const bankNameEl = document.getElementById("bankName");
         const accountNoEl = document.getElementById("accountNo");
         const accountHolderEl = document.getElementById("accountHolder");
+        const amountValEl = document.getElementById("amountVal");
         const memoValEl = document.getElementById("memoVal");
-        const orderIdValEl = document.getElementById("orderIdVal");
-        const paidAtValEl = document.getElementById("paidAtVal");
-        const checkNowBtn = document.getElementById("checkNowBtn");
-        const doneActionBtn = document.getElementById("doneActionBtn");
-        const msgBox = document.getElementById("msgBox");
-
-        if (orderId) {
-            orderLookupInput.value = orderId;
-        }
+        const statusDot = document.getElementById("statusDot");
+        const statusLine = document.getElementById("statusLine");
 
         function isPaid(st) {
             return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
@@ -557,69 +428,56 @@
             return `${hh}:${mm}:${ss} ${dd}/${mo}/${yy}`;
         }
 
-        function showMsg(text, type = "success") {
-            msgBox.textContent = text;
-            msgBox.className = `msg ${type}`;
-        }
-
         function buildQrUrl() {
-            const b = BANK_PRESETS[bankIdx];
             const q = new URLSearchParams({
                 amount: String(amount > 0 ? amount : ""),
                 addInfo: memo || orderId || "HD",
-                accountName: b.accountName
+                accountName: BANK_INFO.accountName
             });
-            return `https://img.vietqr.io/image/${b.bankId}-${b.accountNo}-compact2.png?${q.toString()}`;
+            return `https://img.vietqr.io/image/${BANK_INFO.bankId}-${BANK_INFO.accountNo}-compact2.png?${q.toString()}`;
         }
 
-        function renderQrAndInfo() {
-            const b = BANK_PRESETS[bankIdx];
-            const done = isPaid(status);
+        function renderUI() {
+            bankNameEl.textContent = BANK_INFO.bankName;
+            accountNoEl.textContent = BANK_INFO.accountNo;
+            accountHolderEl.textContent = BANK_INFO.accountName;
+            amountValEl.textContent = formatVND(amount);
+            memoValEl.textContent = memo || orderId || "-";
 
-            statusText.textContent = done ? "Đã thanh toán" : "Đang xử lí";
-            statusPill.className = `status-pill ${done ? "done" : "pending"}`;
-            watchHint.textContent = done
-                ? "Giao dịch đã hoàn tất và cập nhật số dư."
-                : "Đang tự động kiểm tra trạng thái thanh toán...";
+            const qrUrl = buildQrUrl();
+            qrImage.src = qrUrl;
+            saveQrBtn.href = qrUrl;
 
-            amountDisplay.textContent = formatVND(amount);
-            bankNameEl.textContent = b.bankName;
-            accountNoEl.textContent = b.accountNo;
-            accountHolderEl.textContent = b.accountName;
-            memoValEl.textContent = memo || "-";
-            orderIdValEl.textContent = orderId || "-";
-            paidAtValEl.textContent = done ? (paidAt && paidAt !== "-----" ? paidAt : formatNowVN()) : "-----";
-
-            const url = buildQrUrl();
-            qrImage.src = url;
-            downloadQrLink.href = url;
-        }
-
-        function syncOrderFromRow(txRow) {
-            if (!txRow) return;
-            if (txRow.A) {
-                orderId = String(txRow.A).trim();
-                if (document.activeElement !== orderLookupInput) {
-                    orderLookupInput.value = orderId;
-                }
+            if (isPaid(status)) {
+                statusDot.className = "dot green";
+                statusLine.textContent = `Đã thanh toán (${paidAt && paidAt !== "-----" ? paidAt : "Hoàn tất"}).`;
+            } else {
+                statusDot.className = "dot amber";
+                statusLine.textContent = "Tuyệt đối không sửa số tiền và nội dung chuyển khoản.";
             }
+        }
+
+        function syncRowToState(txRow) {
+            if (!txRow) return;
+            if (txRow.A) orderId = String(txRow.A).trim();
             if (txRow.D !== undefined && txRow.D !== "") amount = parseNum(txRow.D);
             if (txRow.F) memo = String(txRow.F).trim();
             if (txRow.C) email = String(txRow.C).trim().toLowerCase();
-            if (txRow.G) status = isPaid(txRow.G) ? "Đã thanh toán" : "Đang xử lí";
             if (isPaid(txRow.G)) {
+                status = "Đã thanh toán";
                 paidAt = (txRow.H && String(txRow.H).trim() !== "-----")
                     ? String(txRow.H).trim()
                     : (paidAt && paidAt !== "-----" ? paidAt : formatNowVN());
             } else {
+                status = "Đang xử lí";
                 paidAt = "-----";
             }
         }
 
-        async function applyPaymentCompletion(txRow, accounts) {
-            syncOrderFromRow(txRow);
+        async function completeOrder(txRow, accounts) {
+            syncRowToState(txRow);
             if (balanceCredited) {
-                renderQrAndInfo();
+                renderUI();
                 return;
             }
             balanceCredited = true;
@@ -644,199 +502,89 @@
                     (u) => String(u?.C || "").trim().toLowerCase() === email
                 );
                 if (me) {
-                    const updatedBalance = parseNum(me.G);
-                    session.soDu = updatedBalance;
+                    session.soDu = parseNum(me.G);
                     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
                 }
 
-                try {
-                    localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
-                        id: orderId,
-                        amount,
-                        memo,
-                        email,
-                        status,
-                        paidAt
-                    }));
-                } catch {}
+                localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
+                    id: orderId,
+                    amount,
+                    memo,
+                    email,
+                    status,
+                    paidAt
+                }));
             } catch {}
 
-            renderQrAndInfo();
-            showMsg(`Thanh toán thành công lúc ${paidAt}!`, "success");
+            renderUI();
         }
 
-        function findMatchingPayment(payments, targetId = orderId) {
-            if (!Array.isArray(payments) || !payments.length) return null;
-            if (targetId) {
-                const byId = payments.find((r) => String(r?.A || "").trim() === targetId);
-                if (byId) return byId;
-            }
-            if (!targetId && memo) {
-                const byMemo = payments.find((r) => String(r?.F || "").trim() === memo);
-                if (byMemo) return byMemo;
-            }
-            return null;
+        function findByTailId(payments) {
+            if (!orderId || !Array.isArray(payments)) return null;
+            return payments.find((r) => String(r?.A || "").trim() === orderId) || null;
         }
 
-        function handleSyncBundle(bundle) {
+        function handleBundle(bundle) {
             if (!bundle) return;
             const accounts = Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [];
             const payments = Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [];
-            const found = findMatchingPayment(payments, orderId);
-
+            const found = findByTailId(payments);
             if (!found) return;
 
             if (isPaid(found.G)) {
-                applyPaymentCompletion(found, accounts);
+                completeOrder(found, accounts);
             } else {
-                syncOrderFromRow(found);
-                renderQrAndInfo();
+                syncRowToState(found);
+                renderUI();
             }
         }
 
-        async function fetchOrderByIdDirect(targetId = orderId) {
-            if (!targetId || typeof window.thanhtoan !== "function") return null;
+        async function fetchOrderByTailId() {
+            if (!orderId || typeof window.thanhtoan !== "function") return null;
             try {
                 const mod = window.thanhtoan("Thanh toán");
                 if (typeof mod?.getById === "function") {
-                    const res = await mod.getById(targetId);
+                    const res = await mod.getById(orderId);
                     const row = Array.isArray(res?.data) ? res.data[0] : (res?.data || res);
                     if (row && typeof row === "object" && (row.A || row.D || row.F)) return row;
-                }
-                if (typeof mod?.check === "function") {
-                    const res = await mod.check({ A: targetId });
-                    const rows = res?.matched_data ?? res?.data ?? [];
-                    const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
-                    const found = list.find((r) => String(r?.A || "").trim() === targetId);
-                    if (found) return found;
                 }
             } catch {}
             return null;
         }
 
-        async function loadByOrderId(inputId) {
-            const cleanId = String(inputId || "").trim();
-            if (!cleanId) {
-                showMsg("Vui lòng nhập mã giao dịch.", "error");
-                return;
-            }
-
-            orderId = cleanId;
-            balanceCredited = false;
-            msgBox.className = "msg";
-            checkNowBtn.classList.add("spinning");
-
-            try {
-                const cached = window.dongbo?.getCachedData?.();
-                const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
-                let row = findMatchingPayment(cached?.thanhToan || [], cleanId);
-
-                if (!row) {
-                    row = await fetchOrderByIdDirect(cleanId);
-                }
-                if (!row) {
-                    const fresh = await window.dongbo?.forceSyncNow?.();
-                    row = findMatchingPayment(fresh?.thanhToan || [], cleanId);
-                }
-
-                if (!row) {
-                    renderQrAndInfo();
-                    showMsg(`Không tìm thấy giao dịch "${cleanId}".`, "error");
-                    return;
-                }
-
-                if (isPaid(row.G)) {
-                    await applyPaymentCompletion(row, accounts);
-                } else {
-                    syncOrderFromRow(row);
-                    renderQrAndInfo();
-                    showMsg(`Đã tải giao dịch ${orderId}.`, "success");
-                }
-            } finally {
-                checkNowBtn.classList.remove("spinning");
-            }
-        }
-
-        orderLookupBtn.addEventListener("click", () => loadByOrderId(orderLookupInput.value));
-        orderLookupInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                loadByOrderId(orderLookupInput.value);
-            }
-        });
-
-        checkNowBtn.addEventListener("click", async () => {
-            if (isManualChecking) return;
-            isManualChecking = true;
-            checkNowBtn.classList.add("spinning");
-            try {
-                const directRow = await fetchOrderByIdDirect(orderId);
-                if (directRow) {
-                    const cached = window.dongbo?.getCachedData?.();
-                    const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
-                    if (isPaid(directRow.G)) {
-                        await applyPaymentCompletion(directRow, accounts);
-                    } else {
-                        syncOrderFromRow(directRow);
-                        renderQrAndInfo();
-                    }
-                }
-
-                const fresh = await window.dongbo.forceSyncNow();
-                if (fresh) handleSyncBundle(fresh);
-
-                if (!isPaid(status)) {
-                    showMsg("Giao dịch vẫn đang xử lí, vui lòng chờ sau khi chuyển khoản.", "error");
-                }
-            } catch {
-                showMsg("Chưa thể kiểm tra trạng thái lúc này, thử lại sau.", "error");
-            } finally {
-                isManualChecking = false;
-                checkNowBtn.classList.remove("spinning");
-            }
-        });
-
-        document.querySelectorAll(".copy-mini").forEach((btn) => {
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
             btn.addEventListener("click", async () => {
-                const el = document.getElementById(btn.dataset.copy);
-                if (!el) return;
+                const text = btn.dataset.copyRaw === "amount"
+                    ? String(amount)
+                    : (document.getElementById(btn.dataset.copy)?.textContent || "").trim();
+                if (!text) return;
                 try {
-                    await navigator.clipboard.writeText(el.textContent.trim());
-                    const old = btn.textContent;
-                    btn.textContent = "Đã copy";
-                    setTimeout(() => { btn.textContent = old; }, 1000);
+                    await navigator.clipboard.writeText(text);
+                    btn.classList.add("copied");
+                    setTimeout(() => btn.classList.remove("copied"), 900);
                 } catch {}
             });
         });
 
-        switchBankBtn.addEventListener("click", () => {
-            bankIdx = (bankIdx + 1) % BANK_PRESETS.length;
-            renderQrAndInfo();
-        });
-
-        doneActionBtn.addEventListener("click", () => {
-            window.location.replace("./home.html");
-        });
-
-        renderQrAndInfo();
+        renderUI();
 
         const cached = window.dongbo?.getCachedData?.();
-        if (cached) handleSyncBundle(cached);
+        if (cached) handleBundle(cached);
 
         if (orderId) {
-            fetchOrderByIdDirect(orderId).then((row) => {
+            fetchOrderByTailId().then((row) => {
                 if (row) {
                     const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
-                    if (isPaid(row.G)) applyPaymentCompletion(row, accounts);
+                    if (isPaid(row.G)) completeOrder(row, accounts);
                     else {
-                        syncOrderFromRow(row);
-                        renderQrAndInfo();
+                        syncRowToState(row);
+                        renderUI();
                     }
                 }
             });
         }
 
-        window.dongbo?.subscribe?.(handleSyncBundle);
+        window.dongbo?.subscribe?.(handleBundle);
         window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
     </script>
 </body>
