@@ -764,7 +764,6 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         const SESSION_KEY = "user_session";
-        const PENDING_ORDER_KEY = "pending_payment_order";
         const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
         if (!session?.email) {
@@ -882,30 +881,13 @@
             return `HD${last6}${hms}`;
         }
 
-        function goToQrPage({ id = "", amount = 0, memo = "", status = "Đang xử lí", paidAt = "-----" }) {
-            const orderPayload = {
-                id,
-                amount: parseNum(amount),
-                memo: memo || formatTransferMemo(session?.id),
-                email: session?.email || "",
-                name: session?.hoTen || "",
-                status: isPaidStatus(status) ? "Đã thanh toán" : "Đang xử lí",
-                paidAt: isPaidStatus(status) ? (paidAt || "-----") : "-----"
-            };
-            try {
-                localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(orderPayload));
-            } catch {}
-
-            const params = new URLSearchParams({
-                id: orderPayload.id,
-                amount: String(orderPayload.amount),
-                memo: orderPayload.memo,
-                status: orderPayload.status,
-                paidAt: orderPayload.paidAt,
-                email: orderPayload.email,
-                name: orderPayload.name
-            });
-            window.location.href = `./qr.html?${params.toString()}`;
+        function goToQrPage(orderId) {
+            const cleanId = String(orderId || "").trim();
+            if (!cleanId) {
+                showMsg("Không lấy được mã giao dịch để mở trang QR.");
+                return;
+            }
+            window.location.href = `./qr.html?id=${encodeURIComponent(cleanId)}`;
         }
 
         function openDetailModal(txData) {
@@ -927,14 +909,8 @@
         }
 
         detailQrBtn.addEventListener("click", () => {
-            if (!selectedDetailTx) return;
-            goToQrPage({
-                id: selectedDetailTx.id,
-                amount: selectedDetailTx.amount,
-                memo: selectedDetailTx.memo,
-                status: selectedDetailTx.statusLabel,
-                paidAt: selectedDetailTx.paidAt
-            });
+            if (!selectedDetailTx?.id) return;
+            goToQrPage(selectedDetailTx.id);
         });
 
         function renderHistory(transactions) {
@@ -1052,17 +1028,15 @@
 
                 const rawCreated = addRes?.data ?? addRes?.matched_data ?? addRes?.all_data?.["Thanh toán"];
                 const createdRow = Array.isArray(rawCreated) ? rawCreated[0] : (rawCreated || addRes);
-                const orderId = createdRow?.A || createdRow?.id || "";
+                const orderId = String(createdRow?.A || createdRow?.id || "").trim();
+
+                if (!orderId) {
+                    throw new Error("Không nhận được mã giao dịch sau khi tạo lệnh.");
+                }
 
                 showMsg("Đã tạo lệnh nạp tiền! Đang mở trang QR...", "success");
                 setTimeout(() => {
-                    goToQrPage({
-                        id: orderId,
-                        amount,
-                        memo,
-                        status: "Đang xử lí",
-                        paidAt: "-----"
-                    });
+                    goToQrPage(orderId);
                 }, 250);
             } catch (err) {
                 showMsg(err.message || "Không thể tạo lệnh nạp tiền.");
