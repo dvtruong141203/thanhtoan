@@ -278,10 +278,9 @@
         </div>
     </main>
 
-    <script type="module">
-        import { thanhtoan } from "./Bot/thanhtoan.js";
-
-        const TaiKhoan = thanhtoan("TaiKhoan");
+    <script src="./Bot/thanhtoan.js"></script>
+    <script>
+        const TaiKhoan = window.thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
 
         if (localStorage.getItem(SESSION_KEY)) {
@@ -332,16 +331,13 @@
             setLoading(true);
             try {
                 const res = await TaiKhoan.check({ C: email, D: password });
-                const rawMatches = res?.data ?? res?.matched_data ?? [];
-                const matched = Array.isArray(rawMatches)
-                    ? rawMatches.filter((r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "") === password)
-                    : [];
+                const rows = Array.isArray(res?.data) ? res.data : (res?.data ? [res.data] : []);
 
-                if (!res?.exists || !matched.length) {
+                if (!rows.length) {
                     throw new Error("Email hoặc mật khẩu không chính xác");
                 }
 
-                const u = matched[0];
+                const u = rows[0];
                 const session = {
                     id: u.A,
                     ngayTao: u.B,
@@ -355,7 +351,10 @@
                 showMsg(`Chào mừng ${session.hoTen || session.email}!`, "success");
                 setTimeout(() => window.location.replace("./home.html"), 450);
             } catch (err) {
-                showMsg(err.message || "Đăng nhập thất bại");
+                const msg = err.message === "Không có dữ liệu"
+                    ? "Email hoặc mật khẩu không chính xác"
+                    : (err.message || "Đăng nhập thất bại");
+                showMsg(msg);
                 setLoading(false);
             }
         });
