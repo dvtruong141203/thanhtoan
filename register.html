@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Đăng ký</title>
+    <title>Đăng ký & Xác thực Email</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,7 +200,7 @@
             cursor: pointer;
             padding: 2px 4px;
         }
-        .resend-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .resend-btn:disabled { opacity: 0.45; cursor: not-allowed; color: var(--text-3); }
 
         .btn-group {
             display: flex;
@@ -278,15 +278,6 @@
             text-decoration: none;
         }
         .switch-link a:hover { text-decoration: underline; }
-
-        #emailBridgeFrame {
-            position: fixed;
-            width: 0;
-            height: 0;
-            border: 0;
-            opacity: 0;
-            pointer-events: none;
-        }
     </style>
 </head>
 <body>
@@ -360,12 +351,12 @@
         </div>
     </main>
 
-    <iframe id="emailBridgeFrame" src="./Bot/email.html" title="Email Sender"></iframe>
-
     <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/email.js"></script>
     <script>
         const TaiKhoan = window.thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
+        const RESEND_COOLDOWN_SEC = 60;
 
         try {
             const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -386,7 +377,6 @@
         const btnText = registerBtn.querySelector(".btn-text");
         const msgBox = document.getElementById("msgBox");
         const eyeIcon = document.getElementById("eyeIcon");
-        const emailFrame = document.getElementById("emailBridgeFrame");
 
         const EYE_OPEN = `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
         const EYE_OFF = `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
@@ -394,6 +384,32 @@
         let otpSent = false;
         let currentOtp = "";
         let otpExpiresAt = 0;
+        let resendTimer = null;
+
+        function stopResendCountdown() {
+            if (resendTimer) {
+                clearInterval(resendTimer);
+                resendTimer = null;
+            }
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Gửi lại mã";
+        }
+
+        function startResendCountdown(seconds = RESEND_COOLDOWN_SEC) {
+            stopResendCountdown();
+            let remaining = seconds;
+            resendOtpBtn.disabled = true;
+            resendOtpBtn.textContent = `Gửi lại mã (${remaining}s)`;
+
+            resendTimer = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    stopResendCountdown();
+                } else {
+                    resendOtpBtn.textContent = `Gửi lại mã (${remaining}s)`;
+                }
+            }, 1000);
+        }
 
         function showMsg(text, type = "error") {
             msgBox.textContent = text;
@@ -422,7 +438,7 @@
         function buildVerificationHtml(hoTen, otp) {
             return `
                 <div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:20px;border:1px solid #e5e7eb;border-radius:12px;">
-                    <h2 style="margin:0 0 10px;color:#0f172a;">Xác thực tài khoản</h2>
+                    <h2 style="margin:0 0 10px;color:#0f172a;">Thông báo xác thực tài khoản</h2>
                     <p style="margin:0 0 12px;color:#334155;">Xin chào <strong>${hoTen}</strong>,</p>
                     <p style="margin:0 0 14px;color:#334155;">Mã xác thực email của bạn là:</p>
                     <div style="font-size:28px;font-weight:700;letter-spacing:6px;color:#0284c7;background:#f0f9ff;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px;">${otp}</div>
@@ -431,64 +447,24 @@
             `;
         }
 
-        async function waitForEmailBridgeReady(timeoutMs = 5000) {
-            const win = emailFrame.contentWindow;
-            if (!win) throw new Error("Không tìm thấy khung gửi email Bot/email.html");
-
-            const start = Date.now();
-            while (Date.now() - start < timeoutMs) {
-                if (typeof win.guiEmail === "function" || typeof win.sendEmail === "function") {
-                    return win;
-                }
-                await new Promise((r) => setTimeout(r, 120));
-            }
-            return win;
-        }
-
         async function sendVerificationEmail(hoTen, emailNhan, otp) {
+            const sendFn = typeof receiveDataAndSend === "function"
+                ? receiveDataAndSend
+                : (typeof window.receiveDataAndSend === "function" ? window.receiveDataAndSend : null);
+
+            if (!sendFn) {
+                throw new Error("Không tìm thấy hàm receiveDataAndSend trong Bot/email.js");
+            }
+
             const tieuDe = "Thông báo xác thực tài khoản";
             const nguoiGui = "Shop Đinh Trường";
             const traLoi = "viettruong141203@gmail.com";
             const noiDung = buildVerificationHtml(hoTen, otp);
 
-            const win = await waitForEmailBridgeReady();
-            if (typeof win.guiEmail === "function") {
-                const ok = await win.guiEmail(tieuDe, emailNhan, nguoiGui, traLoi, noiDung);
-                if (ok === false) throw new Error("Không thể gửi email xác thực.");
-                return true;
+            const sent = await sendFn(tieuDe, emailNhan, nguoiGui, traLoi, noiDung);
+            if (!sent) {
+                throw new Error("Không thể gửi email xác thực. Vui lòng thử lại.");
             }
-            if (typeof win.sendEmail === "function") {
-                const ok = await win.sendEmail(tieuDe, emailNhan, nguoiGui, traLoi, noiDung);
-                if (ok === false) throw new Error("Không thể gửi email xác thực.");
-                return true;
-            }
-
-            return await new Promise((resolve, reject) => {
-                const timer = setTimeout(() => {
-                    window.removeEventListener("message", onMessage);
-                    reject(new Error("Hết thời gian chờ phản hồi từ Bot/email.html"));
-                }, 12000);
-
-                function onMessage(event) {
-                    const data = event.data;
-                    if (data && data.type === "EMAIL_SENT_RESULT") {
-                        clearTimeout(timer);
-                        window.removeEventListener("message", onMessage);
-                        if (data.success) resolve(true);
-                        else reject(new Error(data.message || "Không thể gửi email xác thực."));
-                    }
-                }
-
-                window.addEventListener("message", onMessage);
-                win.postMessage({
-                    type: "SEND_VERIFY_EMAIL",
-                    tieuDe,
-                    emailNhan,
-                    nguoiGui,
-                    traLoi,
-                    noiDung
-                }, "*");
-            });
         }
 
         function setInfoLocked(locked) {
@@ -534,7 +510,8 @@
                 setInfoLocked(true);
                 otpSection.classList.add("show");
                 otpCodeInput.focus();
-                showMsg(`Đã gửi mã xác thực 6 số tới ${email}. Vui lòng kiểm tra hộp thư.`, "success");
+                startResendCountdown(RESEND_COOLDOWN_SEC);
+                showMsg(`Đã gửi mã xác thực tới ${email}. Vui lòng kiểm tra hộp thư.`, "success");
             } catch (err) {
                 showMsg(err.message || "Không thể gửi mã xác thực.");
             } finally {
@@ -549,13 +526,13 @@
         });
 
         resendOtpBtn.addEventListener("click", async () => {
+            if (resendOtpBtn.disabled) return;
             msgBox.className = "msg";
-            resendOtpBtn.disabled = true;
             await triggerSendOtp();
-            setTimeout(() => { resendOtpBtn.disabled = false; }, 3000);
         });
 
         changeInfoBtn.addEventListener("click", () => {
+            stopResendCountdown();
             otpSent = false;
             currentOtp = "";
             otpExpiresAt = 0;
@@ -603,6 +580,7 @@
                     G: 0
                 });
 
+                stopResendCountdown();
                 showMsg("Xác thực và đăng ký thành công! Đang chuyển sang trang đăng nhập...", "success");
                 setTimeout(() => {
                     window.location.replace(`./login.html?email=${encodeURIComponent(email)}`);
@@ -612,6 +590,8 @@
                 setLoading(false);
             }
         });
+
+        window.addEventListener("beforeunload", stopResendCountdown);
     </script>
 </body>
 </html>
