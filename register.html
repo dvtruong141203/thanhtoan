@@ -13,17 +13,16 @@
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(16, 21, 36, 0.62);
-            --field: rgba(255, 255, 255, 0.048);
-            --field-focus: rgba(255, 255, 255, 0.082);
-            --hairline: rgba(255, 255, 255, 0.065);
+            --card: rgba(16, 21, 36, 0.58);
+            --field: rgba(255, 255, 255, 0.045);
+            --field-focus: rgba(255, 255, 255, 0.075);
+            --hairline: rgba(255, 255, 255, 0.055);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
             --accent: #38bdf8;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
-            --warn: #f59e0b;
             --err: #fb7185;
         }
 
@@ -48,16 +47,16 @@
             z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(55% 45% at 85% 12%, rgba(99, 102, 241, 0.18), transparent 65%),
-                radial-gradient(50% 45% at 15% 88%, rgba(56, 189, 248, 0.16), transparent 68%);
+                radial-gradient(55% 45% at 15% 10%, rgba(56, 189, 248, 0.16), transparent 65%),
+                radial-gradient(50% 45% at 88% 88%, rgba(99, 102, 241, 0.18), transparent 68%);
         }
 
         .auth-card {
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 388px;
-            padding: 30px 24px 24px;
+            max-width: 380px;
+            padding: 32px 24px 26px;
             border-radius: 28px;
             background: var(--card);
             backdrop-filter: blur(36px) saturate(160%);
@@ -83,7 +82,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.28);
+            box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28);
         }
 
         .brand-logo svg {
@@ -100,7 +99,6 @@
         .brand p { font-size: 13px; color: var(--text-2); margin-top: 5px; }
 
         .form { display: flex; flex-direction: column; gap: 13px; }
-        .hidden { display: none !important; }
 
         .field label {
             display: block;
@@ -129,7 +127,7 @@
 
         .input-wrap input {
             width: 100%;
-            height: 45px;
+            height: 46px;
             padding: 0 14px 0 42px;
             border-radius: 14px;
             border: 1px solid transparent;
@@ -174,69 +172,6 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-
-        .pw-meter {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 7px;
-            padding: 0 2px;
-        }
-        .pw-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex-grow: 1; }
-        .pw-bar { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); transition: background 0.25s ease; }
-        .pw-label { font-size: 11px; font-weight: 600; color: var(--text-3); min-width: 60px; text-align: right; }
-
-        .otp-info {
-            text-align: center;
-            font-size: 13px;
-            color: var(--text-2);
-            line-height: 1.5;
-            margin-bottom: 4px;
-        }
-        .otp-info strong { color: var(--accent); font-weight: 600; }
-
-        .otp-input {
-            width: 100%;
-            height: 54px;
-            border-radius: 16px;
-            border: 1px solid transparent;
-            background: var(--field);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: 0.45em;
-            text-indent: 0.45em;
-            text-align: center;
-            outline: none;
-            transition: background 0.2s ease, box-shadow 0.2s ease;
-        }
-        .otp-input::placeholder { color: var(--text-3); letter-spacing: 0.3em; }
-        .otp-input:focus {
-            background: var(--field-focus);
-            box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.5);
-        }
-
-        .otp-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12.5px;
-            margin-top: 2px;
-        }
-        .link-btn {
-            background: none;
-            border: none;
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 4px 2px;
-        }
-        .link-btn:disabled { color: var(--text-3); cursor: not-allowed; }
-        .link-btn.muted { color: var(--text-2); font-weight: 500; }
-        .link-btn.muted:hover { color: var(--text-1); }
 
         .submit-btn {
             margin-top: 6px;
@@ -284,7 +219,7 @@
         .msg.success { display: block; background: rgba(52, 211, 153, 0.12); color: var(--ok); }
 
         .switch-link {
-            margin-top: 20px;
+            margin-top: 22px;
             text-align: center;
             font-size: 13px;
             color: var(--text-2);
@@ -306,14 +241,13 @@
             <div class="brand-logo">
                 <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
             </div>
-            <h1 id="brandTitle">Tạo tài khoản</h1>
-            <p id="brandSub">Đăng ký để bắt đầu sử dụng</p>
+            <h1>Đăng ký</h1>
+            <p>Tạo tài khoản mới để bắt đầu</p>
         </div>
 
-        <!-- BƯỚC 1: NHẬP THÔNG TIN -->
-        <form id="registerForm" class="form" autocomplete="off">
+        <form id="registerForm" class="form" autocomplete="on">
             <div class="field">
-                <label for="regName">Họ tên</label>
+                <label for="regName">Họ và tên</label>
                 <div class="input-wrap">
                     <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     <input type="text" id="regName" placeholder="Nguyễn Văn A" required>
@@ -337,57 +271,12 @@
                         <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </div>
-                <div class="pw-meter">
-                    <div class="pw-bars">
-                        <div class="pw-bar" id="bar1"></div>
-                        <div class="pw-bar" id="bar2"></div>
-                        <div class="pw-bar" id="bar3"></div>
-                    </div>
-                    <span class="pw-label" id="pwLabel"></span>
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="regConfirm">Nhập lại mật khẩu</label>
-                <div class="input-wrap">
-                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <input type="password" id="regConfirm" placeholder="Xác nhận mật khẩu" minlength="6" required>
-                </div>
             </div>
 
             <button type="submit" class="submit-btn" id="registerBtn">
                 <span class="spinner"></span>
-                <span class="btn-text">Gửi mã xác thực OTP</span>
+                <span class="btn-text">Đăng ký</span>
             </button>
-        </form>
-
-        <!-- BƯỚC 2: XÁC THỰC OTP -->
-        <form id="otpForm" class="form hidden" autocomplete="off">
-            <div class="otp-info">
-                Mã xác thực 6 số đã được gửi tới<br>
-                <strong id="otpEmailDisplay"></strong>
-            </div>
-
-            <input
-                type="text"
-                id="otpInput"
-                class="otp-input"
-                inputmode="numeric"
-                pattern="[0-9]{6}"
-                maxlength="6"
-                placeholder="••••••"
-                required
-            >
-
-            <button type="submit" class="submit-btn" id="verifyBtn">
-                <span class="spinner"></span>
-                <span class="btn-text">Xác nhận & Tạo tài khoản</span>
-            </button>
-
-            <div class="otp-actions">
-                <button type="button" class="link-btn muted" id="backBtn">← Sửa thông tin</button>
-                <button type="button" class="link-btn" id="resendBtn" disabled>Gửi lại mã (60s)</button>
-            </div>
         </form>
 
         <div id="msgBox" class="msg"></div>
@@ -397,52 +286,37 @@
         </div>
     </main>
 
-    <script src="./Bot/email.js"></script>
-
     <script type="module">
-        import { db } from "./data.js";
+        import { thanhtoan } from "./Bot/thanhtoan.js";
 
-        const TaiKhoan = db.table("TaiKhoan");
+        const TaiKhoan = thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
-        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzwHgK7DRFY4AOtGu7wiyYs-cGSeiLNU_9BNSWwg0fMek4C3jwM5_TqCBl7RBT_T2_5ow/exec";
 
         if (localStorage.getItem(SESSION_KEY)) {
             window.location.replace("./home.html");
         }
 
         const registerForm = document.getElementById("registerForm");
-        const otpForm = document.getElementById("otpForm");
+        const regName = document.getElementById("regName");
+        const regEmail = document.getElementById("regEmail");
         const regPassword = document.getElementById("regPassword");
         const registerBtn = document.getElementById("registerBtn");
-        const verifyBtn = document.getElementById("verifyBtn");
-        const resendBtn = document.getElementById("resendBtn");
-        const backBtn = document.getElementById("backBtn");
-        const otpInput = document.getElementById("otpInput");
-        const otpEmailDisplay = document.getElementById("otpEmailDisplay");
-        const brandTitle = document.getElementById("brandTitle");
-        const brandSub = document.getElementById("brandSub");
+        const btnText = registerBtn.querySelector(".btn-text");
         const msgBox = document.getElementById("msgBox");
         const eyeIcon = document.getElementById("eyeIcon");
-        const bars = [document.getElementById("bar1"), document.getElementById("bar2"), document.getElementById("bar3")];
-        const pwLabel = document.getElementById("pwLabel");
 
         const EYE_OPEN = `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
         const EYE_OFF = `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
-
-        let pendingUser = null;
-        let currentOtp = "";
-        let otpExpireAt = 0;
-        let resendTimer = null;
 
         function showMsg(text, type = "error") {
             msgBox.textContent = text;
             msgBox.className = `msg ${type}`;
         }
 
-        function setBtnLoading(btn, loading, loadingText, defaultText) {
-            btn.disabled = loading;
-            btn.classList.toggle("loading", loading);
-            btn.querySelector(".btn-text").textContent = loading ? loadingText : defaultText;
+        function setLoading(loading) {
+            registerBtn.disabled = loading;
+            registerBtn.classList.toggle("loading", loading);
+            btnText.textContent = loading ? "Đang tạo tài khoản..." : "Đăng ký";
         }
 
         document.getElementById("togglePw").addEventListener("click", () => {
@@ -451,182 +325,46 @@
             eyeIcon.innerHTML = isHidden ? EYE_OFF : EYE_OPEN;
         });
 
-        regPassword.addEventListener("input", () => {
-            const val = regPassword.value;
-            bars.forEach(b => (b.style.background = "rgba(255, 255, 255, 0.08)"));
-            if (!val) { pwLabel.textContent = ""; return; }
-
-            let score = 0;
-            if (val.length >= 6) score++;
-            if (val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
-            if (/[^A-Za-z0-9]/.test(val) && val.length >= 8) score++;
-            if (score === 0) score = 1;
-
-            const colors = ["var(--err)", "var(--warn)", "var(--ok)"];
-            const labels = ["Yếu", "Trung bình", "Mạnh"];
-            for (let i = 0; i < score; i++) bars[i].style.background = colors[score - 1];
-            pwLabel.textContent = labels[score - 1];
-            pwLabel.style.color = colors[score - 1];
-        });
-
-        otpInput.addEventListener("input", () => {
-            otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
-        });
-
-        function startResendCountdown() {
-            clearInterval(resendTimer);
-            let sec = 60;
-            resendBtn.disabled = true;
-            resendBtn.textContent = `Gửi lại mã (${sec}s)`;
-            resendTimer = setInterval(() => {
-                sec--;
-                if (sec <= 0) {
-                    clearInterval(resendTimer);
-                    resendBtn.disabled = false;
-                    resendBtn.textContent = "Gửi lại mã";
-                } else {
-                    resendBtn.textContent = `Gửi lại mã (${sec}s)`;
-                }
-            }, 1000);
-        }
-
-        async function dispatchEmailPayload(payload) {
-            if (typeof window.receiveDataAndSend === "function") {
-                return await window.receiveDataAndSend(payload);
-            }
-            try {
-                await fetch(WEBHOOK_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(payload),
-                });
-                return true;
-            } catch {
-                return false;
-            }
-        }
-
-        async function sendOtpEmail(hoTen, email) {
-            currentOtp = String(Math.floor(100000 + Math.random() * 900000));
-            otpExpireAt = Date.now() + 5 * 60 * 1000;
-
-            const payload = {
-                tieu_de: `Mã xác thực đăng ký: ${currentOtp}`,
-                email_nhan: email,
-                nguoi_gui: "Xác thực tài khoản",
-                tra_loi: "dvtruong141203@gmail.com",
-                noi_dung: `<h1>Xác thực đăng ký</h1><p>Xin chào <b>${hoTen}</b>, mã OTP của bạn là <b>${currentOtp}</b> (hiệu lực 5 phút).</p>`,
-            };
-
-            const sent = await dispatchEmailPayload(payload);
-            if (!sent) {
-                throw new Error("Không thể gửi email OTP, vui lòng kiểm tra kết nối mạng");
-            }
-        }
-
         registerForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             msgBox.className = "msg";
 
-            const hoTen = document.getElementById("regName").value.trim();
-            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+            const hoTen = regName.value.trim();
+            const email = regEmail.value.trim().toLowerCase();
             const password = regPassword.value;
-            const confirm = document.getElementById("regConfirm").value;
 
-            if (password !== confirm) {
-                return showMsg("Mật khẩu nhập lại không khớp");
+            if (!hoTen || !email || password.length < 6) {
+                showMsg("Vui lòng nhập đầy đủ thông tin và mật khẩu từ 6 ký tự.");
+                return;
             }
 
-            setBtnLoading(registerBtn, true, "Đang gửi mã OTP...", "Gửi mã xác thực OTP");
-
+            setLoading(true);
             try {
-                const check = await TaiKhoan.check({ C: email });
-                if (check.exists) {
-                    throw new Error("Email này đã được đăng ký");
+                const checkRes = await TaiKhoan.check({ C: email });
+                const rows = checkRes?.data ?? checkRes?.matched_data ?? [];
+                const existed = Array.isArray(rows)
+                    ? rows.some((r) => String(r?.C || "").trim().toLowerCase() === email)
+                    : false;
+
+                if (existed) {
+                    throw new Error("Email này đã được đăng ký tài khoản.");
                 }
 
-                await sendOtpEmail(hoTen, email);
+                await TaiKhoan.addId({
+                    C: email,
+                    D: password,
+                    E: hoTen,
+                    F: "user",
+                    G: 0
+                });
 
-                pendingUser = { hoTen, email, password };
-                otpEmailDisplay.textContent = email;
-                brandTitle.textContent = "Xác thực Email";
-                brandSub.textContent = "Nhập mã 6 số vừa nhận trong hộp thư";
-                registerForm.classList.add("hidden");
-                otpForm.classList.remove("hidden");
-                otpInput.value = "";
-                otpInput.focus();
-                startResendCountdown();
-                showMsg("Đã gửi mã OTP! Kiểm tra cả mục Thư rác nếu chưa thấy.", "success");
-            } catch (err) {
-                showMsg(err.message || "Không thể gửi mã xác thực");
-            } finally {
-                setBtnLoading(registerBtn, false, "Đang gửi mã OTP...", "Gửi mã xác thực OTP");
-            }
-        });
-
-        resendBtn.addEventListener("click", async () => {
-            if (!pendingUser) return;
-            msgBox.className = "msg";
-            resendBtn.disabled = true;
-            resendBtn.textContent = "Đang gửi...";
-            try {
-                await sendOtpEmail(pendingUser.hoTen, pendingUser.email);
-                startResendCountdown();
-                showMsg("Đã gửi lại mã OTP mới!", "success");
-            } catch (err) {
-                resendBtn.disabled = false;
-                resendBtn.textContent = "Gửi lại mã";
-                showMsg(err.message || "Gửi lại mã thất bại");
-            }
-        });
-
-        backBtn.addEventListener("click", () => {
-            clearInterval(resendTimer);
-            msgBox.className = "msg";
-            brandTitle.textContent = "Tạo tài khoản";
-            brandSub.textContent = "Đăng ký để bắt đầu sử dụng";
-            otpForm.classList.add("hidden");
-            registerForm.classList.remove("hidden");
-        });
-
-        otpForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            msgBox.className = "msg";
-
-            const code = otpInput.value.trim();
-            if (!pendingUser || !currentOtp) {
-                return showMsg("Phiên xác thực không hợp lệ, vui lòng thử lại");
-            }
-            if (Date.now() > otpExpireAt) {
-                return showMsg("Mã OTP đã hết hạn (5 phút). Hãy bấm Gửi lại mã.");
-            }
-            if (code !== currentOtp) {
-                return showMsg("Mã OTP không chính xác");
-            }
-
-            setBtnLoading(verifyBtn, true, "Đang tạo tài khoản...", "Xác nhận & Tạo tài khoản");
-
-            try {
-                await TaiKhoan.addWithId(
-                    {
-                        C: pendingUser.email,
-                        D: pendingUser.password,
-                        E: pendingUser.hoTen,
-                        F: "user",
-                        G: "0",
-                    },
-                    { returnData: false }
-                );
-
-                clearInterval(resendTimer);
-                showMsg("Xác thực thành công! Đang chuyển sang đăng nhập...", "success");
+                showMsg("Đăng ký thành công! Đang chuyển sang trang đăng nhập...", "success");
                 setTimeout(() => {
-                    window.location.replace(`./login.html?email=${encodeURIComponent(pendingUser.email)}`);
-                }, 650);
+                    window.location.replace(`./login.html?email=${encodeURIComponent(email)}`);
+                }, 600);
             } catch (err) {
-                showMsg(err.message || "Tạo tài khoản thất bại");
-                setBtnLoading(verifyBtn, false, "Đang tạo tài khoản...", "Xác nhận & Tạo tài khoản");
+                showMsg(err.message || "Đăng ký thất bại.");
+                setLoading(false);
             }
         });
     </script>
