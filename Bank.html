@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý Google Sheets (20 cột A - T)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 { margin: 0 0 12px; font-size: 20px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-20 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text) !important;
+      border: 1px solid var(--border) !important;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    .status.info { display: block; background: #eff6ff; color: #1e40af; }
+    .status.success { display: block; background: #f0fdf4; color: #166534; }
+    .status.error { display: block; background: #fef2f2; color: #991b1b; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      font-weight: 700;
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      max-height: 260px;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CẤU HÌNH SHEET -->
+    <div class="card">
+      <h1>Google Sheets API Panel (20 cột A → T)</h1>
+      <div class="topbar">
+        <div class="field" style="min-width: 240px;">
+          <label for="sheetName">Tên Sheet hiện tại</label>
+          <input id="sheetName" type="text" value="DonHang" placeholder="VD: DonHang" />
+        </div>
+        <button class="btn btn-primary" onclick="handleGet()">1. Đọc toàn bộ (get)</button>
+        <div class="field" style="min-width: 260px;">
+          <label for="multiSheets">Đọc nhiều bảng (cách nhau dấu phẩy)</label>
+          <input id="multiSheets" type="text" value="DonHang, KhachHang" placeholder="VD: DonHang, KhachHang" />
+        </div>
+        <button class="btn btn-outline" onclick="handleGetMultiple()">7. Đọc nhiều bảng (getMultiple)</button>
+      </div>
+      <div id="statusBox" class="status" style="margin-top: 12px;"></div>
+    </div>
+
+    <!-- CÁC CHỨC NĂNG THAO TÁC -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-add', this)">3. Thêm thường (add)</button>
+        <button class="tab-btn" onclick="switchTab('tab-add-id', this)">4. Thêm tự tạo ID (addId)</button>
+        <button class="tab-btn" onclick="switchTab('tab-check', this)">2. Tìm kiếm (check)</button>
+        <button class="tab-btn" onclick="switchTab('tab-edit', this)">5. Sửa (edit)</button>
+        <button class="tab-btn" onclick="switchTab('tab-delete', this)">6. Xóa (delete)</button>
+      </div>
+
+      <!-- TAB: ADD -->
+      <div id="tab-add" class="tab-panel active">
+        <h2>Thêm 1 dòng dữ liệu thường (nhập tự do từ cột A → T)</h2>
+        <div id="grid-add" class="grid-20"></div>
+        <div class="actions">
+          <button class="btn btn-success" onclick="handleAdd()">Gửi lệnh add()</button>
+          <button class="btn btn-outline" onclick="clearGrid('add')">Xóa trắng form</button>
+        </div>
+      </div>
+
+      <!-- TAB: ADD_ID -->
+      <div id="tab-add-id" class="tab-panel">
+        <h2>Thêm dòng tự tạo ID (cột A) &amp; Thời gian (cột B)</h2>
+        <p class="hint">Cột A và B được Apps Script tự sinh, chỉ nhập dữ liệu từ cột C → T.</p>
+        <div id="grid-addId" class="grid-20"></div>
+        <div class="actions">
+          <button class="btn btn-success" onclick="handleAddId()">Gửi lệnh addId()</button>
+          <button class="btn btn-outline" onclick="clearGrid('addId')">Xóa trắng form</button>
+        </div>
+      </div>
+
+      <!-- TAB: CHECK -->
+      <div id="tab-check" class="tab-panel">
+        <h2>Tìm kiếm / Kiểm tra dữ liệu theo cột (nhập 1 hoặc nhiều cột A → T)</h2>
+        <div id="grid-check" class="grid-20"></div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="handleCheck()">Tìm kiếm check()</button>
+          <button class="btn btn-outline" onclick="clearGrid('check')">Xóa trắng điều kiện</button>
+        </div>
+      </div>
+
+      <!-- TAB: EDIT -->
+      <div id="tab-edit" class="tab-panel">
+        <h2>Sửa dữ liệu theo ID hoặc Số hàng</h2>
+        <div class="inline-row">
+          <div class="field">
+            <label for="editTargetType">Xác định dòng theo</label>
+            <select id="editTargetType">
+              <option value="id">ID (Cột A)</option>
+              <option value="row">Số hàng (row)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width: 240px;">
+            <label for="editTargetValue">Giá trị ID hoặc Số hàng</label>
+            <input id="editTargetValue" type="text" placeholder="VD: 261202... hoặc 5" />
+          </div>
+        </div>
+        <p class="hint">Chỉ các cột có nhập giá trị bên dưới mới được gửi lên để cập nhật.</p>
+        <div id="grid-edit" class="grid-20"></div>
+        <div class="actions">
+          <button class="btn btn-warning" onclick="handleEdit()">Cập nhật edit()</button>
+          <button class="btn btn-outline" onclick="clearGrid('edit')">Xóa trắng form</button>
+        </div>
+      </div>
+
+      <!-- TAB: DELETE -->
+      <div id="tab-delete" class="tab-panel">
+        <h2>Xóa dữ liệu theo ID hoặc Số hàng</h2>
+        <div class="inline-row">
+          <div class="field">
+            <label for="deleteTargetType">Xóa theo</label>
+            <select id="deleteTargetType">
+              <option value="id">ID (Cột A)</option>
+              <option value="row">Số hàng (row)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width: 240px;">
+            <label for="deleteTargetValue">Giá trị ID hoặc Số hàng</label>
+            <input id="deleteTargetValue" type="text" placeholder="VD: 261202... hoặc 5" />
+          </div>
+          <button class="btn btn-danger" onclick="handleDelete()">Xóa dòng delete()</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BẢNG HIỂN THỊ DỮ LIỆU -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="tableTitle" style="margin:0;">Dữ liệu bảng (20 cột A → T)</h2>
+        <span id="rowCount" class="hint">0 dòng</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody">
+            <tr><td colspan="22" style="text-align:center; color:#64748b;">Chưa có dữ liệu. Nhấn "Đọc toàn bộ (get)" để tải.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LOG PHẢN HỒI JSON -->
+    <div class="card">
+      <h2>Phản hồi JSON từ Apps Script</h2>
+      <pre id="rawOutput">{}</pre>
+    </div>
+  </div>
+
+  <!-- Kết nối file thanhtoan.js (đặt cùng thư mục hoặc trỏ tới link GitHub Pages / jsDelivr) -->
+  <script src="Bot/thanhtoan.js"></script>
+
+  <script>
+    // Phạm vi 20 cột từ A đến T
+    const COLUMNS = Array.from({ length: 20 }, (_, i) => String.fromCharCode(65 + i));
+    let currentRows = [];
+
+    // Khởi tạo 20 ô input cho từng form
+    function buildGrid(prefix, disabledCols = []) {
+      const container = document.getElementById(`grid-${prefix}`);
+      container.innerHTML = COLUMNS.map((col) => {
+        const isDisabled = disabledCols.includes(col);
+        const placeholder = isDisabled ? "Tự động tạo" : `Giá trị cột ${col}`;
+        return `
+          <div class="field">
+            <label for="${prefix}-${col}">Cột ${col}</label>
+            <input
+              id="${prefix}-${col}"
+              type="text"
+              placeholder="${placeholder}"
+              ${isDisabled ? "disabled" : ""}
+            />
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Khởi tạo tiêu đề bảng 20 cột
+    function buildTableHeader() {
+      const thead = document.getElementById("tableHead");
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          ${COLUMNS.map((c) => `<th>Cột ${c}</th>`).join("")}
+          <th>Thao tác</th>
+        </tr>
+      `;
+    }
+
+    // Lấy dữ liệu các cột đã nhập trong form
+    function collectFields(prefix, skipCols = []) {
+      const data = {};
+      COLUMNS.forEach((col) => {
+        if (skipCols.includes(col)) return;
+        const val = document.getElementById(`${prefix}-${col}`).value.trim();
+        if (val !== "") {
+          data[col] = val;
+        }
+      });
+      return data;
+    }
+
+    function clearGrid(prefix) {
+      COLUMNS.forEach((col) => {
+        const el = document.getElementById(`${prefix}-${col}`);
+        if (el && !el.disabled) el.value = "";
+      });
+    }
+
+    function getSheetName() {
+      const name = document.getElementById("sheetName").value.trim();
+      if (!name) throw new Error("Vui lòng nhập tên Sheet.");
+      return name;
+    }
+
+    function setStatus(message, type = "info") {
+      const box = document.getElementById("statusBox");
+      box.className = `status ${type}`;
+      box.textContent = message;
+    }
+
+    function showRaw(data) {
+      document.getElementById("rawOutput").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function switchTab(panelId, btn) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(panelId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Hỗ trợ cả dữ liệu dạng Object ({ A: "..." }) lẫn Array (["...", "..."])
+    function getCellValue(row, colLetter, colIndex) {
+      if (Array.isArray(row)) return row[colIndex] ?? "";
+      return row[colLetter] ?? "";
+    }
+
+    function renderTable(rows, title = "Dữ liệu bảng (20 cột A → T)") {
+      currentRows = Array.isArray(rows) ? rows : [];
+      document.getElementById("tableTitle").textContent = title;
+      document.getElementById("rowCount").textContent = `${currentRows.length} dòng`;
+
+      const tbody = document.getElementById("tableBody");
+      if (currentRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center; color:#64748b;">Không có dữ liệu.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentRows.map((row, idx) => {
+        const cells = COLUMNS.map((col, cIdx) => {
+          const val = getCellValue(row, col, cIdx);
+          return `<td>${escapeHtml(val)}</td>`;
+        }).join("");
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            ${cells}
+            <td>
+              <button class="btn btn-warning btn-sm" onclick="fillEditFromRow(${idx})">Sửa</button>
+              <button class="btn btn-danger btn-sm" onclick="quickDeleteFromRow(${idx})">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Nạp nhanh 1 dòng từ bảng vào form Sửa
+    function fillEditFromRow(idx) {
+      const row = currentRows[idx];
+      if (!row) return;
+
+      const idVal = getCellValue(row, "A", 0);
+      if (idVal) {
+        document.getElementById("editTargetType").value = "id";
+        document.getElementById("editTargetValue").value = idVal;
+      } else {
+        document.getElementById("editTargetType").value = "row";
+        document.getElementById("editTargetValue").value = idx + 1;
+      }
+
+      COLUMNS.forEach((col, cIdx) => {
+        document.getElementById(`edit-${col}`).value = getCellValue(row, col, cIdx);
+      });
+
+      const editTabBtn = document.querySelectorAll(".tab-btn")[3];
+      switchTab("tab-edit", editTabBtn);
+      setStatus("Đã nạp dữ liệu dòng vào form Sửa.", "info");
+    }
+
+    async function quickDeleteFromRow(idx) {
+      const row = currentRows[idx];
+      if (!row) return;
+      const idVal = getCellValue(row, "A", 0);
+      const target = idVal ? { id: String(idVal) } : { row: idx + 1 };
+      const label = idVal ? `ID = ${idVal}` : `hàng ${idx + 1}`;
+      if (!confirm(`Bạn có chắc muốn xóa dòng có ${label}?`)) return;
+
+      try {
+        setStatus("Đang xóa dữ liệu...", "info");
+        const res = await thanhtoan(getSheetName()).delete(target);
+        showRaw(res);
+        setStatus(`Đã xóa thành công (${label}).`, "success");
+        await handleGet();
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 1. GET
+    async function handleGet() {
+      try {
+        const sheet = getSheetName();
+        setStatus(`Đang tải dữ liệu bảng "${sheet}"...`, "info");
+        const res = await thanhtoan(sheet).get();
+        showRaw(res);
+        const rows = res.all_data?.[sheet] || [];
+        renderTable(rows, `Bảng: ${sheet}`);
+        setStatus(`Tải thành công ${rows.length} dòng từ "${sheet}".`, "success");
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 2. CHECK
+    async function handleCheck() {
+      try {
+        const sheet = getSheetName();
+        const conditions = collectFields("check");
+        if (Object.keys(conditions).length === 0) {
+          throw new Error("Vui lòng nhập ít nhất 1 cột điều kiện để tìm kiếm.");
+        }
+        setStatus("Đang tìm kiếm...", "info");
+        const res = await thanhtoan(sheet).check(conditions);
+        showRaw(res);
+        const matched = res.matched_data || [];
+        renderTable(matched, `Kết quả tìm kiếm (${res.count ?? matched.length} dòng)`);
+        setStatus(
+          res.exists
+            ? `Tìm thấy ${res.count ?? matched.length} dòng khớp điều kiện.`
+            : "Không tìm thấy dòng nào khớp điều kiện.",
+          "success"
+        );
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 3. ADD
+    async function handleAdd() {
+      try {
+        const sheet = getSheetName();
+        const rowData = collectFields("add");
+        if (Object.keys(rowData).length === 0) {
+          throw new Error("Vui lòng nhập ít nhất 1 cột dữ liệu.");
+        }
+        setStatus("Đang thêm dữ liệu...", "info");
+        const res = await thanhtoan(sheet).add(rowData);
+        showRaw(res);
+        setStatus("Thêm dòng thành công (add).", "success");
+        clearGrid("add");
+        await handleGet();
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 4. ADD_ID
+    async function handleAddId() {
+      try {
+        const sheet = getSheetName();
+        const rowData = collectFields("addId", ["A", "B"]);
+        if (Object.keys(rowData).length === 0) {
+          throw new Error("Vui lòng nhập ít nhất 1 cột từ C → T.");
+        }
+        setStatus("Đang thêm dữ liệu (tự tạo ID & Thời gian)...", "info");
+        const res = await thanhtoan(sheet).addId(rowData);
+        showRaw(res);
+        const ids = res.created_ids ? ` | ID mới: ${res.created_ids.join(", ")}` : "";
+        setStatus(`Thêm thành công (addId)${ids}`, "success");
+        clearGrid("addId");
+        await handleGet();
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 5. EDIT
+    async function handleEdit() {
+      try {
+        const sheet = getSheetName();
+        const targetType = document.getElementById("editTargetType").value;
+        const rawTarget = document.getElementById("editTargetValue").value.trim();
+        if (!rawTarget) throw new Error("Vui lòng nhập ID hoặc Số hàng cần sửa.");
+
+        const target = targetType === "row" ? { row: Number(rawTarget) } : { id: rawTarget };
+        const fields = collectFields("edit");
+        if (Object.keys(fields).length === 0) {
+          throw new Error("Vui lòng nhập ít nhất 1 cột cần cập nhật.");
+        }
+
+        setStatus("Đang cập nhật dữ liệu...", "info");
+        const res = await thanhtoan(sheet).edit(target, fields);
+        showRaw(res);
+        setStatus("Cập nhật thành công (edit).", "success");
+        await handleGet();
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 6. DELETE
+    async function handleDelete() {
+      try {
+        const sheet = getSheetName();
+        const targetType = document.getElementById("deleteTargetType").value;
+        const rawTarget = document.getElementById("deleteTargetValue").value.trim();
+        if (!rawTarget) throw new Error("Vui lòng nhập ID hoặc Số hàng cần xóa.");
+        if (!confirm(`Xác nhận xóa dòng có ${targetType} = ${rawTarget}?`)) return;
+
+        const target = targetType === "row" ? { row: Number(rawTarget) } : { id: rawTarget };
+        setStatus("Đang xóa dữ liệu...", "info");
+        const res = await thanhtoan(sheet).delete(target);
+        showRaw(res);
+        setStatus("Xóa dòng thành công (delete).", "success");
+        await handleGet();
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // 7. GET_MULTIPLE
+    async function handleGetMultiple() {
+      try {
+        const raw = document.getElementById("multiSheets").value;
+        const sheets = raw.split(",").map((s) => s.trim()).filter(Boolean);
+        if (sheets.length === 0) throw new Error("Vui lòng nhập ít nhất 1 tên bảng.");
+
+        setStatus(`Đang tải ${sheets.length} bảng...`, "info");
+        const res = await thanhtoan.getMultiple(sheets);
+        showRaw(res);
+
+        // Hiển thị bảng đầu tiên lên table, toàn bộ các bảng xem trong JSON bên dưới
+        const firstSheet = sheets[0];
+        const firstRows = res.all_data?.[firstSheet] || [];
+        renderTable(firstRows, `Đang xem bảng đầu tiên: ${firstSheet} (xem đủ các bảng ở JSON bên dưới)`);
+        setStatus(`Đã tải thành công ${sheets.length} bảng: ${sheets.join(", ")}.`, "success");
+      } catch (err) {
+        setStatus(err.message, "error");
+      }
+    }
+
+    // Khởi chạy UI khi mở trang
+    buildGrid("add");
+    buildGrid("addId", ["A", "B"]);
+    buildGrid("check");
+    buildGrid("edit");
+    buildTableHeader();
+  </script>
+</body>
+</html>
