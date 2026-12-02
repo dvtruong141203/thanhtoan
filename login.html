@@ -283,9 +283,12 @@
         const TaiKhoan = window.thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
 
-        if (localStorage.getItem(SESSION_KEY)) {
-            window.location.replace("./home.html");
-        }
+        try {
+            const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+            if (existing && existing.email) {
+                window.location.replace("./home.html");
+            }
+        } catch {}
 
         const loginForm = document.getElementById("loginForm");
         const loginEmail = document.getElementById("loginEmail");
@@ -315,6 +318,11 @@
             btnText.textContent = loading ? "Đang kiểm tra..." : "Đăng nhập";
         }
 
+        function extractRows(res) {
+            const raw = res?.matched_data ?? res?.data ?? res?.all_data?.TaiKhoan ?? [];
+            return Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? [raw] : []);
+        }
+
         document.getElementById("togglePw").addEventListener("click", () => {
             const isHidden = loginPassword.type === "password";
             loginPassword.type = isHidden ? "text" : "password";
@@ -326,24 +334,27 @@
             msgBox.className = "msg";
 
             const email = loginEmail.value.trim().toLowerCase();
-            const password = loginPassword.value;
+            const password = loginPassword.value.trim();
 
             setLoading(true);
             try {
                 const res = await TaiKhoan.check({ C: email, D: password });
-                const rows = Array.isArray(res?.data) ? res.data : (res?.data ? [res.data] : []);
+                const rows = extractRows(res);
+                const u = rows.find(
+                    (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === password
+                ) || rows[0];
 
-                if (!rows.length) {
+                if (!u) {
                     throw new Error("Email hoặc mật khẩu không chính xác");
                 }
 
-                const u = rows[0];
                 const session = {
-                    id: u.A,
-                    ngayTao: u.B,
-                    email: u.C,
-                    hoTen: u.E,
-                    role: u.F || "user",
+                    row: u.row ?? u._row ?? null,
+                    id: u.A ?? "",
+                    ngayTao: u.B ?? "",
+                    email: String(u.C || email).trim(),
+                    hoTen: String(u.E || "").trim(),
+                    role: String(u.F || "user").trim() || "user",
                     soDu: Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0,
                 };
 
