@@ -655,20 +655,28 @@
             });
         }
 
-        function isApprovedStatus(status) {
-            return ["đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
+        function isPaidStatus(status) {
+            return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
                 String(status || "").trim().toLowerCase()
             );
         }
 
-        function goToQrPage({ id = "", amount = 0, memo = "", status = "Chờ xử lý" }) {
+        function formatTransferMemo(orderId, extraNote = "") {
+            const codePart = String(orderId || "").trim();
+            const base = codePart ? `HD ${codePart}` : "HD";
+            const notePart = String(extraNote || "").trim();
+            return notePart ? `${base} ${notePart}` : base;
+        }
+
+        function goToQrPage({ id = "", amount = 0, memo = "", status = "Đang xử lí", paidAt = "-----" }) {
             const orderPayload = {
                 id,
                 amount: parseNum(amount),
-                memo: memo || `NAP ${id || ""}`,
+                memo: memo || formatTransferMemo(id),
                 email: session?.email || "",
                 name: session?.hoTen || "",
-                status
+                status: isPaidStatus(status) ? "Đã thanh toán" : "Đang xử lí",
+                paidAt: isPaidStatus(status) ? (paidAt || "-----") : "-----"
             };
             try {
                 localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(orderPayload));
@@ -678,6 +686,8 @@
                 id: orderPayload.id,
                 amount: String(orderPayload.amount),
                 memo: orderPayload.memo,
+                status: orderPayload.status,
+                paidAt: orderPayload.paidAt,
                 email: orderPayload.email,
                 name: orderPayload.name
             });
@@ -699,10 +709,11 @@
 
             historyList.innerHTML = "";
             mine.forEach((r) => {
-                const status = String(r.G || "Chờ xử lý");
-                const isDone = isApprovedStatus(status);
+                const isDone = isPaidStatus(r.G);
+                const statusLabel = isDone ? "Đã thanh toán" : "Đang xử lí";
+                const paidTime = isDone ? (r.H || r.B || "Đã thanh toán") : "-----";
                 const amount = parseNum(r.D);
-                const memo = r.F || `NAP ${r.A || ""}`;
+                const memo = r.F || formatTransferMemo(r.A || "");
 
                 const item = document.createElement("div");
                 item.className = "history-item" + (!isDone ? " clickable" : "");
@@ -710,9 +721,9 @@
                     <div class="history-left">
                         <div class="history-top">
                             <span class="history-id">${r.A || "Giao dịch"}</span>
-                            <span class="status-badge ${isDone ? "status-done" : "status-pending"}">${status}</span>
+                            <span class="status-badge ${isDone ? "status-done" : "status-pending"}">${statusLabel}</span>
                         </div>
-                        <div class="history-meta">${r.B || ""}${memo ? " · " + memo : ""}</div>
+                        <div class="history-meta">${r.B || ""} · TT: ${paidTime}${memo ? " · " + memo : ""}</div>
                     </div>
                     <div class="history-amount">+${formatVND(amount)}</div>
                 `;
@@ -720,7 +731,7 @@
                 if (!isDone) {
                     item.title = "Bấm để mở QR thanh toán";
                     item.addEventListener("click", () => {
-                        goToQrPage({ id: r.A || "", amount, memo, status });
+                        goToQrPage({ id: r.A || "", amount, memo, status: statusLabel, paidAt: paidTime });
                     });
                 }
 
@@ -768,8 +779,6 @@
             }
 
             const extraNote = noteInput.value.trim();
-            const shortUser = String(session?.email || "").split("@")[0].replace(/[^a-zA-Z0-9]/g, "").slice(0, 12).toUpperCase();
-            const memo = extraNote ? `${shortUser} ${extraNote}` : `NAP ${shortUser}`;
 
             setLoading(true);
             try {
@@ -777,14 +786,24 @@
                     C: session.email,
                     D: amount,
                     E: session.hoTen || "",
-                    F: memo,
-                    G: "Chờ xử lý"
+                    F: formatTransferMemo("", extraNote),
+                    G: "Đang xử lí",
+                    H: "-----"
                 });
 
                 const rawCreated = addRes?.data ?? addRes?.matched_data ?? addRes?.all_data?.["Thanh toán"];
                 const createdRow = Array.isArray(rawCreated) ? rawCreated[0] : (rawCreated || addRes);
                 const orderId = createdRow?.A || createdRow?.id || "";
-                const finalMemo = createdRow?.F || memo;
+                const finalMemo = formatTransferMemo(orderId, extraNote);
+
+                if (orderId) {
+                    const target = createdRow?.row ? { row: createdRow.row } : { id: orderId };
+                    await window.thanhtoan("Thanh toán").edit(target, {
+                        F: finalMemo,
+                        G: "Đang xử lí",
+                        H: "-----"
+                    });
+                }
 
                 showMsg("Đã tạo lệnh nạp tiền! Đang chuyển tới trang thanh toán QR...", "success");
                 setTimeout(() => {
@@ -792,7 +811,8 @@
                         id: orderId,
                         amount,
                         memo: finalMemo,
-                        status: "Chờ xử lý"
+                        status: "Đang xử lí",
+                        paidAt: "-----"
                     });
                 }, 300);
             } catch (err) {
