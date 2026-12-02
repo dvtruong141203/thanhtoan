@@ -385,7 +385,6 @@
             color: var(--text-3);
         }
 
-        /* Modal Overlay (Form nạp tiền riêng & Chi tiết giao dịch) */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -664,7 +663,6 @@
         </section>
     </main>
 
-    <!-- Form riêng để nạp tiền -->
     <div id="topupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="topupModalTitle">
         <div class="modal-card">
             <div class="modal-header">
@@ -714,7 +712,6 @@
         </div>
     </div>
 
-    <!-- Modal xem chi tiết giao dịch -->
     <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
         <div class="modal-card">
             <div class="modal-header">
@@ -764,6 +761,7 @@
     </div>
 
     <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
     <script>
         const SESSION_KEY = "user_session";
         const PENDING_ORDER_KEY = "pending_payment_order";
@@ -858,15 +856,6 @@
             submitBtn.disabled = loading;
             submitBtn.classList.toggle("loading", loading);
             btnText.textContent = loading ? "Đang tạo lệnh..." : "Xác nhận & Mở QR";
-        }
-
-        function extractRows(res, sheetName) {
-            const source = res?.all_data?.[sheetName] ?? res?.data?.[sheetName] ?? res?.[sheetName] ?? [];
-            const rows = Array.isArray(source) ? source : (Array.isArray(source?.data) ? source.data : []);
-            return rows.filter((r) => {
-                if (!r || typeof r !== "object") return false;
-                return Object.keys(r).some((k) => k !== "row" && k !== "_row" && String(r[k] ?? "").trim() !== "");
-            });
         }
 
         function isPaidStatus(status) {
@@ -1003,35 +992,37 @@
             });
         }
 
-        async function syncTopupState() {
+        function applyBundle(bundle) {
+            if (!bundle) return;
+            const accounts = Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [];
+            const payments = Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [];
+
+            const me = accounts.find(
+                (r) => String(r?.C || "").trim().toLowerCase() === String(session?.email || "").trim().toLowerCase()
+            );
+            if (me) {
+                const updatedBalance = parseNum(me.G);
+                session.id = me.A || session.id || "";
+                session.soDu = updatedBalance;
+                localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                currentBalanceEl.textContent = formatVND(updatedBalance);
+            }
+
+            renderHistory(payments);
+        }
+
+        syncBtn.addEventListener("click", async () => {
             syncBtn.classList.add("spinning");
             syncBtn.disabled = true;
             try {
-                const res = await window.thanhtoan.getMultiple(["TaiKhoan", "Thanh toán"]);
-                const accounts = extractRows(res, "TaiKhoan");
-                const payments = extractRows(res, "Thanh toán");
-
-                const me = accounts.find(
-                    (r) => String(r?.C || "").trim().toLowerCase() === String(session?.email || "").trim().toLowerCase()
-                );
-                if (me) {
-                    const updatedBalance = parseNum(me.G);
-                    session.id = me.A || session.id || "";
-                    session.soDu = updatedBalance;
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-                    currentBalanceEl.textContent = formatVND(updatedBalance);
-                }
-
-                renderHistory(payments);
+                await window.dongbo.forceSyncNow();
             } catch {
-                // Giữ nguyên dữ liệu hiện tại nếu bảng trống hoặc lỗi mạng tạm thời
+                // Giữ nguyên dữ liệu hiện tại nếu lỗi mạng tạm thời
             } finally {
                 syncBtn.classList.remove("spinning");
                 syncBtn.disabled = false;
             }
-        }
-
-        syncBtn.addEventListener("click", syncTopupState);
+        });
 
         document.getElementById("topupForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1079,7 +1070,11 @@
             }
         });
 
-        syncTopupState();
+        const initialCached = window.dongbo?.getCachedData?.();
+        if (initialCached) applyBundle(initialCached);
+
+        window.dongbo?.subscribe?.(applyBundle);
+        window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
     </script>
 </body>
 </html>
