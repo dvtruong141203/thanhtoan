@@ -22,7 +22,6 @@
             --text-2: #94a3b8;
             --text-3: #64748b;
             --accent: #38bdf8;
-            --accent-2: #818cf8;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
             --err: #fb7185;
@@ -38,12 +37,13 @@
         html, body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100dvh;
+            width: 100%;
             background: var(--bg);
             color: var(--text-1);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px 16px;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
@@ -59,19 +59,19 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(75px);
+            filter: blur(80px);
             opacity: 0.45;
         }
         .orb-1 {
-            width: 320px;
-            height: 320px;
+            width: 340px;
+            height: 340px;
             top: -90px;
             left: -70px;
             background: #0ea5e9;
         }
         .orb-2 {
-            width: 340px;
-            height: 340px;
+            width: 360px;
+            height: 360px;
             bottom: -110px;
             right: -80px;
             background: #6366f1;
@@ -94,8 +94,11 @@
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 400px;
-            padding: 28px 24px 24px;
+            max-width: 440px;
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 32px 28px 26px;
             border-radius: 28px;
             background: var(--card);
             backdrop-filter: blur(36px) saturate(165%);
@@ -106,21 +109,27 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.09);
             animation: cardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        .auth-card::-webkit-scrollbar { display: none; }
+
+        @media (max-width: 460px) {
+            .auth-card {
+                max-width: 100%;
+                padding: 26px 20px 22px;
+                border-radius: 24px;
+            }
+        }
 
         @keyframes cardIn {
             from { opacity: 0; transform: translateY(16px) scale(0.985); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        .brand {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        .brand { text-align: center; margin-bottom: 22px; }
 
         .brand-logo {
-            width: 50px;
-            height: 50px;
-            margin: 0 auto 13px;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
             border-radius: 16px;
             background: var(--grad);
             display: flex;
@@ -132,8 +141,8 @@
         }
 
         .brand-logo svg {
-            width: 23px;
-            height: 23px;
+            width: 24px;
+            height: 24px;
             stroke: #ffffff;
             fill: none;
             stroke-width: 2;
@@ -142,7 +151,7 @@
         }
 
         .brand h1 {
-            font-size: 22px;
+            font-size: 23px;
             font-weight: 800;
             letter-spacing: -0.03em;
             background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 100%);
@@ -150,70 +159,7 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .brand p {
-            font-size: 13px;
-            color: var(--text-2);
-            margin-top: 4px;
-        }
-
-        /* Stepper */
-        .stepper {
-            display: grid;
-            grid-template-columns: 1fr 24px 1fr;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 10px;
-            margin-bottom: 20px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .step-item {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-3);
-            transition: color 0.2s ease;
-        }
-
-        .step-num {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            font-size: 11px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-3);
-            transition: all 0.2s ease;
-        }
-
-        .step-item.active { color: var(--text-1); }
-        .step-item.active .step-num {
-            background: var(--grad);
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
-        }
-
-        .step-item.done { color: var(--ok); }
-        .step-item.done .step-num {
-            background: rgba(52, 211, 153, 0.18);
-            color: var(--ok);
-        }
-
-        .step-line {
-            height: 1.5px;
-            border-radius: 2px;
-            background: rgba(255, 255, 255, 0.1);
-            transition: background 0.25s ease;
-        }
-        .step-line.active { background: var(--accent); }
+        .brand p { font-size: 13px; color: var(--text-2); margin-top: 4px; }
 
         .form { display: flex; flex-direction: column; gap: 14px; }
 
@@ -247,17 +193,13 @@
             color: var(--text-3);
         }
 
-        .input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
+        .input-wrap { position: relative; display: flex; align-items: center; }
 
         .input-icon {
             position: absolute;
             left: 14px;
-            width: 16px;
-            height: 16px;
+            width: 17px;
+            height: 17px;
             stroke: var(--text-3);
             fill: none;
             stroke-width: 1.85;
@@ -269,14 +211,14 @@
 
         .input-wrap input {
             width: 100%;
-            height: 46px;
+            height: 48px;
             padding: 0 14px 0 42px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.05);
             background: var(--field);
             color: var(--text-1);
             font-family: inherit;
-            font-size: 13.5px;
+            font-size: 14px;
             outline: none;
             transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -294,8 +236,8 @@
         .toggle-pw {
             position: absolute;
             right: 8px;
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             border: none;
             border-radius: 10px;
             background: transparent;
@@ -311,8 +253,8 @@
             background: rgba(255, 255, 255, 0.06);
         }
         .toggle-pw svg {
-            width: 16px;
-            height: 16px;
+            width: 17px;
+            height: 17px;
             stroke: currentColor;
             fill: none;
             stroke-width: 1.8;
@@ -320,7 +262,6 @@
             stroke-linejoin: round;
         }
 
-        /* Email target chip on Step 2 */
         .email-chip {
             display: flex;
             align-items: center;
@@ -359,7 +300,7 @@
         }
 
         .email-chip-text {
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 600;
             color: var(--text-1);
             white-space: nowrap;
@@ -374,7 +315,7 @@
             font-family: inherit;
             font-size: 11.5px;
             font-weight: 600;
-            padding: 5px 9px;
+            padding: 6px 10px;
             border-radius: 8px;
             cursor: pointer;
             flex-shrink: 0;
@@ -382,7 +323,6 @@
         }
         .chip-edit-btn:hover { background: rgba(255, 255, 255, 0.13); }
 
-        /* 6-box OTP grid */
         .otp-boxes {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -391,7 +331,7 @@
 
         .otp-digit {
             width: 100%;
-            height: 50px;
+            height: 52px;
             border-radius: 13px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: var(--field);
@@ -444,13 +384,13 @@
 
         .submit-btn {
             margin-top: 4px;
-            height: 47px;
+            height: 48px;
             border: none;
             border-radius: 14px;
             background: var(--grad);
             color: #ffffff;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
             cursor: pointer;
@@ -508,7 +448,7 @@
         .divider {
             height: 1px;
             background: rgba(255, 255, 255, 0.06);
-            margin: 20px 0 16px;
+            margin: 22px 0 16px;
         }
 
         .switch-link {
@@ -541,20 +481,7 @@
             <p id="brandSubtitle">Điền thông tin để bắt đầu</p>
         </div>
 
-        <div class="stepper">
-            <div class="step-item active" id="stepBadge1">
-                <span class="step-num">1</span>
-                <span>Thông tin</span>
-            </div>
-            <div class="step-line" id="stepLine"></div>
-            <div class="step-item" id="stepBadge2">
-                <span class="step-num">2</span>
-                <span>Xác thực</span>
-            </div>
-        </div>
-
         <form id="registerForm" class="form" autocomplete="on" novalidate>
-            <!-- Bước 1: Thông tin tài khoản -->
             <div class="step-pane active" id="paneStep1">
                 <div class="field">
                     <label for="regName">Họ và tên</label>
@@ -587,7 +514,6 @@
                 </div>
             </div>
 
-            <!-- Bước 2: Nhập OTP 6 số -->
             <div class="step-pane" id="paneStep2">
                 <div class="email-chip">
                     <div class="email-chip-left">
@@ -654,9 +580,6 @@
         const regPassword = document.getElementById("regPassword");
         const paneStep1 = document.getElementById("paneStep1");
         const paneStep2 = document.getElementById("paneStep2");
-        const stepBadge1 = document.getElementById("stepBadge1");
-        const stepBadge2 = document.getElementById("stepBadge2");
-        const stepLine = document.getElementById("stepLine");
         const brandSubtitle = document.getElementById("brandSubtitle");
         const targetEmailLabel = document.getElementById("targetEmailLabel");
         const otpDigits = Array.from(document.querySelectorAll(".otp-digit"));
@@ -746,12 +669,6 @@
             const isStep2 = step === 2;
             paneStep1.classList.toggle("active", !isStep2);
             paneStep2.classList.toggle("active", isStep2);
-
-            stepBadge1.classList.toggle("active", !isStep2);
-            stepBadge1.classList.toggle("done", isStep2);
-            stepLine.classList.toggle("active", isStep2);
-            stepBadge2.classList.toggle("active", isStep2);
-
             brandSubtitle.textContent = isStep2
                 ? "Nhập mã 6 số vừa gửi tới email của bạn"
                 : "Điền thông tin để bắt đầu";
@@ -768,7 +685,7 @@
             if (text) {
                 btnText.textContent = text;
             } else {
-                btnText.textContent = otpSent ? "Xác nhận & Hoàn tất" : "Gửi mã xác thực";
+                btnText.textContent = otpSent ? "Xác nhận & Đăng ký" : "Gửi mã xác thực";
             }
         }
 
@@ -910,9 +827,9 @@
                 return;
             }
 
-            setLoading(true, "Đang tạo tài khoản...");
+            setLoading(true, "Đang đăng nhập...");
             try {
-                await TaiKhoan.addId({
+                const addRes = await TaiKhoan.addId({
                     C: email,
                     D: password,
                     E: hoTen,
@@ -921,10 +838,37 @@
                 });
 
                 stopResendCountdown();
-                showMsg("Xác thực và đăng ký thành công! Đang chuyển sang đăng nhập...", "success");
+
+                const rawCreated = addRes?.data ?? addRes?.matched_data ?? addRes?.all_data?.TaiKhoan;
+                let created = Array.isArray(rawCreated) ? rawCreated[0] : rawCreated;
+
+                if (!created || typeof created !== "object" || !created.C) {
+                    try {
+                        const checkRes = await TaiKhoan.check({ C: email });
+                        const rows = extractRows(checkRes);
+                        created = rows.find((r) => String(r?.C || "").trim().toLowerCase() === email) || {};
+                    } catch {
+                        created = {};
+                    }
+                }
+
+                const newSession = {
+                    row: created.row ?? created._row ?? null,
+                    id: created.A ?? "",
+                    ngayTao: created.B ?? new Date().toLocaleString("vi-VN"),
+                    email: String(created.C || email).trim(),
+                    hoTen: String(created.E || hoTen).trim(),
+                    role: String(created.F || "user").trim() || "user",
+                    soDu: Number(String(created.G ?? "0").replace(/[^\d.-]/g, "")) || 0,
+                    isNewUser: true,
+                    registeredAt: Date.now()
+                };
+
+                localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+                showMsg(`Chào mừng ${newSession.hoTen}! Đang vào trang chủ...`, "success");
                 setTimeout(() => {
-                    window.location.replace(`./login.html?email=${encodeURIComponent(email)}`);
-                }, 600);
+                    window.location.replace("./home.html");
+                }, 400);
             } catch (err) {
                 showMsg(err.message || "Đăng ký thất bại.");
                 setLoading(false);
