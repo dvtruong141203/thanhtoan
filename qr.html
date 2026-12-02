@@ -17,6 +17,7 @@
             --card-border: rgba(255, 255, 255, 0.085);
             --field: rgba(255, 255, 255, 0.045);
             --field-hover: rgba(255, 255, 255, 0.075);
+            --field-focus: rgba(56, 189, 248, 0.08);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --text-3: #64748b;
@@ -160,6 +161,53 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+        }
+
+        .lookup-bar {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .lookup-input {
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--field);
+            color: var(--text-1);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            outline: none;
+        }
+        .lookup-input::placeholder {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-3);
+        }
+        .lookup-input:focus {
+            background: var(--field-focus);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .lookup-btn {
+            height: 40px;
+            padding: 0 13px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .lookup-btn:hover {
+            background: rgba(56, 189, 248, 0.24);
+            color: #ffffff;
         }
 
         .status-pill {
@@ -370,6 +418,11 @@
         </div>
 
         <section class="qr-card">
+            <div class="lookup-bar">
+                <input type="text" id="orderLookupInput" class="lookup-input" placeholder="Nhập mã giao dịch...">
+                <button type="button" id="orderLookupBtn" class="lookup-btn">Lấy GD</button>
+            </div>
+
             <div class="status-pill pending" id="statusPill">
                 <span class="pulse-dot"></span>
                 <span id="statusText">Đang xử lí</span>
@@ -397,12 +450,12 @@
                 </div>
                 <div class="info-row">
                     <span class="info-key">Ngân hàng</span>
-                    <span class="info-val" id="bankName">MB Bank</span>
+                    <span class="info-val" id="bankName">Cake by VPBank</span>
                 </div>
                 <div class="info-row">
                     <span class="info-key">Số tài khoản</span>
                     <div class="info-right">
-                        <span class="info-val mono" id="accountNo">0000000000</span>
+                        <span class="info-val mono" id="accountNo">0342839952</span>
                         <button type="button" class="copy-mini" data-copy="accountNo">Copy</button>
                     </div>
                 </div>
@@ -432,8 +485,8 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         const BANK_PRESETS = [
-            { bankId: "MB", bankName: "MB Bank", accountNo: "0394141203", accountName: "DINH VIET TRUONG" },
-            { bankId: "VCB", bankName: "Vietcombank", accountNo: "1029384756", accountName: "DINH VIET TRUONG" }
+            { bankId: "CAKE", bankName: "Cake by VPBank", accountNo: "0342839952", accountName: "DINH VIET TRUONG" },
+            { bankId: "MB", bankName: "MB Bank", accountNo: "0394141203", accountName: "DINH VIET TRUONG" }
         ];
 
         const SESSION_KEY = "user_session";
@@ -464,6 +517,8 @@
         let balanceCredited = false;
         let isManualChecking = false;
 
+        const orderLookupInput = document.getElementById("orderLookupInput");
+        const orderLookupBtn = document.getElementById("orderLookupBtn");
         const statusPill = document.getElementById("statusPill");
         const statusText = document.getElementById("statusText");
         const amountDisplay = document.getElementById("amountDisplay");
@@ -480,6 +535,10 @@
         const checkNowBtn = document.getElementById("checkNowBtn");
         const doneActionBtn = document.getElementById("doneActionBtn");
         const msgBox = document.getElementById("msgBox");
+
+        if (orderId) {
+            orderLookupInput.value = orderId;
+        }
 
         function isPaid(st) {
             return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
@@ -538,7 +597,12 @@
 
         function syncOrderFromRow(txRow) {
             if (!txRow) return;
-            if (txRow.A) orderId = String(txRow.A).trim();
+            if (txRow.A) {
+                orderId = String(txRow.A).trim();
+                if (document.activeElement !== orderLookupInput) {
+                    orderLookupInput.value = orderId;
+                }
+            }
             if (txRow.D !== undefined && txRow.D !== "") amount = parseNum(txRow.D);
             if (txRow.F) memo = String(txRow.F).trim();
             if (txRow.C) email = String(txRow.C).trim().toLowerCase();
@@ -601,13 +665,13 @@
             showMsg(`Thanh toán thành công lúc ${paidAt}!`, "success");
         }
 
-        function findMatchingPayment(payments) {
+        function findMatchingPayment(payments, targetId = orderId) {
             if (!Array.isArray(payments) || !payments.length) return null;
-            if (orderId) {
-                const byId = payments.find((r) => String(r?.A || "").trim() === orderId);
+            if (targetId) {
+                const byId = payments.find((r) => String(r?.A || "").trim() === targetId);
                 if (byId) return byId;
             }
-            if (memo) {
+            if (!targetId && memo) {
                 const byMemo = payments.find((r) => String(r?.F || "").trim() === memo);
                 if (byMemo) return byMemo;
             }
@@ -618,7 +682,7 @@
             if (!bundle) return;
             const accounts = Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [];
             const payments = Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [];
-            const found = findMatchingPayment(payments);
+            const found = findMatchingPayment(payments, orderId);
 
             if (!found) return;
 
@@ -630,25 +694,83 @@
             }
         }
 
-        async function fetchOrderByIdDirect() {
-            if (!orderId || typeof window.thanhtoan !== "function") return null;
+        async function fetchOrderByIdDirect(targetId = orderId) {
+            if (!targetId || typeof window.thanhtoan !== "function") return null;
             try {
                 const mod = window.thanhtoan("Thanh toán");
                 if (typeof mod?.getById === "function") {
-                    const res = await mod.getById(orderId);
+                    const res = await mod.getById(targetId);
                     const row = Array.isArray(res?.data) ? res.data[0] : (res?.data || res);
-                    if (row && typeof row === "object") return row;
+                    if (row && typeof row === "object" && (row.A || row.D || row.F)) return row;
+                }
+                if (typeof mod?.check === "function") {
+                    const res = await mod.check({ A: targetId });
+                    const rows = res?.matched_data ?? res?.data ?? [];
+                    const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
+                    const found = list.find((r) => String(r?.A || "").trim() === targetId);
+                    if (found) return found;
                 }
             } catch {}
             return null;
         }
+
+        async function loadByOrderId(inputId) {
+            const cleanId = String(inputId || "").trim();
+            if (!cleanId) {
+                showMsg("Vui lòng nhập mã giao dịch.", "error");
+                return;
+            }
+
+            orderId = cleanId;
+            balanceCredited = false;
+            msgBox.className = "msg";
+            checkNowBtn.classList.add("spinning");
+
+            try {
+                const cached = window.dongbo?.getCachedData?.();
+                const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
+                let row = findMatchingPayment(cached?.thanhToan || [], cleanId);
+
+                if (!row) {
+                    row = await fetchOrderByIdDirect(cleanId);
+                }
+                if (!row) {
+                    const fresh = await window.dongbo?.forceSyncNow?.();
+                    row = findMatchingPayment(fresh?.thanhToan || [], cleanId);
+                }
+
+                if (!row) {
+                    renderQrAndInfo();
+                    showMsg(`Không tìm thấy giao dịch "${cleanId}".`, "error");
+                    return;
+                }
+
+                if (isPaid(row.G)) {
+                    await applyPaymentCompletion(row, accounts);
+                } else {
+                    syncOrderFromRow(row);
+                    renderQrAndInfo();
+                    showMsg(`Đã tải giao dịch ${orderId}.`, "success");
+                }
+            } finally {
+                checkNowBtn.classList.remove("spinning");
+            }
+        }
+
+        orderLookupBtn.addEventListener("click", () => loadByOrderId(orderLookupInput.value));
+        orderLookupInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                loadByOrderId(orderLookupInput.value);
+            }
+        });
 
         checkNowBtn.addEventListener("click", async () => {
             if (isManualChecking) return;
             isManualChecking = true;
             checkNowBtn.classList.add("spinning");
             try {
-                const directRow = await fetchOrderByIdDirect();
+                const directRow = await fetchOrderByIdDirect(orderId);
                 if (directRow) {
                     const cached = window.dongbo?.getCachedData?.();
                     const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
@@ -701,16 +823,18 @@
         const cached = window.dongbo?.getCachedData?.();
         if (cached) handleSyncBundle(cached);
 
-        fetchOrderByIdDirect().then((row) => {
-            if (row) {
-                const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
-                if (isPaid(row.G)) applyPaymentCompletion(row, accounts);
-                else {
-                    syncOrderFromRow(row);
-                    renderQrAndInfo();
+        if (orderId) {
+            fetchOrderByIdDirect(orderId).then((row) => {
+                if (row) {
+                    const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
+                    if (isPaid(row.G)) applyPaymentCompletion(row, accounts);
+                    else {
+                        syncOrderFromRow(row);
+                        renderQrAndInfo();
+                    }
                 }
-            }
-        });
+            });
+        }
 
         window.dongbo?.subscribe?.(handleSyncBundle);
         window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
