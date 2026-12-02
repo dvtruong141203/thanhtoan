@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Dữ liệu 3 Sheet</title>
+
+    <meta name="theme-color" content="#05070e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #05070e;
+            --card: rgba(16, 21, 36, 0.68);
+            --field: rgba(255, 255, 255, 0.045);
+            --field-hover: rgba(255, 255, 255, 0.08);
+            --hairline: rgba(255, 255, 255, 0.08);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #34d399;
+            --err: #fb7185;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text-1);
+            padding: calc(16px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(55% 45% at 15% 10%, rgba(56, 189, 248, 0.16), transparent 65%),
+                radial-gradient(50% 45% at 88% 88%, rgba(99, 102, 241, 0.18), transparent 68%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 12px;
+            background: var(--field);
+            border: 1px solid var(--hairline);
+            color: var(--text-1);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .btn {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 11px;
+            border: 1px solid var(--hairline);
+            background: var(--field);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:hover:not(:disabled) { background: var(--field-hover); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn.primary { background: var(--grad); border: none; color: #ffffff; }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tab-btn {
+            height: 40px;
+            border-radius: 13px;
+            border: 1px solid var(--hairline);
+            background: var(--field);
+            color: var(--text-2);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 8px;
+        }
+        .tab-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+
+        .count-pill {
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            color: var(--text-1);
+        }
+
+        .panel {
+            padding: 16px;
+            border-radius: 22px;
+            background: var(--card);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1 1 220px;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid var(--hairline);
+            background: var(--field);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-input:focus { border-color: rgba(56, 189, 248, 0.5); }
+
+        .meta-info {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+
+        .msg {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            margin-bottom: 12px;
+        }
+        .msg.error { display: block; background: rgba(244, 63, 94, 0.14); color: var(--err); }
+        .msg.success { display: block; background: rgba(52, 211, 153, 0.14); color: var(--ok); }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--hairline);
+            background: rgba(5, 7, 14, 0.45);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            min-width: 560px;
+        }
+
+        th, td {
+            padding: 9px 11px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
+            white-space: nowrap;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-2);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+        .empty {
+            text-align: center;
+            padding: 28px 12px;
+            color: var(--text-3);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <main class="container">
+        <div class="top-bar">
+            <div class="top-left">
+                <a href="./home.html" class="back-link">← Trang chủ</a>
+                <h1 class="page-title">Xem dữ liệu 3 Sheet</h1>
+            </div>
+            <button type="button" class="btn primary" id="reloadBtn">Tải lại dữ liệu</button>
+        </div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-sheet="TaiKhoan">
+                <span>TaiKhoan</span>
+                <span class="count-pill" id="countTaiKhoan">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-sheet="Thanh toán">
+                <span>Thanh toán</span>
+                <span class="count-pill" id="countThanhToan">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-sheet="Home">
+                <span>Home</span>
+                <span class="count-pill" id="countHome">0</span>
+            </button>
+        </div>
+
+        <section class="panel">
+            <div id="msgBox" class="msg"></div>
+
+            <div class="toolbar">
+                <input type="search" id="searchInput" class="search-input" placeholder="Tìm kiếm nhanh trong sheet đang chọn...">
+                <div class="meta-info" id="syncTime">Chưa đồng bộ</div>
+            </div>
+
+            <div class="table-wrap" id="tableWrap">
+                <div class="empty">Đang tải dữ liệu 3 sheet...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./Bot/thanhtoan.js"></script>
+    <script>
+        const SESSION_KEY = "user_session";
+        if (!localStorage.getItem(SESSION_KEY)) {
+            window.location.replace("./login.html");
+        }
+
+        const SHEET_LIST = ["TaiKhoan", "Thanh toán", "Home"];
+        const COL_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"];
+
+        const msgBox = document.getElementById("msgBox");
+        const searchInput = document.getElementById("searchInput");
+        const tableWrap = document.getElementById("tableWrap");
+        const reloadBtn = document.getElementById("reloadBtn");
+        const syncTimeEl = document.getElementById("syncTime");
+
+        let currentSheet = "TaiKhoan";
+        let sheetsData = {
+            "TaiKhoan": [],
+            "Thanh toán": [],
+            "Home": []
+        };
+
+        function showMsg(text, type = "error") {
+            msgBox.textContent = text;
+            msgBox.className = `msg ${type}`;
+        }
+
+        function clearMsg() {
+            msgBox.className = "msg";
+            msgBox.textContent = "";
+        }
+
+        function extractRows(res, sheetName) {
+            const raw = res?.data?.[sheetName] ?? res?.[sheetName] ?? [];
+            const rows = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []);
+            return rows.filter((r, idx) => !(idx === 0 && Number(r?._row || r?.row) === 1));
+        }
+
+        function getActiveColumns(rows) {
+            const used = new Set();
+            rows.forEach((row) => {
+                COL_KEYS.forEach((col) => {
+                    const val = row?.[col];
+                    if (val !== undefined && val !== null && String(val).trim() !== "") {
+                        used.add(col);
+                    }
+                });
+            });
+            const cols = COL_KEYS.filter((c) => used.has(c));
+            return cols.length ? cols : ["A", "B", "C", "D", "E", "F", "G"];
+        }
+
+        function updateCounts() {
+            document.getElementById("countTaiKhoan").textContent = sheetsData["TaiKhoan"].length;
+            document.getElementById("countThanhToan").textContent = sheetsData["Thanh toán"].length;
+            document.getElementById("countHome").textContent = sheetsData["Home"].length;
+        }
+
+        function renderTable() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            const allRows = sheetsData[currentSheet] || [];
+
+            const filteredRows = keyword
+                ? allRows.filter((row) =>
+                    Object.values(row || {}).some((v) => String(v ?? "").toLowerCase().includes(keyword))
+                )
+                : allRows;
+
+            if (!filteredRows.length) {
+                tableWrap.innerHTML = `<div class="empty">${keyword ? "Không tìm thấy dòng phù hợp." : "Sheet hiện chưa có dữ liệu."}</div>`;
+                return;
+            }
+
+            const cols = getActiveColumns(allRows);
+            const thead = `<thead><tr><th>#</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+            const tbody = `<tbody>${filteredRows.map((row, i) => {
+                const rowNum = row?._row || row?.row || (i + 2);
+                const cells = cols.map((c) => {
+                    const val = row?.[c] ?? "";
+                    const str = typeof val === "object" ? JSON.stringify(val) : String(val);
+                    return `<td title="${str.replace(/"/g, "&quot;")}">${str}</td>`;
+                }).join("");
+                return `<tr><td>${rowNum}</td>${cells}</tr>`;
+            }).join("")}</tbody>`;
+
+            tableWrap.innerHTML = `<table>${thead}${tbody}</table>`;
+        }
+
+        async function loadThreeSheets() {
+            clearMsg();
+            reloadBtn.disabled = true;
+            reloadBtn.textContent = "Đang tải...";
+
+            try {
+                const res = await window.thanhtoan.getMultiple(SHEET_LIST);
+                sheetsData = {
+                    "TaiKhoan": extractRows(res, "TaiKhoan"),
+                    "Thanh toán": extractRows(res, "Thanh toán"),
+                    "Home": extractRows(res, "Home")
+                };
+                updateCounts();
+                renderTable();
+                syncTimeEl.textContent = "Cập nhật: " + new Date().toLocaleTimeString("vi-VN");
+            } catch (err) {
+                showMsg(err.message || "Không thể tải dữ liệu 3 sheet.", "error");
+                tableWrap.innerHTML = `<div class="empty">Lỗi khi tải dữ liệu.</div>`;
+            } finally {
+                reloadBtn.disabled = false;
+                reloadBtn.textContent = "Tải lại dữ liệu";
+            }
+        }
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentSheet = btn.dataset.sheet;
+                renderTable();
+            });
+        });
+
+        searchInput.addEventListener("input", renderTable);
+        reloadBtn.addEventListener("click", loadThreeSheets);
+
+        loadThreeSheets();
+    </script>
+</body>
+</html>
