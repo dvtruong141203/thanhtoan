@@ -25,6 +25,7 @@
             --grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
             --ok: #34d399;
             --warn: #fbbf24;
+            --err: #fb7185;
         }
 
         * {
@@ -88,6 +89,63 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .top-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-pill {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 13px;
+            border: 1px solid var(--row-border);
+            background: var(--card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .action-pill:hover {
+            background: var(--row-bg);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+        .action-pill:active { transform: scale(0.98); }
+        .action-pill svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .action-pill.syncing svg { animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-card {
+            display: none;
+            padding: 24px 18px;
+            border-radius: 24px;
+            background: rgba(24, 12, 20, 0.92);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            color: var(--err);
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        .error-card.show { display: block; }
+
         .qr-panel {
             padding: 24px 18px 20px;
             border-radius: 26px;
@@ -102,6 +160,7 @@
             flex-direction: column;
             align-items: center;
         }
+        .qr-panel.hidden { display: none; }
 
         .qr-box {
             width: 214px;
@@ -274,7 +333,20 @@
     <div class="grid-overlay"></div>
 
     <main class="wrapper">
-        <section class="qr-panel">
+        <div class="top-actions">
+            <a href="./thanhtoan.html" class="action-pill">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Quay lại</span>
+            </a>
+            <button type="button" class="action-pill" id="syncBtn">
+                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                <span>Đồng bộ</span>
+            </button>
+        </div>
+
+        <div id="errorCard" class="error-card">Không tìm thấy đơn thanh toán.</div>
+
+        <section class="qr-panel" id="qrPanel">
             <div class="qr-box">
                 <img id="qrImage" alt="Mã QR chuyển khoản">
             </div>
@@ -360,47 +432,37 @@
         };
 
         const SESSION_KEY = "user_session";
-        const PENDING_ORDER_KEY = "pending_payment_order";
-
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " VNĐ";
 
-        function extractTailIdFromUrl() {
-            const rawSearch = window.location.search.replace(/^\?/, "");
-            if (rawSearch) {
-                const sp = new URLSearchParams(rawSearch);
-                const explicit = sp.get("id") || sp.get("maGD") || sp.get("orderId");
-                if (explicit && explicit.trim()) return explicit.trim();
-
-                // Nếu chỉ truyền ?<ID> sau đuôi
-                const firstKey = rawSearch.split("&")[0].split("=")[0];
-                if (firstKey && !rawSearch.includes("=")) {
-                    return decodeURIComponent(firstKey).trim();
-                }
-            }
-            const rawHash = window.location.hash.replace(/^#/, "").trim();
-            return rawHash ? decodeURIComponent(rawHash) : "";
+        function getQueryId() {
+            const raw = window.location.search.replace(/^\?/, "").trim();
+            if (!raw) return "";
+            const sp = new URLSearchParams(raw);
+            const idParam = sp.get("id");
+            if (idParam && idParam.trim()) return idParam.trim();
+            if (!raw.includes("=")) return decodeURIComponent(raw).trim();
+            return "";
         }
 
-        let savedOrder = {};
-        try {
-            savedOrder = JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || "{}") || {};
-        } catch {}
-
+        const orderId = getQueryId();
         let session = {};
         try {
             session = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}") || {};
         } catch {}
 
-        const sp = new URLSearchParams(window.location.search);
-        let orderId = extractTailIdFromUrl() || String(savedOrder.id || "").trim();
-        let amount = parseNum(sp.get("amount") || savedOrder.amount || 0);
-        let memo = String(sp.get("memo") || savedOrder.memo || "").trim();
-        let email = String(sp.get("email") || savedOrder.email || session.email || "").trim().toLowerCase();
-        let status = String(sp.get("status") || savedOrder.status || "Đang xử lí").trim();
-        let paidAt = String(sp.get("paidAt") || savedOrder.paidAt || "-----").trim();
+        let orderRow = null;
+        let amount = 0;
+        let memo = "";
+        let email = "";
+        let status = "Đang xử lí";
+        let paidAt = "-----";
         let balanceCredited = false;
 
+        const syncBtn = document.getElementById("syncBtn");
+        const errorCard = document.getElementById("errorCard");
+        const qrPanel = document.getElementById("qrPanel");
+        const noticeBox = document.getElementById("noticeBox");
         const qrImage = document.getElementById("qrImage");
         const saveQrBtn = document.getElementById("saveQrBtn");
         const bankNameEl = document.getElementById("bankName");
@@ -410,6 +472,19 @@
         const memoValEl = document.getElementById("memoVal");
         const statusDot = document.getElementById("statusDot");
         const statusLine = document.getElementById("statusLine");
+
+        function showError(message) {
+            errorCard.textContent = message;
+            errorCard.classList.add("show");
+            qrPanel.classList.add("hidden");
+            noticeBox.style.display = "none";
+        }
+
+        function showOrderView() {
+            errorCard.classList.remove("show");
+            qrPanel.classList.remove("hidden");
+            noticeBox.style.display = "flex";
+        }
 
         function isPaid(st) {
             return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
@@ -431,18 +506,21 @@
         function buildQrUrl() {
             const q = new URLSearchParams({
                 amount: String(amount > 0 ? amount : ""),
-                addInfo: memo || orderId || "HD",
+                addInfo: memo || orderId,
                 accountName: BANK_INFO.accountName
             });
             return `https://img.vietqr.io/image/${BANK_INFO.bankId}-${BANK_INFO.accountNo}-compact2.png?${q.toString()}`;
         }
 
-        function renderUI() {
+        function renderOrder() {
+            if (!orderRow) return;
+            showOrderView();
+
             bankNameEl.textContent = BANK_INFO.bankName;
             accountNoEl.textContent = BANK_INFO.accountNo;
             accountHolderEl.textContent = BANK_INFO.accountName;
             amountValEl.textContent = formatVND(amount);
-            memoValEl.textContent = memo || orderId || "-";
+            memoValEl.textContent = memo || "-";
 
             const qrUrl = buildQrUrl();
             qrImage.src = qrUrl;
@@ -453,20 +531,19 @@
                 statusLine.textContent = `Đã thanh toán (${paidAt && paidAt !== "-----" ? paidAt : "Hoàn tất"}).`;
             } else {
                 statusDot.className = "dot amber";
-                statusLine.textContent = "Tuyệt đối không sửa số tiền và nội dung chuyển khoản.";
+                statusLine.textContent = "Đang xử lí — Tuyệt đối không sửa số tiền và nội dung chuyển khoản.";
             }
         }
 
-        function syncRowToState(txRow) {
-            if (!txRow) return;
-            if (txRow.A) orderId = String(txRow.A).trim();
-            if (txRow.D !== undefined && txRow.D !== "") amount = parseNum(txRow.D);
-            if (txRow.F) memo = String(txRow.F).trim();
-            if (txRow.C) email = String(txRow.C).trim().toLowerCase();
-            if (isPaid(txRow.G)) {
+        function applyRowFields(row) {
+            orderRow = row;
+            amount = parseNum(row.D);
+            memo = String(row.F || "").trim();
+            email = String(row.C || "").trim().toLowerCase();
+            if (isPaid(row.G)) {
                 status = "Đã thanh toán";
-                paidAt = (txRow.H && String(txRow.H).trim() !== "-----")
-                    ? String(txRow.H).trim()
+                paidAt = (row.H && String(row.H).trim() !== "-----")
+                    ? String(row.H).trim()
                     : (paidAt && paidAt !== "-----" ? paidAt : formatNowVN());
             } else {
                 status = "Đang xử lí";
@@ -474,83 +551,89 @@
             }
         }
 
-        async function completeOrder(txRow, accounts) {
-            syncRowToState(txRow);
-            if (balanceCredited) {
-                renderUI();
-                return;
+        async function completeIfPaid(row, accounts) {
+            applyRowFields(row);
+            if (!balanceCredited) {
+                balanceCredited = true;
+                const finalTime = (row?.H && String(row.H).trim() !== "-----")
+                    ? String(row.H).trim()
+                    : formatNowVN();
+                paidAt = finalTime;
+
+                try {
+                    const targetTx = row?.A ? { id: row.A } : (row?.row ? { row: row.row } : null);
+                    if (targetTx && (!row?.H || String(row.H).trim() === "-----")) {
+                        await window.thanhtoan("Thanh toán").edit(targetTx, {
+                            G: "Đã thanh toán",
+                            H: finalTime
+                        });
+                    }
+                    const me = accounts.find(
+                        (u) => String(u?.C || "").trim().toLowerCase() === email
+                    );
+                    if (me && session?.email && String(session.email).trim().toLowerCase() === email) {
+                        session.soDu = parseNum(me.G);
+                        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                    }
+                } catch {}
             }
-            balanceCredited = true;
-
-            const finalTime = (txRow?.H && String(txRow.H).trim() !== "-----")
-                ? String(txRow.H).trim()
-                : formatNowVN();
-
-            status = "Đã thanh toán";
-            paidAt = finalTime;
-
-            try {
-                const targetTx = txRow?.A ? { id: txRow.A } : (txRow?.row ? { row: txRow.row } : null);
-                if (targetTx && (!txRow?.H || String(txRow.H).trim() === "-----")) {
-                    await window.thanhtoan("Thanh toán").edit(targetTx, {
-                        G: "Đã thanh toán",
-                        H: finalTime
-                    });
-                }
-
-                const me = accounts.find(
-                    (u) => String(u?.C || "").trim().toLowerCase() === email
-                );
-                if (me) {
-                    session.soDu = parseNum(me.G);
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-                }
-
-                localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
-                    id: orderId,
-                    amount,
-                    memo,
-                    email,
-                    status,
-                    paidAt
-                }));
-            } catch {}
-
-            renderUI();
+            renderOrder();
         }
 
-        function findByTailId(payments) {
+        function findOrderInPayments(payments) {
             if (!orderId || !Array.isArray(payments)) return null;
             return payments.find((r) => String(r?.A || "").trim() === orderId) || null;
         }
 
-        function handleBundle(bundle) {
-            if (!bundle) return;
-            const accounts = Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [];
-            const payments = Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [];
-            const found = findByTailId(payments);
-            if (!found) return;
+        async function processBundle(bundle, { allowNotFoundError = false } = {}) {
+            if (!orderId) {
+                showError("Thiếu mã giao dịch trên đường dẫn.");
+                return;
+            }
+            const accounts = Array.isArray(bundle?.taiKhoan) ? bundle.taiKhoan : [];
+            const payments = Array.isArray(bundle?.thanhToan) ? bundle.thanhToan : [];
+            const found = findOrderInPayments(payments);
 
-            if (isPaid(found.G)) {
-                completeOrder(found, accounts);
-            } else {
-                syncRowToState(found);
-                renderUI();
+            if (found) {
+                if (isPaid(found.G)) {
+                    await completeIfPaid(found, accounts);
+                } else {
+                    applyRowFields(found);
+                    renderOrder();
+                }
+                return;
+            }
+
+            if (!orderRow && allowNotFoundError) {
+                showError(`Không tìm thấy đơn thanh toán với mã "${orderId}".`);
             }
         }
 
-        async function fetchOrderByTailId() {
-            if (!orderId || typeof window.thanhtoan !== "function") return null;
+        async function syncNow() {
+            if (!orderId) {
+                showError("Thiếu mã giao dịch trên đường dẫn.");
+                return;
+            }
+            syncBtn.classList.add("syncing");
+            syncBtn.disabled = true;
             try {
-                const mod = window.thanhtoan("Thanh toán");
-                if (typeof mod?.getById === "function") {
-                    const res = await mod.getById(orderId);
-                    const row = Array.isArray(res?.data) ? res.data[0] : (res?.data || res);
-                    if (row && typeof row === "object" && (row.A || row.D || row.F)) return row;
+                const fresh = await window.dongbo?.forceSyncNow?.();
+                if (fresh) {
+                    await processBundle(fresh, { allowNotFoundError: true });
+                } else if (!orderRow) {
+                    showError(`Không tìm thấy đơn thanh toán với mã "${orderId}".`);
                 }
-            } catch {}
-            return null;
+            } catch {
+                if (!orderRow) {
+                    showError("Không thể đồng bộ dữ liệu đơn thanh toán.");
+                }
+            } finally {
+                syncBtn.classList.remove("syncing");
+                syncBtn.disabled = false;
+            }
         }
+
+        syncBtn.addEventListener("click", syncNow);
 
         document.querySelectorAll(".copy-btn").forEach((btn) => {
             btn.addEventListener("click", async () => {
@@ -566,26 +649,21 @@
             });
         });
 
-        renderUI();
-
-        const cached = window.dongbo?.getCachedData?.();
-        if (cached) handleBundle(cached);
-
-        if (orderId) {
-            fetchOrderByTailId().then((row) => {
-                if (row) {
-                    const accounts = Array.isArray(cached?.taiKhoan) ? cached.taiKhoan : [];
-                    if (isPaid(row.G)) completeOrder(row, accounts);
-                    else {
-                        syncRowToState(row);
-                        renderUI();
-                    }
-                }
+        if (!orderId) {
+            showError("Không có mã giao dịch hợp lệ để hiển thị QR.");
+        } else {
+            const cached = window.dongbo?.getCachedData?.();
+            if (cached) {
+                processBundle(cached, { allowNotFoundError: false });
+            }
+            window.dongbo?.subscribe?.((bundle) => {
+                processBundle(bundle, { allowNotFoundError: false });
             });
+            window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
+            if (!findOrderInPayments(cached?.thanhToan || [])) {
+                syncNow();
+            }
         }
-
-        window.dongbo?.subscribe?.(handleBundle);
-        window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
     </script>
 </body>
 </html>
