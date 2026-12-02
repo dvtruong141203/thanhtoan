@@ -6,7 +6,7 @@
     const LEADER_LOCK_KEY = "three_sheets_leader_lock_v1";
     const MEMORY_KEY = "three_sheets_memory_v1";
     const INTERVAL_MS = 5000;
-    const LEASE_TTL_MS = 3500;
+    const LEASE_TTL_MS = 4000;
     const HEARTBEAT_MS = 1500;
 
     const TAB_ID = "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
@@ -48,7 +48,7 @@
     }
 
     function tryAcquireOrRenewLeader() {
-        if (document.visibilityState !== "visible") {
+        if (document.visibilityState === "hidden") {
             if (isLeader) releaseLockIfOwned();
             return false;
         }
@@ -74,7 +74,9 @@
         listeners.forEach((fn) => {
             try {
                 fn(payload);
-            } catch {}
+            } catch (e) {
+                console.error("[dongbo] Lỗi callback:", e);
+            }
         });
     }
 
@@ -110,20 +112,49 @@
         });
     }
 
-    async function runLeaderSync({ force = false } = {}) {
-        if (isFetching) return null;
-        if (!tryAcquireOrRenewLeader()) return null;
+    async function fetchSheetsFallback(sheets) {
+        if (global.thanhtoan && typeof global.thanhtoan.getMultiple === "function") {
+            return await global.thanhtoan.getMultiple(sheets);
+        }
+
+        if (typeof global.thanhtoan === "function") {
+            const allData = {};
+            for (const name of sheets) {
+                const mod = global.thanhtoan(name);
+                const r = typeof mod?.getAll === "function"
+                    ? await mod.getAll()
+                    : (typeof mod?.get === "function" ? await mod.get() : []);
+                allData[name] = Array.isArray(r) ? r : (r?.data || []);
+            }
+            return { status: "success", all_data: allData };
+        }
+
+        throw new Error("Không tìm thấy window.thanhtoan");
+    }
+
+    async function runLeaderSync({ force = false, claimLeader = false } = {}) {
+        if (isFetching) return getCachedData();
+
+        if (claimLeader && document.visibilityState !== "hidden") {
+            writeLock({
+                ownerId: TAB_ID,
+                leaseUntil: Date.now() + LEASE_TTL_MS,
+                updatedAt: Date.now()
+            });
+            isLeader = true;
+        } else if (!tryAcquireOrRenewLeader()) {
+            return getCachedData();
+        }
 
         const cached = getCachedData();
-        if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 300) {
+        if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 400) {
+            notifyListeners(cached);
             return cached;
         }
 
-        const activeFetcher = fetcher || (global.thanhtoan && typeof global.thanhtoan.getMultiple === "function"
-            ? () => global.thanhtoan.getMultiple(sheetNames)
-            : null);
-
-        if (!activeFetcher) return null;
+        const activeFetcher = typeof fetcher === "function"
+            ? () => fetcher(sheetNames)
+            : () => fetchSheetsFallback(sheetNames);
 
         isFetching = true;
         try {
@@ -141,6 +172,7 @@
             notifyListeners(record);
             return record;
         } catch (err) {
+            console.error("[dongbo] Lỗi lấy dữ liệu:", err);
             if (channel) {
                 channel.postMessage({
                     type: "SYNC_ERROR",
@@ -154,16 +186,16 @@
     }
 
     function tick() {
-        if (document.visibilityState !== "visible") {
+        if (document.visibilityState === "hidden") {
             if (isLeader) releaseLockIfOwned();
             return;
         }
         if (tryAcquireOrRenewLeader()) {
-            runLeaderSync({ force: false }).catch(() => {});
+            runLeaderSync({ force: true }).catch(() => {});
         }
     }
 
-    function start({ sheets, customFetcher } = {}) {
+    function start({ sheets, customFetcher, immediate = true } = {}) {
         if (Array.isArray(sheets) && sheets.length) {
             sheetNames = sheets.slice();
         }
@@ -171,9 +203,14 @@
             fetcher = customFetcher;
         }
 
+        const cached = getCachedData();
+        if (cached) {
+            notifyListeners(cached);
+        }
+
         if (!heartbeatTimer) {
             heartbeatTimer = setInterval(() => {
-                if (isLeader && document.visibilityState === "visible") {
+                if (isLeader && document.visibilityState !== "hidden") {
                     writeLock({
                         ownerId: TAB_ID,
                         leaseUntil: Date.now() + LEASE_TTL_MS,
@@ -189,13 +226,14 @@
             pollTimer = setInterval(tick, INTERVAL_MS);
         }
 
-        const cached = getCachedData();
-        if (cached) {
-            notifyListeners(cached);
-        }
-
-        if (tryAcquireOrRenewLeader()) {
-            runLeaderSync({ force: false }).catch(() => {});
+        if (immediate) {
+            const stale = !cached || (Date.now() - Number(cached.syncedAt || 0) >= INTERVAL_MS);
+            if (tryAcquireOrRenewLeader()) {
+                runLeaderSync({ force: stale }).catch(() => {});
+            } else if (stale) {
+                // Nếu chưa có leader hợp lệ, tab này giành quyền leader và tải ngay
+                runLeaderSync({ force: true, claimLeader: true }).catch(() => {});
+            }
         }
     }
 
@@ -229,7 +267,7 @@
     });
 
     global.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
+        if (document.visibilityState !== "hidden") {
             if (tryAcquireOrRenewLeader()) {
                 runLeaderSync({ force: false }).catch(() => {});
             }
@@ -246,7 +284,7 @@
         start,
         subscribe,
         getCachedData,
-        forceSyncNow: () => runLeaderSync({ force: true }),
+        forceSyncNow: () => runLeaderSync({ force: true, claimLeader: true }),
         isLeader: () => isLeader
     };
 
