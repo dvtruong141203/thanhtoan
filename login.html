@@ -375,14 +375,18 @@
     </main>
 
     <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
     <script>
         const TaiKhoan = window.thanhtoan("TaiKhoan");
         const SESSION_KEY = "user_session";
+        const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
 
         try {
             const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
             if (existing && existing.email) {
                 window.location.replace("./home.html");
+            } else {
+                window.dongbo?.stop?.();
             }
         } catch {}
 
@@ -455,6 +459,7 @@
                 };
 
                 localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                window.dongbo?.start?.({ sheets: SHEET_NAMES, immediate: true });
                 showMsg(`Chào mừng ${session.hoTen || session.email}!`, "success");
                 setTimeout(() => window.location.replace("./home.html"), 450);
             } catch (err) {
