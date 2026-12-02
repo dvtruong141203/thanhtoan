@@ -5,6 +5,7 @@
     const CHANNEL_NAME = "three_sheets_dongbo_channel_v1";
     const LEADER_LOCK_KEY = "three_sheets_leader_lock_v1";
     const MEMORY_KEY = "three_sheets_memory_v1";
+    const SESSION_KEY = "user_session";
     const INTERVAL_MS = 5000;
     const LEASE_TTL_MS = 4000;
     const HEARTBEAT_MS = 1500;
@@ -17,8 +18,18 @@
     let fetcher = null;
     let isLeader = false;
     let isFetching = false;
+    let isRunning = false;
     let pollTimer = null;
     let heartbeatTimer = null;
+
+    function hasActiveSession() {
+        try {
+            const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+            return Boolean(s && (s.email || s.id));
+        } catch {
+            return false;
+        }
+    }
 
     function readLock() {
         try {
@@ -48,7 +59,7 @@
     }
 
     function tryAcquireOrRenewLeader() {
-        if (document.visibilityState === "hidden") {
+        if (!isRunning || !hasActiveSession() || document.visibilityState === "hidden") {
             if (isLeader) releaseLockIfOwned();
             return false;
         }
@@ -133,6 +144,10 @@
     }
 
     async function runLeaderSync({ force = false, claimLeader = false } = {}) {
+        if (!isRunning || !hasActiveSession()) {
+            stop();
+            return null;
+        }
         if (isFetching) return getCachedData();
 
         if (claimLeader && document.visibilityState !== "hidden") {
@@ -186,6 +201,10 @@
     }
 
     function tick() {
+        if (!isRunning || !hasActiveSession()) {
+            stop();
+            return;
+        }
         if (document.visibilityState === "hidden") {
             if (isLeader) releaseLockIfOwned();
             return;
@@ -195,13 +214,33 @@
         }
     }
 
+    function stop() {
+        isRunning = false;
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+        if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+        }
+        releaseLockIfOwned();
+    }
+
     function start({ sheets, customFetcher, immediate = true } = {}) {
+        if (!hasActiveSession()) {
+            stop();
+            return;
+        }
+
         if (Array.isArray(sheets) && sheets.length) {
             sheetNames = sheets.slice();
         }
         if (typeof customFetcher === "function") {
             fetcher = customFetcher;
         }
+
+        isRunning = true;
 
         const cached = getCachedData();
         if (cached) {
@@ -210,6 +249,10 @@
 
         if (!heartbeatTimer) {
             heartbeatTimer = setInterval(() => {
+                if (!isRunning || !hasActiveSession()) {
+                    stop();
+                    return;
+                }
                 if (isLeader && document.visibilityState !== "hidden") {
                     writeLock({
                         ownerId: TAB_ID,
@@ -231,7 +274,6 @@
             if (tryAcquireOrRenewLeader()) {
                 runLeaderSync({ force: stale }).catch(() => {});
             } else if (stale) {
-                // Nếu chưa có leader hợp lệ, tab này giành quyền leader và tải ngay
                 runLeaderSync({ force: true, claimLeader: true }).catch(() => {});
             }
         }
@@ -246,6 +288,7 @@
 
     if (channel) {
         channel.addEventListener("message", (event) => {
+            if (!isRunning || !hasActiveSession()) return;
             const msg = event.data;
             if (!msg || typeof msg !== "object") return;
             if (msg.type === "SYNC_DATA" && msg.payload) {
@@ -255,6 +298,15 @@
     }
 
     global.addEventListener("storage", (e) => {
+        if (e.key === SESSION_KEY) {
+            if (!hasActiveSession()) {
+                stop();
+            } else if (isRunning) {
+                start({ immediate: true });
+            }
+            return;
+        }
+        if (!isRunning || !hasActiveSession()) return;
         if (e.key === MEMORY_KEY && e.newValue) {
             try {
                 const parsed = JSON.parse(e.newValue);
@@ -267,6 +319,7 @@
     });
 
     global.addEventListener("visibilitychange", () => {
+        if (!isRunning || !hasActiveSession()) return;
         if (document.visibilityState !== "hidden") {
             if (tryAcquireOrRenewLeader()) {
                 runLeaderSync({ force: false }).catch(() => {});
@@ -282,10 +335,12 @@
     const api = {
         tabId: TAB_ID,
         start,
+        stop,
         subscribe,
         getCachedData,
         forceSyncNow: () => runLeaderSync({ force: true, claimLeader: true }),
-        isLeader: () => isLeader
+        isLeader: () => isLeader,
+        hasActiveSession
     };
 
     global.dongbo = api;
