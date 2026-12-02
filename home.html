@@ -161,6 +161,46 @@
             flex-shrink: 0;
         }
 
+        .new-user-badge {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.32);
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--live);
+            flex-shrink: 0;
+        }
+
+        .welcome-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(56, 189, 248, 0.1));
+            box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.28);
+            font-size: 12.5px;
+            color: var(--text-1);
+            animation: fadeUp 0.28s ease both;
+        }
+        .welcome-banner strong { color: var(--live); }
+        .welcome-close {
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-2);
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
         .live-dot {
             width: 5.5px;
             height: 5.5px;
@@ -706,9 +746,9 @@
 
         <main class="content">
             <section id="homeScreen" class="home-screen">
-                <div class="home-inner">
+                <div class="home-inner" id="homeInner">
                     <header class="home-header">
-                        <div class="brand-row">
+                        <div class="brand-row" id="brandRow">
                             <h1 class="home-title">Trang chủ</h1>
                             <span class="count-badge">
                                 <span class="live-dot"></span>
@@ -736,6 +776,8 @@
                             </button>
                         </div>
                     </header>
+
+                    <div id="welcomeSlot"></div>
 
                     <div class="grid-scroll">
                         <div class="app-grid" id="appGrid"></div>
@@ -769,16 +811,12 @@
         </div>
     </div>
 
-    <script type="module">
-        import { db } from "./Bot/data.js";
-
+    <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
+    <script>
         const SESSION_KEY = "user_session";
         const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
-        const AUTO_SYNC_MS = 5000;
-
-        const TaiKhoanSheet = db.table("TaiKhoan");
-        const ThanhToanSheet = db.table("Thanh toán");
-        const HomeSheet = db.table("Home");
+        const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
@@ -797,6 +835,31 @@
             document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
             updateBalanceUI(userSession.soDu || 0);
             updateAdminUI(userSession.role);
+
+            if (userSession.isNewUser) {
+                const brandRow = document.getElementById("brandRow");
+                const badge = document.createElement("span");
+                badge.className = "new-user-badge";
+                badge.textContent = "Mới";
+                brandRow.appendChild(badge);
+
+                const welcomeSlot = document.getElementById("welcomeSlot");
+                welcomeSlot.innerHTML = `
+                    <div class="welcome-banner" id="welcomeBanner">
+                        <span>Chào mừng <strong>${userSession.hoTen || userSession.email}</strong>! Tài khoản mới của bạn đã sẵn sàng.</span>
+                        <button type="button" class="welcome-close" id="closeWelcomeBtn" aria-label="Đóng">✕</button>
+                    </div>
+                `;
+                document.getElementById("closeWelcomeBtn")?.addEventListener("click", () => {
+                    welcomeSlot.innerHTML = "";
+                });
+                setTimeout(() => {
+                    welcomeSlot.innerHTML = "";
+                }, 6000);
+
+                delete userSession.isNewUser;
+                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+            }
         }
 
         function updateBalanceUI(balance) {
@@ -939,8 +1002,7 @@
         let allApps = [];
         let activeUrl = null;
         let activeName = "Trang chủ";
-        let isFetching = false;
-        let autoSyncTimer = null;
+        let isManualSyncing = false;
 
         function toggleSidebar(forceClose = false) {
             if (forceClose) sidebar.classList.remove('open');
@@ -965,7 +1027,7 @@
                 resumePill.classList.add('show');
             }
             toggleSidebar(true);
-            syncAllData({ silent: true });
+            window.dongbo.forceSyncNow().catch(() => {});
         });
 
         resumePill.addEventListener('click', () => {
@@ -1075,10 +1137,14 @@
         function applyThreeSheetsState(state, { forceRender = false } = {}) {
             if (!state) return;
 
-            if (Array.isArray(state.taiKhoan) && userSession?.id) {
-                const me = state.taiKhoan.find(r => String(r.A || "").trim() === String(userSession.id).trim());
+            if (Array.isArray(state.taiKhoan) && userSession?.email) {
+                const me = state.taiKhoan.find(
+                    r => String(r.C || "").trim().toLowerCase() === String(userSession.email || "").trim().toLowerCase()
+                );
                 if (me) {
                     const newBalance = parseNum(me.G);
+                    userSession.row = me.row ?? me._row ?? userSession.row ?? null;
+                    userSession.id = me.A || userSession.id;
                     userSession.soDu = newBalance;
                     userSession.role = me.F || userSession.role || "user";
                     userSession.hoTen = me.E || userSession.hoTen;
@@ -1109,41 +1175,13 @@
             }
         }
 
-        function restoreRememberedState() {
-            if (memoryState.home.length || memoryState.taiKhoan.length) {
-                applyThreeSheetsState(memoryState, { forceRender: true });
-                return true;
-            }
+        async function handleManualSync() {
+            if (isManualSyncing) return;
+            isManualSyncing = true;
+            setLoadingState(true);
+            if (!allApps.length) showSkeleton();
             try {
-                const saved = JSON.parse(localStorage.getItem(THREE_SHEETS_MEMORY_KEY) || "null");
-                if (saved && (Array.isArray(saved.home) || Array.isArray(saved.taiKhoan))) {
-                    rememberThreeSheets(saved);
-                    applyThreeSheetsState(memoryState, { forceRender: true });
-                    return true;
-                }
-            } catch {}
-            return false;
-        }
-
-        async function syncAllData({ silent = false } = {}) {
-            if (isFetching) return;
-            isFetching = true;
-
-            if (!silent) {
-                setLoadingState(true);
-                if (!allApps.length) showSkeleton();
-            }
-
-            try {
-                const [taiKhoan, thanhToan, home] = await Promise.all([
-                    TaiKhoanSheet.getAll(),
-                    ThanhToanSheet.getAll(),
-                    HomeSheet.getAll(),
-                ]);
-
-                const bundle = { taiKhoan, thanhToan, home };
-                rememberThreeSheets(bundle);
-                applyThreeSheetsState(memoryState, { forceRender: !silent });
+                await window.dongbo.forceSyncNow();
             } catch (err) {
                 if (!allApps.length) {
                     homeCount.textContent = 'Lỗi';
@@ -1154,48 +1192,32 @@
                             <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
                         </div>
                     `;
-                    document.getElementById('retryLoadBtn')?.addEventListener('click', () => syncAllData({ silent: false }));
+                    document.getElementById('retryLoadBtn')?.addEventListener('click', handleManualSync);
                 }
             } finally {
-                isFetching = false;
-                if (!silent) setLoadingState(false);
+                isManualSyncing = false;
+                setLoadingState(false);
             }
         }
 
-        function startAutoSync() {
-            stopAutoSync();
-            autoSyncTimer = setInterval(() => {
-                if (document.visibilityState === 'visible' && userSession && !isFetching) {
-                    syncAllData({ silent: true });
-                }
-            }, AUTO_SYNC_MS);
-        }
-
-        function stopAutoSync() {
-            if (autoSyncTimer) {
-                clearInterval(autoSyncTimer);
-                autoSyncTimer = null;
-            }
-        }
-
-        refreshHomeBtn.addEventListener('click', () => syncAllData({ silent: false }));
-        refreshSidebarBtn.addEventListener('click', () => syncAllData({ silent: false }));
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && userSession) {
-                syncAllData({ silent: true });
-                startAutoSync();
-            } else {
-                stopAutoSync();
-            }
-        });
-
-        window.addEventListener('beforeunload', stopAutoSync);
+        refreshHomeBtn.addEventListener('click', handleManualSync);
+        refreshSidebarBtn.addEventListener('click', handleManualSync);
 
         if (userSession) {
-            const restored = restoreRememberedState();
-            syncAllData({ silent: restored });
-            startAutoSync();
+            const cached = window.dongbo.getCachedData();
+            if (cached) {
+                rememberThreeSheets(cached);
+                applyThreeSheetsState(memoryState, { forceRender: true });
+            } else {
+                showSkeleton();
+            }
+
+            window.dongbo.subscribe((bundle) => {
+                rememberThreeSheets(bundle);
+                applyThreeSheetsState(memoryState, { forceRender: false });
+            });
+
+            window.dongbo.start({ sheets: SHEET_NAMES });
         }
     </script>
 </body>
