@@ -829,7 +829,8 @@
         };
 
         let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (!userSession) {
+        if (!userSession || (!userSession.email && !userSession.id)) {
+            window.dongbo?.stop?.();
             window.location.replace("./login.html");
         } else {
             document.getElementById("userName").textContent = userSession.hoTen || "Người dùng";
@@ -885,6 +886,7 @@
             if (e.target === logoutModal) closeLogoutModal();
         });
         document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
+            window.dongbo?.stop?.();
             localStorage.removeItem(SESSION_KEY);
             window.location.replace("./login.html");
         });
@@ -1027,7 +1029,7 @@
                 resumePill.classList.add('show');
             }
             toggleSidebar(true);
-            window.dongbo.forceSyncNow().catch(() => {});
+            window.dongbo?.forceSyncNow?.().catch(() => {});
         });
 
         resumePill.addEventListener('click', () => {
@@ -1203,8 +1205,8 @@
         refreshHomeBtn.addEventListener('click', handleManualSync);
         refreshSidebarBtn.addEventListener('click', handleManualSync);
 
-        if (userSession) {
-            const cached = window.dongbo.getCachedData();
+        if (userSession && (userSession.email || userSession.id)) {
+            const cached = window.dongbo?.getCachedData?.();
             if (cached) {
                 rememberThreeSheets(cached);
                 applyThreeSheetsState(memoryState, { forceRender: true });
@@ -1212,12 +1214,12 @@
                 showSkeleton();
             }
 
-            window.dongbo.subscribe((bundle) => {
+            window.dongbo?.subscribe?.((bundle) => {
                 rememberThreeSheets(bundle);
                 applyThreeSheetsState(memoryState, { forceRender: false });
             });
 
-            window.dongbo.start({ sheets: SHEET_NAMES });
+            window.dongbo?.start?.({ sheets: SHEET_NAMES, immediate: true });
         }
     </script>
 </body>
