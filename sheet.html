@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Dữ liệu 3 Sheet</title>
+    <title>Sheets</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,12 @@
             --err: #fb7185;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         html, body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -51,7 +56,7 @@
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 960px;
+            max-width: 980px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -248,9 +253,9 @@
         <div class="top-bar">
             <div class="top-left">
                 <a href="./home.html" class="back-link">← Trang chủ</a>
-                <h1 class="page-title">Xem dữ liệu 3 Sheet</h1>
+                <h1 class="page-title">Sheets</h1>
             </div>
-            <button type="button" class="btn primary" id="reloadBtn">Tải lại dữ liệu</button>
+            <button type="button" class="btn primary" id="reloadBtn">Làm mới</button>
         </div>
 
         <div class="tabs">
@@ -272,12 +277,12 @@
             <div id="msgBox" class="msg"></div>
 
             <div class="toolbar">
-                <input type="search" id="searchInput" class="search-input" placeholder="Tìm kiếm nhanh trong sheet đang chọn...">
+                <input type="search" id="searchInput" class="search-input" placeholder="Tìm kiếm trong sheet đang xem...">
                 <div class="meta-info" id="syncTime">Chưa đồng bộ</div>
             </div>
 
             <div class="table-wrap" id="tableWrap">
-                <div class="empty">Đang tải dữ liệu 3 sheet...</div>
+                <div class="empty">Đang tải dữ liệu...</div>
             </div>
         </section>
     </main>
@@ -391,7 +396,7 @@
                 tableWrap.innerHTML = `<div class="empty">Lỗi khi tải dữ liệu.</div>`;
             } finally {
                 reloadBtn.disabled = false;
-                reloadBtn.textContent = "Tải lại dữ liệu";
+                reloadBtn.textContent = "Làm mới";
             }
         }
 
