@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Sheet - Dữ liệu 3 Sheet</title>
+    <title>Sheet - Dữ liệu & JSON</title>
 
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -244,6 +244,63 @@
             color: var(--text-3);
             font-size: 13px;
         }
+
+        .json-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .json-grid { grid-template-columns: 1fr; }
+        }
+
+        .json-box {
+            border-radius: 15px;
+            border: 1px solid var(--hairline);
+            background: rgba(5, 7, 14, 0.65);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .json-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--hairline);
+            background: rgba(255, 255, 255, 0.03);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-2);
+        }
+
+        .copy-btn {
+            height: 26px;
+            padding: 0 9px;
+            border-radius: 8px;
+            border: 1px solid var(--hairline);
+            background: var(--field);
+            color: var(--text-1);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .copy-btn:hover { background: var(--field-hover); }
+
+        pre.json-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            padding: 12px;
+            max-height: 280px;
+            overflow: auto;
+            white-space: pre;
+        }
     </style>
 </head>
 <body>
@@ -285,6 +342,26 @@
                 <div class="empty">Đang tải dữ liệu...</div>
             </div>
         </section>
+
+        <section class="panel">
+            <div class="json-grid">
+                <div class="json-box">
+                    <div class="json-head">
+                        <span>JSON Gửi đi (Request)</span>
+                        <button type="button" class="copy-btn" data-copy="reqJson">Copy</button>
+                    </div>
+                    <pre class="json-code" id="reqJson">{}</pre>
+                </div>
+
+                <div class="json-box">
+                    <div class="json-head">
+                        <span>JSON Phản hồi (Response)</span>
+                        <button type="button" class="copy-btn" data-copy="resJson">Copy</button>
+                    </div>
+                    <pre class="json-code" id="resJson">{}</pre>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script src="./Bot/thanhtoan.js"></script>
@@ -297,6 +374,8 @@
         const tableWrap = document.getElementById("tableWrap");
         const reloadBtn = document.getElementById("reloadBtn");
         const syncTimeEl = document.getElementById("syncTime");
+        const reqJsonEl = document.getElementById("reqJson");
+        const resJsonEl = document.getElementById("resJson");
 
         let currentSheet = "TaiKhoan";
         let sheetsData = {
@@ -376,8 +455,17 @@
             reloadBtn.disabled = true;
             reloadBtn.textContent = "Đang tải...";
 
+            const requestBody = {
+                api_key: typeof THANHTOAN_CONFIG !== "undefined" ? THANHTOAN_CONFIG.API_KEY : "DINH_TRUONG_2K3",
+                action: "get_multiple",
+                sheets: SHEET_LIST
+            };
+            reqJsonEl.textContent = JSON.stringify(requestBody, null, 2);
+
             try {
                 const res = await window.thanhtoan.getMultiple(SHEET_LIST);
+                resJsonEl.textContent = JSON.stringify(res, null, 2);
+
                 sheetsData = {
                     "TaiKhoan": extractRows(res, "TaiKhoan"),
                     "Thanh toán": extractRows(res, "Thanh toán"),
@@ -387,6 +475,7 @@
                 renderTable();
                 syncTimeEl.textContent = "Cập nhật: " + new Date().toLocaleTimeString("vi-VN");
             } catch (err) {
+                resJsonEl.textContent = JSON.stringify({ status: "error", message: err.message || "Lỗi không xác định" }, null, 2);
                 showMsg(err.message || "Không thể tải dữ liệu 3 sheet.", "error");
                 tableWrap.innerHTML = `<div class="empty">Lỗi khi tải dữ liệu.</div>`;
             } finally {
@@ -401,6 +490,19 @@
                 btn.classList.add("active");
                 currentSheet = btn.dataset.sheet;
                 renderTable();
+            });
+        });
+
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const target = document.getElementById(btn.dataset.copy);
+                if (!target) return;
+                try {
+                    await navigator.clipboard.writeText(target.textContent || "");
+                    const oldText = btn.textContent;
+                    btn.textContent = "Đã copy";
+                    setTimeout(() => { btn.textContent = oldText; }, 1000);
+                } catch {}
             });
         });
 
