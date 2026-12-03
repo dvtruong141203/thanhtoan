@@ -764,7 +764,7 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         const SESSION_KEY = "user_session";
-        const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
         if (!session?.email) {
             window.location.replace("./login.html");
@@ -790,8 +790,10 @@
         const historyList = document.getElementById("historyList");
 
         let selectedDetailTx = null;
+        let lastBalanceShown = parseNum(session?.soDu || 0);
+        let lastHistorySig = "";
 
-        currentBalanceEl.textContent = formatVND(session?.soDu || 0);
+        currentBalanceEl.textContent = formatVND(lastBalanceShown);
         accountLabelEl.textContent = `${session?.hoTen ? session.hoTen + " · " : ""}${session?.email || ""}`;
 
         function openTopupModal() {
@@ -913,59 +915,67 @@
             goToQrPage(selectedDetailTx.id);
         });
 
-        function renderHistory(transactions) {
+        function buildMineList(transactions) {
             const myEmail = String(session?.email || "").trim().toLowerCase();
-            const mine = transactions
+            return transactions
                 .filter((r) => String(r?.C || "").trim().toLowerCase() === myEmail)
                 .slice()
                 .reverse()
-                .slice(0, 12);
+                .slice(0, 12)
+                .map((r) => {
+                    const isDone = isPaidStatus(r.G);
+                    const statusLabel = isDone ? "Đã thanh toán" : "Đang xử lí";
+                    const createdAt = r.B || "-";
+                    const paidAt = isDone ? (r.H && r.H !== "-----" ? r.H : createdAt) : "-----";
+                    const amount = parseNum(r.D);
+                    const memo = r.F || formatTransferMemo(session?.id);
+                    const note = r.I || "";
+                    return {
+                        id: r.A || "",
+                        amount,
+                        isDone,
+                        statusLabel,
+                        memo,
+                        createdAt,
+                        paidAt,
+                        note
+                    };
+                });
+        }
+
+        function renderHistory(transactions, { force = false } = {}) {
+            const mine = buildMineList(transactions);
+            const sig = JSON.stringify(mine);
+            if (!force && sig === lastHistorySig) return;
+            lastHistorySig = sig;
 
             if (!mine.length) {
                 historyList.innerHTML = `<div class="empty-state">Chưa có giao dịch nạp tiền nào.</div>`;
                 return;
             }
 
-            historyList.innerHTML = "";
-            mine.forEach((r) => {
-                const isDone = isPaidStatus(r.G);
-                const statusLabel = isDone ? "Đã thanh toán" : "Đang xử lí";
-                const createdAt = r.B || "-";
-                const paidAt = isDone ? (r.H && r.H !== "-----" ? r.H : createdAt) : "-----";
-                const amount = parseNum(r.D);
-                const memo = r.F || formatTransferMemo(session?.id);
-                const note = r.I || "";
-
-                const txItemData = {
-                    id: r.A || "",
-                    amount,
-                    isDone,
-                    statusLabel,
-                    memo,
-                    createdAt,
-                    paidAt,
-                    note
-                };
-
+            const frag = document.createDocumentFragment();
+            mine.forEach((txItemData) => {
                 const item = document.createElement("div");
                 item.className = "history-item";
                 item.innerHTML = `
                     <div class="history-left">
                         <div class="history-top">
                             <span class="history-id">${txItemData.id || "Giao dịch"}</span>
-                            <span class="status-badge ${isDone ? "status-done" : "status-pending"}">${statusLabel}</span>
+                            <span class="status-badge ${txItemData.isDone ? "status-done" : "status-pending"}">${txItemData.statusLabel}</span>
                         </div>
-                        <div class="history-meta">${createdAt} · TT: ${paidAt}</div>
+                        <div class="history-meta">${txItemData.createdAt} · TT: ${txItemData.paidAt}</div>
                     </div>
                     <div class="history-right">
-                        <div class="history-amount">+${formatVND(amount)}</div>
+                        <div class="history-amount">+${formatVND(txItemData.amount)}</div>
                         <button type="button" class="detail-btn">Chi tiết</button>
                     </div>
                 `;
-
                 item.querySelector(".detail-btn").addEventListener("click", () => openDetailModal(txItemData));
-                historyList.appendChild(item);
+                frag.appendChild(item);
             });
+
+            historyList.replaceChildren(frag);
         }
 
         function applyBundle(bundle) {
@@ -978,10 +988,28 @@
             );
             if (me) {
                 const updatedBalance = parseNum(me.G);
-                session.id = me.A || session.id || "";
-                session.soDu = updatedBalance;
-                localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-                currentBalanceEl.textContent = formatVND(updatedBalance);
+                const nextId = me.A || session.id || "";
+                const nextRole = me.F || session.role || "user";
+                const nextName = me.E || session.hoTen || "";
+
+                if (
+                    updatedBalance !== lastBalanceShown ||
+                    nextId !== session.id ||
+                    nextRole !== session.role ||
+                    nextName !== session.hoTen
+                ) {
+                    session = {
+                        ...session,
+                        id: nextId,
+                        role: nextRole,
+                        hoTen: nextName,
+                        soDu: updatedBalance
+                    };
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+                    currentBalanceEl.textContent = formatVND(updatedBalance);
+                    accountLabelEl.textContent = `${session.hoTen ? session.hoTen + " · " : ""}${session.email || ""}`;
+                    lastBalanceShown = updatedBalance;
+                }
             }
 
             renderHistory(payments);
@@ -991,7 +1019,7 @@
             syncBtn.classList.add("spinning");
             syncBtn.disabled = true;
             try {
-                await window.dongbo.forceSyncNow();
+                await window.dongbo.syncImmediate();
             } catch {
                 // Giữ nguyên dữ liệu hiện tại nếu lỗi mạng tạm thời
             } finally {
@@ -1034,10 +1062,25 @@
                     throw new Error("Không nhận được mã giao dịch sau khi tạo lệnh.");
                 }
 
+                await window.dongbo?.ingestAfterAdd?.("Thanh toán", addRes, {
+                    fallbackRow: {
+                        A: orderId,
+                        B: now.toLocaleString("vi-VN"),
+                        C: session.email,
+                        D: amount,
+                        E: session.hoTen || "",
+                        F: memo,
+                        G: "Đang xử lí",
+                        H: "-----",
+                        I: note
+                    },
+                    refreshFromServer: true
+                });
+
                 showMsg("Đã tạo lệnh nạp tiền! Đang mở trang QR...", "success");
                 setTimeout(() => {
                     goToQrPage(orderId);
-                }, 250);
+                }, 200);
             } catch (err) {
                 showMsg(err.message || "Không thể tạo lệnh nạp tiền.");
                 setLoading(false);
