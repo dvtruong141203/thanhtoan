@@ -435,6 +435,41 @@
             border-color: rgba(56, 189, 248, 0.24);
         }
 
+        .data-row.clickable {
+            cursor: pointer;
+            user-select: none;
+        }
+        .data-row.clickable:active {
+            transform: scale(0.99);
+        }
+
+        .row-chevron {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+        }
+        .data-row.clickable:hover .row-chevron {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            transform: translateX(2px);
+        }
+        .row-chevron svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .row-main {
             min-width: 0;
             flex: 1;
@@ -1252,7 +1287,9 @@
                 const amt = parseNum(r.D);
 
                 const el = document.createElement("div");
-                el.className = "data-row";
+                el.className = "data-row clickable";
+                el.setAttribute("role", "button");
+                el.setAttribute("tabindex", "0");
                 el.innerHTML = `
                     <div class="row-main">
                         <div class="row-head">
@@ -1262,12 +1299,18 @@
                         <div class="row-amount">+${formatVND(amt)}</div>
                         <div class="row-sub">${r.C || "-"} · ${r.B || "-"}</div>
                     </div>
-                    <div class="row-actions">
-                        <button type="button" class="btn-sm view-detail">Xem chi tiết</button>
-                    </div>
+                    <span class="row-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                    </span>
                 `;
 
-                el.querySelector(".view-detail").addEventListener("click", () => openOrderDetail(r));
+                el.addEventListener("click", () => openOrderDetail(r));
+                el.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openOrderDetail(r);
+                    }
+                });
                 frag.appendChild(el);
             });
 
