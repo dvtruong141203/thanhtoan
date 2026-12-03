@@ -21,6 +21,7 @@
     let isRunning = false;
     let pollTimer = null;
     let heartbeatTimer = null;
+    let ramCache = null;
 
     function hasActiveSession() {
         try {
@@ -33,7 +34,8 @@
 
     function readLock() {
         try {
-            return JSON.parse(localStorage.getItem(LEADER_LOCK_KEY) || "null");
+            const raw = localStorage.getItem(LEADER_LOCK_KEY);
+            return raw ? JSON.parse(raw) : null;
         } catch {
             return null;
         }
@@ -82,6 +84,8 @@
     }
 
     function notifyListeners(payload) {
+        if (!payload) return;
+        ramCache = payload;
         listeners.forEach((fn) => {
             try {
                 fn(payload);
@@ -96,10 +100,10 @@
             taiKhoan: Array.isArray(bundle?.taiKhoan) ? bundle.taiKhoan : [],
             thanhToan: Array.isArray(bundle?.thanhToan) ? bundle.thanhToan : [],
             home: Array.isArray(bundle?.home) ? bundle.home : [],
-            raw: bundle?.raw ?? null,
             syncedAt: Date.now(),
             leaderTabId: TAB_ID
         };
+        ramCache = record;
         try {
             localStorage.setItem(MEMORY_KEY, JSON.stringify(record));
         } catch {}
@@ -107,8 +111,12 @@
     }
 
     function getCachedData() {
+        if (ramCache) return ramCache;
         try {
-            return JSON.parse(localStorage.getItem(MEMORY_KEY) || "null");
+            const raw = localStorage.getItem(MEMORY_KEY);
+            if (!raw) return null;
+            ramCache = JSON.parse(raw);
+            return ramCache;
         } catch {
             return null;
         }
@@ -129,15 +137,16 @@
         }
 
         if (typeof global.thanhtoan === "function") {
-            const allData = {};
-            for (const name of sheets) {
-                const mod = global.thanhtoan(name);
-                const r = typeof mod?.getAll === "function"
-                    ? await mod.getAll()
-                    : (typeof mod?.get === "function" ? await mod.get() : []);
-                allData[name] = Array.isArray(r) ? r : (r?.data || []);
-            }
-            return { status: "success", all_data: allData };
+            const entries = await Promise.all(
+                sheets.map(async (name) => {
+                    const mod = global.thanhtoan(name);
+                    const r = typeof mod?.getAll === "function"
+                        ? await mod.getAll()
+                        : (typeof mod?.get === "function" ? await mod.get() : []);
+                    return [name, Array.isArray(r) ? r : (r?.data || [])];
+                })
+            );
+            return { status: "success", all_data: Object.fromEntries(entries) };
         }
 
         throw new Error("Không tìm thấy window.thanhtoan");
@@ -148,7 +157,14 @@
             stop();
             return null;
         }
-        if (isFetching) return getCachedData();
+
+        const cached = getCachedData();
+        if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 300) {
+            notifyListeners(cached);
+            return cached;
+        }
+
+        if (isFetching) return cached;
 
         if (claimLeader && document.visibilityState !== "hidden") {
             writeLock({
@@ -158,12 +174,6 @@
             });
             isLeader = true;
         } else if (!tryAcquireOrRenewLeader()) {
-            return getCachedData();
-        }
-
-        const cached = getCachedData();
-        if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 400) {
-            notifyListeners(cached);
             return cached;
         }
 
@@ -177,8 +187,7 @@
             const record = saveMemory({
                 taiKhoan: defaultExtractRows(res, "TaiKhoan"),
                 thanhToan: defaultExtractRows(res, "Thanh toán"),
-                home: defaultExtractRows(res, "Home"),
-                raw: res
+                home: defaultExtractRows(res, "Home")
             });
 
             if (channel) {
@@ -188,12 +197,6 @@
             return record;
         } catch (err) {
             console.error("[dongbo] Lỗi lấy dữ liệu:", err);
-            if (channel) {
-                channel.postMessage({
-                    type: "SYNC_ERROR",
-                    error: err && err.message ? err.message : "Lỗi đồng bộ"
-                });
-            }
             throw err;
         } finally {
             isFetching = false;
@@ -216,6 +219,7 @@
 
     function stop() {
         isRunning = false;
+        ramCache = null;
         if (pollTimer) {
             clearInterval(pollTimer);
             pollTimer = null;
@@ -282,6 +286,9 @@
     function subscribe(callback) {
         if (typeof callback === "function") {
             listeners.add(callback);
+            if (ramCache) {
+                try { callback(ramCache); } catch {}
+            }
         }
         return () => listeners.delete(callback);
     }
@@ -292,6 +299,7 @@
             const msg = event.data;
             if (!msg || typeof msg !== "object") return;
             if (msg.type === "SYNC_DATA" && msg.payload) {
+                ramCache = msg.payload;
                 notifyListeners(msg.payload);
             }
         });
@@ -310,7 +318,10 @@
         if (e.key === MEMORY_KEY && e.newValue) {
             try {
                 const parsed = JSON.parse(e.newValue);
-                if (parsed) notifyListeners(parsed);
+                if (parsed) {
+                    ramCache = parsed;
+                    notifyListeners(parsed);
+                }
             } catch {}
         }
         if (e.key === LEADER_LOCK_KEY) {
@@ -321,6 +332,8 @@
     global.addEventListener("visibilitychange", () => {
         if (!isRunning || !hasActiveSession()) return;
         if (document.visibilityState !== "hidden") {
+            const cached = getCachedData();
+            if (cached) notifyListeners(cached);
             if (tryAcquireOrRenewLeader()) {
                 runLeaderSync({ force: false }).catch(() => {});
             }
