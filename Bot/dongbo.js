@@ -131,6 +131,37 @@
         });
     }
 
+    function normalizeAddedRows(addRes, sheetName, fallbackRow = null) {
+        const extracted = defaultExtractRows(addRes, sheetName);
+        if (extracted.length) return extracted;
+        const raw = addRes?.data ?? addRes?.matched_data ?? addRes;
+        const single = Array.isArray(raw) ? raw[0] : (raw && typeof raw === "object" ? raw : null);
+        const merged = { ...(single || {}), ...(fallbackRow || {}) };
+        const hasValue = Object.keys(merged).some(
+            (k) => k !== "row" && k !== "_row" && String(merged[k] ?? "").trim() !== ""
+        );
+        return hasValue ? [merged] : [];
+    }
+
+    function mergeRowsIntoSheet(existingRows, addedRows) {
+        const next = Array.isArray(existingRows) ? existingRows.slice() : [];
+        addedRows.forEach((item) => {
+            const id = String(item?.A || item?.id || "").trim();
+            const rowNum = item?.row ?? item?._row;
+            const idx = next.findIndex((r) => {
+                if (id && String(r?.A || "").trim() === id) return true;
+                if (rowNum && (r?.row === rowNum || r?._row === rowNum)) return true;
+                return false;
+            });
+            if (idx >= 0) {
+                next[idx] = { ...next[idx], ...item };
+            } else {
+                next.push(item);
+            }
+        });
+        return next;
+    }
+
     async function fetchSheetsFallback(sheets) {
         if (global.thanhtoan && typeof global.thanhtoan.getMultiple === "function") {
             return await global.thanhtoan.getMultiple(sheets);
@@ -201,6 +232,43 @@
         } finally {
             isFetching = false;
         }
+    }
+
+    async function ingestAfterAdd(sheetName, addRes, { fallbackRow = null, refreshFromServer = true } = {}) {
+        const base = getCachedData() || { taiKhoan: [], thanhToan: [], home: [] };
+        const addedRows = normalizeAddedRows(addRes, sheetName, fallbackRow);
+
+        const updated = {
+            taiKhoan: sheetName === "TaiKhoan" ? mergeRowsIntoSheet(base.taiKhoan, addedRows) : (base.taiKhoan || []),
+            thanhToan: sheetName === "Thanh toán" ? mergeRowsIntoSheet(base.thanhToan, addedRows) : (base.thanhToan || []),
+            home: sheetName === "Home" ? mergeRowsIntoSheet(base.home, addedRows) : (base.home || [])
+        };
+
+        const record = saveMemory(updated);
+        if (channel) {
+            channel.postMessage({ type: "SYNC_DATA", payload: record });
+        }
+        notifyListeners(record);
+
+        if (refreshFromServer && hasActiveSession()) {
+            try {
+                return await runLeaderSync({ force: true, claimLeader: true });
+            } catch {
+                return record;
+            }
+        }
+        return record;
+    }
+
+    async function syncImmediate() {
+        if (!hasActiveSession()) {
+            stop();
+            return null;
+        }
+        if (!isRunning) {
+            start({ sheets: sheetNames, immediate: false });
+        }
+        return await runLeaderSync({ force: true, claimLeader: true });
     }
 
     function tick() {
@@ -351,6 +419,8 @@
         stop,
         subscribe,
         getCachedData,
+        ingestAfterAdd,
+        syncImmediate,
         forceSyncNow: () => runLeaderSync({ force: true, claimLeader: true }),
         isLeader: () => isLeader,
         hasActiveSession
