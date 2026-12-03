@@ -23,13 +23,74 @@
     let heartbeatTimer = null;
     let ramCache = null;
 
-    function hasActiveSession() {
+    function readSession() {
         try {
-            const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-            return Boolean(s && (s.email || s.id));
+            return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         } catch {
+            return null;
+        }
+    }
+
+    function hasActiveSession() {
+        const s = readSession();
+        return Boolean(s && (s.email || s.id));
+    }
+
+    function clearAuthData() {
+        [SESSION_KEY, MEMORY_KEY, LEADER_LOCK_KEY, "pending_payment_order"].forEach((k) => {
+            try { localStorage.removeItem(k); } catch {}
+        });
+        try { sessionStorage.clear(); } catch {}
+    }
+
+    function forceLogoutAndClear(reason = "pw_changed") {
+        stop();
+        clearAuthData();
+        if (channel) {
+            try {
+                channel.postMessage({ type: "FORCE_LOGOUT", reason });
+            } catch {}
+        }
+        const pathname = (global.location?.pathname || "").toLowerCase();
+        const isAuthPage = pathname.endsWith("/login.html") || pathname.endsWith("/register.html");
+        if (!isAuthPage && global.location) {
+            const q = reason ? `?reason=${encodeURIComponent(reason)}` : "";
+            global.location.replace(`./login.html${q}`);
+        }
+    }
+
+    function verifySessionAgainstAccounts(accounts) {
+        if (!Array.isArray(accounts) || !accounts.length) return true;
+        const sess = readSession();
+        if (!sess || (!sess.email && !sess.id)) return false;
+
+        const targetEmail = String(sess.email || "").trim().toLowerCase();
+        const targetId = String(sess.id || "").trim();
+
+        const matched = accounts.find((r) => {
+            if (!r || typeof r !== "object") return false;
+            const rowEmail = String(r.C || "").trim().toLowerCase();
+            const rowId = String(r.A || "").trim();
+            if (targetEmail && rowEmail === targetEmail) return true;
+            if (!targetEmail && targetId && rowId === targetId) return true;
+            return false;
+        });
+
+        if (!matched) {
+            forceLogoutAndClear("account_removed");
             return false;
         }
+
+        if (sess.pw !== undefined && sess.pw !== null && String(sess.pw) !== "") {
+            const sheetPw = String(matched.D ?? "").trim();
+            const savedPw = String(sess.pw ?? "").trim();
+            if (sheetPw !== savedPw) {
+                forceLogoutAndClear("pw_changed");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     function readLock() {
@@ -85,6 +146,7 @@
 
     function notifyListeners(payload) {
         if (!payload) return;
+        if (!verifySessionAgainstAccounts(payload.taiKhoan)) return;
         ramCache = payload;
         listeners.forEach((fn) => {
             try {
@@ -103,6 +165,9 @@
             syncedAt: Date.now(),
             leaderTabId: TAB_ID
         };
+        if (!verifySessionAgainstAccounts(record.taiKhoan)) {
+            return null;
+        }
         ramCache = record;
         try {
             localStorage.setItem(MEMORY_KEY, JSON.stringify(record));
@@ -220,6 +285,7 @@
                 thanhToan: defaultExtractRows(res, "Thanh toán"),
                 home: defaultExtractRows(res, "Home")
             });
+            if (!record) return null;
 
             if (channel) {
                 channel.postMessage({ type: "SYNC_DATA", payload: record });
@@ -245,6 +311,8 @@
         };
 
         const record = saveMemory(updated);
+        if (!record) return null;
+
         if (channel) {
             channel.postMessage({ type: "SYNC_DATA", payload: record });
         }
@@ -317,6 +385,7 @@
         const cached = getCachedData();
         if (cached) {
             notifyListeners(cached);
+            if (!hasActiveSession()) return;
         }
 
         if (!heartbeatTimer) {
@@ -354,7 +423,7 @@
     function subscribe(callback) {
         if (typeof callback === "function") {
             listeners.add(callback);
-            if (ramCache) {
+            if (ramCache && hasActiveSession()) {
                 try { callback(ramCache); } catch {}
             }
         }
@@ -363,10 +432,20 @@
 
     if (channel) {
         channel.addEventListener("message", (event) => {
-            if (!isRunning || !hasActiveSession()) return;
             const msg = event.data;
             if (!msg || typeof msg !== "object") return;
+            if (msg.type === "FORCE_LOGOUT") {
+                stop();
+                clearAuthData();
+                const pathname = (global.location?.pathname || "").toLowerCase();
+                if (!pathname.endsWith("/login.html") && !pathname.endsWith("/register.html") && global.location) {
+                    global.location.replace(`./login.html?reason=${encodeURIComponent(msg.reason || "pw_changed")}`);
+                }
+                return;
+            }
+            if (!isRunning || !hasActiveSession()) return;
             if (msg.type === "SYNC_DATA" && msg.payload) {
+                if (!verifySessionAgainstAccounts(msg.payload.taiKhoan)) return;
                 ramCache = msg.payload;
                 notifyListeners(msg.payload);
             }
@@ -377,6 +456,10 @@
         if (e.key === SESSION_KEY) {
             if (!hasActiveSession()) {
                 stop();
+                const pathname = (global.location?.pathname || "").toLowerCase();
+                if (!pathname.endsWith("/login.html") && !pathname.endsWith("/register.html") && global.location) {
+                    global.location.replace("./login.html");
+                }
             } else if (isRunning) {
                 start({ immediate: true });
             }
@@ -387,6 +470,7 @@
             try {
                 const parsed = JSON.parse(e.newValue);
                 if (parsed) {
+                    if (!verifySessionAgainstAccounts(parsed.taiKhoan)) return;
                     ramCache = parsed;
                     notifyListeners(parsed);
                 }
@@ -402,6 +486,7 @@
         if (document.visibilityState !== "hidden") {
             const cached = getCachedData();
             if (cached) notifyListeners(cached);
+            if (!hasActiveSession()) return;
             if (tryAcquireOrRenewLeader()) {
                 runLeaderSync({ force: false }).catch(() => {});
             }
@@ -421,6 +506,7 @@
         getCachedData,
         ingestAfterAdd,
         syncImmediate,
+        forceLogoutAndClear,
         forceSyncNow: () => runLeaderSync({ force: true, claimLeader: true }),
         isLeader: () => isLeader,
         hasActiveSession
