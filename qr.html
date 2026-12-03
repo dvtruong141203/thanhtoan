@@ -458,6 +458,7 @@
         let status = "Đang xử lí";
         let paidAt = "-----";
         let balanceCredited = false;
+        let lastQrSig = "";
 
         const syncBtn = document.getElementById("syncBtn");
         const errorCard = document.getElementById("errorCard");
@@ -512,9 +513,14 @@
             return `https://img.vietqr.io/image/${BANK_INFO.bankId}-${BANK_INFO.accountNo}-compact2.png?${q.toString()}`;
         }
 
-        function renderOrder() {
+        function renderOrder({ force = false } = {}) {
             if (!orderRow) return;
             showOrderView();
+
+            const effectivePaidAt = isPaid(status) ? (paidAt && paidAt !== "-----" ? paidAt : "Hoàn tất") : "-----";
+            const sig = `${amount}|${memo}|${status}|${effectivePaidAt}`;
+            if (!force && sig === lastQrSig) return;
+            lastQrSig = sig;
 
             bankNameEl.textContent = BANK_INFO.bankName;
             accountNoEl.textContent = BANK_INFO.accountNo;
@@ -528,7 +534,7 @@
 
             if (isPaid(status)) {
                 statusDot.className = "dot green";
-                statusLine.textContent = `Đã thanh toán (${paidAt && paidAt !== "-----" ? paidAt : "Hoàn tất"}).`;
+                statusLine.textContent = `Đã thanh toán (${effectivePaidAt}).`;
             } else {
                 statusDot.className = "dot amber";
                 statusLine.textContent = "Đang xử lí — Tuyệt đối không sửa số tiền và nội dung chuyển khoản.";
@@ -617,7 +623,7 @@
             syncBtn.classList.add("syncing");
             syncBtn.disabled = true;
             try {
-                const fresh = await window.dongbo?.forceSyncNow?.();
+                const fresh = await window.dongbo?.syncImmediate?.();
                 if (fresh) {
                     await processBundle(fresh, { allowNotFoundError: true });
                 } else if (!orderRow) {
