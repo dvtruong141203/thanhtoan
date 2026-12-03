@@ -671,7 +671,6 @@
         </div>
 
         <section class="panel">
-            <!-- Tab 1: Thanh toán -->
             <div class="tab-pane active" id="pane-payments">
                 <div class="toolbar">
                     <input type="text" id="paymentSearch" class="search-input" placeholder="Tìm mã GD, email, nội dung CK...">
@@ -686,7 +685,6 @@
                 </div>
             </div>
 
-            <!-- Tab 2: Tài khoản -->
             <div class="tab-pane" id="pane-accounts">
                 <input type="text" id="accountSearch" class="search-input" placeholder="Tìm tên, email hoặc ID tài khoản...">
                 <div class="item-list" id="accountsList">
@@ -694,7 +692,6 @@
                 </div>
             </div>
 
-            <!-- Tab 3: Ứng dụng Home -->
             <div class="tab-pane" id="pane-home">
                 <form class="add-form" id="addHomeForm">
                     <input type="text" id="homeNameInput" class="mini-input" placeholder="Tên ứng dụng (A)" required>
@@ -709,7 +706,6 @@
         </section>
     </main>
 
-    <!-- Modal Xem chi tiết đơn nạp & Duyệt đơn -->
     <div id="orderDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
         <div class="modal-card">
             <div class="modal-head">
@@ -766,7 +762,6 @@
         </div>
     </div>
 
-    <!-- Modal chỉnh sửa tài khoản -->
     <div id="editAccountModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-head">
@@ -789,7 +784,6 @@
         </div>
     </div>
 
-    <!-- Modal chỉnh sửa ứng dụng Home -->
     <div id="editHomeModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-card">
             <div class="modal-head">
@@ -856,10 +850,15 @@
             home: []
         };
         let paymentFilter = "all";
-        let selectedOrder = null;
+        let selectedOrderId = "";
         let editingAccount = null;
         let editingHomeItem = null;
         let busyAction = false;
+
+        let lastStatsSig = "";
+        let lastPaymentsSig = "";
+        let lastAccountsSig = "";
+        let lastHomeSig = "";
 
         function showToast(text, type = "ok") {
             toastBox.textContent = text;
@@ -894,19 +893,32 @@
             return null;
         }
 
-        function renderStats() {
+        function getSelectedOrder() {
+            if (!selectedOrderId) return null;
+            return stateData.thanhToan.find((r) => String(r?.A || "").trim() === selectedOrderId) || null;
+        }
+
+        function renderStats({ force = false } = {}) {
             const pendingCount = stateData.thanhToan.filter((r) => !isPaidStatus(r.G)).length;
             const paidSum = stateData.thanhToan
                 .filter((r) => isPaidStatus(r.G))
                 .reduce((acc, r) => acc + parseNum(r.D), 0);
+            const usersCount = stateData.taiKhoan.length;
+
+            const sig = `${pendingCount}|${paidSum}|${usersCount}`;
+            if (!force && sig === lastStatsSig) return;
+            lastStatsSig = sig;
 
             statPending.textContent = String(pendingCount);
             statPaidAmount.textContent = formatVND(paidSum);
-            statUsers.textContent = String(stateData.taiKhoan.length);
+            statUsers.textContent = String(usersCount);
         }
 
-        function openOrderDetail(txRow) {
-            selectedOrder = txRow;
+        function syncOrderDetailModalView() {
+            if (!orderDetailModal.classList.contains("open")) return;
+            const txRow = getSelectedOrder();
+            if (!txRow) return;
+
             const paid = isPaidStatus(txRow.G);
             const statusLabel = paid ? "Đã thanh toán" : "Đang xử lí";
             const paidTime = paid ? (txRow.H && txRow.H !== "-----" ? txRow.H : txRow.B || "Hoàn tất") : "-----";
@@ -926,8 +938,12 @@
 
             modalApproveBtn.style.display = paid ? "none" : "inline-flex";
             modalApproveBtn.disabled = busyAction;
+            modalDeleteBtn.disabled = busyAction;
+        }
 
-            if (txRow.A) {
+        function openOrderDetail(txRow) {
+            selectedOrderId = String(txRow?.A || "").trim();
+            if (txRow?.A) {
                 modalQrLink.href = `./qr.html?id=${encodeURIComponent(txRow.A)}`;
                 modalQrLink.style.pointerEvents = "auto";
                 modalQrLink.style.opacity = "1";
@@ -936,14 +952,13 @@
                 modalQrLink.style.pointerEvents = "none";
                 modalQrLink.style.opacity = "0.4";
             }
-
-            modalDeleteBtn.disabled = busyAction;
             orderDetailModal.classList.add("open");
+            syncOrderDetailModalView();
         }
 
         function closeOrderDetail() {
             orderDetailModal.classList.remove("open");
-            selectedOrder = null;
+            selectedOrderId = "";
         }
 
         closeOrderDetailModal.addEventListener("click", closeOrderDetail);
@@ -952,8 +967,9 @@
         });
 
         modalApproveBtn.addEventListener("click", async () => {
-            if (!selectedOrder || busyAction) return;
-            const target = getRowTarget(selectedOrder);
+            const currentOrder = getSelectedOrder();
+            if (!currentOrder || busyAction) return;
+            const target = getRowTarget(currentOrder);
             if (!target) {
                 showToast("Không xác định được dòng giao dịch.", "err");
                 return;
@@ -970,8 +986,8 @@
                     H: doneTime
                 });
 
-                const txEmail = String(selectedOrder.C || "").trim().toLowerCase();
-                const txAmount = parseNum(selectedOrder.D);
+                const txEmail = String(currentOrder.C || "").trim().toLowerCase();
+                const txAmount = parseNum(currentOrder.D);
                 const acc = stateData.taiKhoan.find(
                     (u) => String(u.C || "").trim().toLowerCase() === txEmail
                 );
@@ -984,8 +1000,8 @@
                     }
                 }
 
-                await window.dongbo?.forceSyncNow?.();
-                showToast(`Đã duyệt đơn ${selectedOrder.A || ""} và cộng ${formatVND(txAmount)}.`, "ok");
+                await window.dongbo?.syncImmediate?.();
+                showToast(`Đã duyệt đơn ${currentOrder.A || ""} và cộng ${formatVND(txAmount)}.`, "ok");
                 closeOrderDetail();
             } catch (err) {
                 showToast(err.message || "Duyệt đơn thất bại.", "err");
@@ -997,16 +1013,17 @@
         });
 
         modalDeleteBtn.addEventListener("click", async () => {
-            if (!selectedOrder || busyAction) return;
-            const target = getRowTarget(selectedOrder);
+            const currentOrder = getSelectedOrder();
+            if (!currentOrder || busyAction) return;
+            const target = getRowTarget(currentOrder);
             if (!target) return;
 
             busyAction = true;
             modalDeleteBtn.disabled = true;
             try {
                 await ThanhToanApi.del(target);
-                await window.dongbo?.forceSyncNow?.();
-                showToast(`Đã xóa đơn ${selectedOrder.A || ""}.`, "ok");
+                await window.dongbo?.syncImmediate?.();
+                showToast(`Đã xóa đơn ${currentOrder.A || ""}.`, "ok");
                 closeOrderDetail();
             } catch (err) {
                 showToast(err.message || "Xóa đơn thất bại.", "err");
@@ -1016,7 +1033,7 @@
             }
         });
 
-        function renderPayments() {
+        function renderPayments({ force = false } = {}) {
             const q = paymentSearch.value.trim().toLowerCase();
             const rows = stateData.thanhToan
                 .slice()
@@ -1030,12 +1047,20 @@
                     return hay.includes(q);
                 });
 
+            const sig = JSON.stringify({
+                q,
+                paymentFilter,
+                items: rows.map((r) => [r.A, r.B, r.C, r.D, r.G, r.H])
+            });
+            if (!force && sig === lastPaymentsSig) return;
+            lastPaymentsSig = sig;
+
             if (!rows.length) {
                 paymentsList.innerHTML = `<div class="empty">Không có giao dịch nào phù hợp.</div>`;
                 return;
             }
 
-            paymentsList.innerHTML = "";
+            const frag = document.createDocumentFragment();
             rows.forEach((r) => {
                 const paid = isPaidStatus(r.G);
                 const statusLabel = paid ? "Đã thanh toán" : "Đang xử lí";
@@ -1058,11 +1083,13 @@
                 `;
 
                 el.querySelector(".view-detail").addEventListener("click", () => openOrderDetail(r));
-                paymentsList.appendChild(el);
+                frag.appendChild(el);
             });
+
+            paymentsList.replaceChildren(frag);
         }
 
-        function renderAccounts() {
+        function renderAccounts({ force = false } = {}) {
             const q = accountSearch.value.trim().toLowerCase();
             const rows = stateData.taiKhoan.filter((u) => {
                 if (!q) return true;
@@ -1070,12 +1097,19 @@
                 return hay.includes(q);
             });
 
+            const sig = JSON.stringify({
+                q,
+                items: rows.map((u) => [u.A, u.C, u.E, u.F, u.G])
+            });
+            if (!force && sig === lastAccountsSig) return;
+            lastAccountsSig = sig;
+
             if (!rows.length) {
                 accountsList.innerHTML = `<div class="empty">Không có tài khoản nào.</div>`;
                 return;
             }
 
-            accountsList.innerHTML = "";
+            const frag = document.createDocumentFragment();
             rows.forEach((u) => {
                 const role = String(u.F || "user").trim().toLowerCase();
                 const el = document.createElement("div");
@@ -1100,8 +1134,10 @@
                     document.getElementById("editRoleInput").value = role === "admin" ? "admin" : "user";
                     document.getElementById("editAccountModal").classList.add("open");
                 });
-                accountsList.appendChild(el);
+                frag.appendChild(el);
             });
+
+            accountsList.replaceChildren(frag);
         }
 
         document.getElementById("closeAccountModal").addEventListener("click", () => {
@@ -1121,7 +1157,7 @@
             try {
                 await TaiKhoanApi.edit(target, { G: newBal, F: newRole });
                 document.getElementById("editAccountModal").classList.remove("open");
-                await window.dongbo?.forceSyncNow?.();
+                await window.dongbo?.syncImmediate?.();
                 showToast("Đã cập nhật tài khoản.", "ok");
             } catch (err) {
                 showToast(err.message || "Lỗi cập nhật tài khoản.", "err");
@@ -1131,14 +1167,18 @@
             }
         });
 
-        function renderHomeApps() {
+        function renderHomeApps({ force = false } = {}) {
             const rows = stateData.home;
+            const sig = JSON.stringify(rows.map((item) => [item.A, item.B, item.C]));
+            if (!force && sig === lastHomeSig) return;
+            lastHomeSig = sig;
+
             if (!rows.length) {
                 homeAppsList.innerHTML = `<div class="empty">Chưa có ứng dụng nào trong sheet Home.</div>`;
                 return;
             }
 
-            homeAppsList.innerHTML = "";
+            const frag = document.createDocumentFragment();
             rows.forEach((item) => {
                 const el = document.createElement("div");
                 el.className = "data-row";
@@ -1169,15 +1209,17 @@
                     if (!target) return;
                     try {
                         await HomeApi.del(target);
-                        await window.dongbo?.forceSyncNow?.();
+                        await window.dongbo?.syncImmediate?.();
                         showToast("Đã xóa ứng dụng.", "ok");
                     } catch (err) {
                         showToast(err.message || "Xóa thất bại.", "err");
                     }
                 });
 
-                homeAppsList.appendChild(el);
+                frag.appendChild(el);
             });
+
+            homeAppsList.replaceChildren(frag);
         }
 
         document.getElementById("closeHomeModal").addEventListener("click", () => {
@@ -1203,7 +1245,7 @@
             try {
                 await HomeApi.edit(target, { A: name, B: url, C: role });
                 document.getElementById("editHomeModal").classList.remove("open");
-                await window.dongbo?.forceSyncNow?.();
+                await window.dongbo?.syncImmediate?.();
                 showToast("Đã cập nhật ứng dụng Home.", "ok");
             } catch (err) {
                 showToast(err.message || "Lỗi cập nhật ứng dụng.", "err");
@@ -1227,10 +1269,13 @@
 
             addBtn.disabled = true;
             try {
-                await HomeApi.add({ A: name, B: url, C: role });
+                const addRes = await HomeApi.add({ A: name, B: url, C: role });
                 nameInput.value = "";
                 urlInput.value = "";
-                await window.dongbo?.forceSyncNow?.();
+                await window.dongbo?.ingestAfterAdd?.("Home", addRes, {
+                    fallbackRow: { A: name, B: url, C: role },
+                    refreshFromServer: true
+                });
                 showToast("Đã thêm ứng dụng mới.", "ok");
             } catch (err) {
                 showToast(err.message || "Thêm ứng dụng thất bại.", "err");
@@ -1253,12 +1298,12 @@
                 document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
                 btn.classList.add("active");
                 paymentFilter = btn.dataset.filter;
-                renderPayments();
+                renderPayments({ force: true });
             });
         });
 
-        paymentSearch.addEventListener("input", renderPayments);
-        accountSearch.addEventListener("input", renderAccounts);
+        paymentSearch.addEventListener("input", () => renderPayments({ force: true }));
+        accountSearch.addEventListener("input", () => renderAccounts({ force: true }));
 
         function applyBundle(bundle) {
             if (!bundle) return;
@@ -1271,13 +1316,14 @@
             renderPayments();
             renderAccounts();
             renderHomeApps();
+            syncOrderDetailModalView();
         }
 
         async function manualSync() {
             syncBtn.classList.add("spinning");
             syncBtn.disabled = true;
             try {
-                await window.dongbo?.forceSyncNow?.();
+                await window.dongbo?.syncImmediate?.();
             } catch {
                 showToast("Chưa thể đồng bộ dữ liệu.", "err");
             } finally {
