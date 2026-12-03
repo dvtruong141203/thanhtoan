@@ -861,6 +861,7 @@
                     id: created.A ?? "",
                     ngayTao: created.B ?? new Date().toLocaleString("vi-VN"),
                     email: String(created.C || email).trim(),
+                    pw: String(created.D ?? password).trim(),
                     hoTen: String(created.E || hoTen).trim(),
                     role: String(created.F || "user").trim() || "user",
                     soDu: Number(String(created.G ?? "0").replace(/[^\d.-]/g, "")) || 0,
@@ -869,6 +870,18 @@
                 };
 
                 localStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+                await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
+                    fallbackRow: {
+                        A: newSession.id,
+                        B: newSession.ngayTao,
+                        C: newSession.email,
+                        D: newSession.pw,
+                        E: newSession.hoTen,
+                        F: newSession.role,
+                        G: newSession.soDu
+                    },
+                    refreshFromServer: true
+                });
                 window.dongbo?.start?.({ sheets: SHEET_NAMES, immediate: true });
                 showMsg(`Chào mừng ${newSession.hoTen}! Đang vào trang chủ...`, "success");
                 setTimeout(() => {
