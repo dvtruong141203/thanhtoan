@@ -305,9 +305,15 @@
             border-radius: 16px;
             background: var(--field);
             border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: background 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        .history-item:hover { background: var(--field-hover); }
+        .history-item:hover {
+            background: var(--field-hover);
+            border-color: rgba(56, 189, 248, 0.24);
+        }
+        .history-item:active { transform: scale(0.99); }
 
         .history-left { min-width: 0; flex: 1; }
         .history-top {
@@ -333,7 +339,7 @@
         .history-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-shrink: 0;
         }
         .history-amount {
@@ -343,22 +349,29 @@
             text-align: right;
         }
 
-        .detail-btn {
-            height: 32px;
-            padding: 0 11px;
-            border-radius: 10px;
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            background: rgba(56, 189, 248, 0.1);
-            color: #7dd3fc;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s ease;
+        .row-chevron {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s ease, transform 0.15s ease;
         }
-        .detail-btn:hover {
-            background: rgba(56, 189, 248, 0.2);
-            color: #ffffff;
+        .history-item:hover .row-chevron {
+            color: var(--accent);
+            transform: translateX(2px);
+        }
+        .row-chevron svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .status-badge {
@@ -654,7 +667,7 @@
             <div class="panel-head">
                 <div>
                     <h1 class="panel-title">Lịch sử nạp tiền</h1>
-                    <p class="panel-desc">Bấm Chi tiết để xem thông tin hoặc mở mã QR thanh toán.</p>
+                    <p class="panel-desc">Ấn vào giao dịch để xem chi tiết hoặc mở mã QR thanh toán.</p>
                 </div>
             </div>
             <div class="history-list" id="historyList">
@@ -958,6 +971,8 @@
             mine.forEach((txItemData) => {
                 const item = document.createElement("div");
                 item.className = "history-item";
+                item.setAttribute("role", "button");
+                item.setAttribute("tabindex", "0");
                 item.innerHTML = `
                     <div class="history-left">
                         <div class="history-top">
@@ -968,10 +983,18 @@
                     </div>
                     <div class="history-right">
                         <div class="history-amount">+${formatVND(txItemData.amount)}</div>
-                        <button type="button" class="detail-btn">Chi tiết</button>
+                        <span class="row-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                        </span>
                     </div>
                 `;
-                item.querySelector(".detail-btn").addEventListener("click", () => openDetailModal(txItemData));
+                item.addEventListener("click", () => openDetailModal(txItemData));
+                item.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openDetailModal(txItemData);
+                    }
+                });
                 frag.appendChild(item);
             });
 
