@@ -402,7 +402,12 @@
         const EYE_OFF = `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
 
         const params = new URLSearchParams(window.location.search);
-        if (params.get("email")) {
+        const reason = params.get("reason");
+        if (reason === "pw_changed") {
+            showMsg("Thông tin tài khoản hoặc mật khẩu đã thay đổi. Vui lòng đăng nhập lại.", "error");
+        } else if (reason === "account_removed") {
+            showMsg("Tài khoản không còn tồn tại trên hệ thống. Vui lòng đăng nhập lại.", "error");
+        } else if (params.get("email")) {
             loginEmail.value = params.get("email");
             showMsg(params.get("changed") ? "Đổi mật khẩu thành công! Hãy đăng nhập lại." : "Đăng ký thành công! Hãy đăng nhập.", "success");
         }
@@ -453,6 +458,7 @@
                     id: u.A ?? "",
                     ngayTao: u.B ?? "",
                     email: String(u.C || email).trim(),
+                    pw: String(u.D ?? password).trim(),
                     hoTen: String(u.E || "").trim(),
                     role: String(u.F || "user").trim() || "user",
                     soDu: Number(String(u.G || "0").replace(/[^\d.-]/g, "")) || 0,
