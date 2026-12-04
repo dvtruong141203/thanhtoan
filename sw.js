@@ -1,6 +1,7 @@
-const APP_CACHE_NAME = "dinh-truong-system-v1";
+const APP_CACHE_NAME = "dinh-truong-system-v2";
 const APP_ASSETS = [
   "./",
+  "./index.html",
   "./home.html",
   "./login.html",
   "./register.html",
