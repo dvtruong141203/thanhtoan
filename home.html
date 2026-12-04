@@ -80,9 +80,9 @@
             cursor: pointer;
             transition: border-color 0.15s ease, background 0.15s ease;
         }
-        .web-item:hover {
+        .web-item:hover, .web-item.active {
             border-color: var(--border-focus);
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(56, 189, 248, 0.1);
         }
         .web-name { font-size: 14px; font-weight: 700; }
         .web-url { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--text-2); margin-top: 3px; word-break: break-all; }
@@ -130,6 +130,9 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
+        const SELECTED_ITEM_KEY = "selected_home_item";
+        const SELECTED_ROW_KEY = "home_selected_row";
+
         function readSession() {
             try {
                 return JSON.parse(localStorage.getItem("user_session") || "null");
@@ -181,7 +184,6 @@
             emailEl.textContent = email;
             balEl.textContent = soDu.toLocaleString("vi-VN") + " đ";
 
-            // Chỉ hiện nút Đổi mật khẩu khi đã đăng nhập
             changePwBtn.classList.remove("hidden");
             logoutBtn.classList.remove("hidden");
             loginBtn.classList.add("hidden");
@@ -190,33 +192,39 @@
             else adminBtn.classList.add("hidden");
         }
 
-        function buildUrlWithRow(rawUrl, rowValue) {
-            const cleanUrl = String(rawUrl || "").trim();
-            if (!cleanUrl) return "";
-            try {
-                const u = new URL(cleanUrl, window.location.href);
-                if (rowValue !== undefined && rowValue !== null && String(rowValue).trim() !== "") {
-                    u.searchParams.set("row", String(rowValue).trim());
+        function normalizeHomeRecord(rawRow, idx) {
+            const rowNum = Number(rawRow?.row ?? rawRow?._row ?? (idx + 2));
+            const record = {
+                row: Number.isFinite(rowNum) ? rowNum : (idx + 2),
+                A: String(rawRow?.A ?? "").trim(),
+                B: String(rawRow?.B ?? "").trim(),
+                C: String(rawRow?.C ?? "").trim()
+            };
+            Object.keys(rawRow || {}).forEach((k) => {
+                if (k !== "row" && k !== "_row" && !(k in record)) {
+                    record[k] = rawRow[k];
                 }
-                return u.toString();
-            } catch {
-                const sep = cleanUrl.includes("?") ? "&" : "?";
-                return `${cleanUrl}${sep}row=${encodeURIComponent(String(rowValue ?? ""))}`;
-            }
+            });
+            return record;
+        }
+
+        function selectHomeItem(record) {
+            localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(record));
+            localStorage.setItem(SELECTED_ROW_KEY, String(record.row));
+
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set("row", String(record.row));
+            window.location.href = currentUrl.toString();
         }
 
         function renderWebList(homeRows) {
             const listEl = document.getElementById("webList");
             const rows = Array.isArray(homeRows) ? homeRows : [];
+            const activeRowParam = new URLSearchParams(window.location.search).get("row");
 
             const items = rows
-                .map((r, idx) => {
-                    const rowId = r?.row ?? r?._row ?? r?.A ?? (idx + 2);
-                    const name = String(r?.B || r?.A || `Trang web #${idx + 1}`).trim();
-                    const url = String(r?.C || r?.D || r?.url || "").trim();
-                    return { rowId, name, url };
-                })
-                .filter((item) => Boolean(item.url));
+                .map((r, idx) => normalizeHomeRecord(r, idx))
+                .filter((item) => Boolean(item.A || item.B));
 
             if (!items.length) {
                 listEl.innerHTML = `<div style="font-size:13px;color:var(--text-2);">Chưa có danh sách web trong sheet Home.</div>`;
@@ -227,19 +235,17 @@
             items.forEach((item) => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = "web-item";
+                const isSelected = activeRowParam && String(item.row) === String(activeRowParam);
+                btn.className = isSelected ? "web-item active" : "web-item";
                 btn.innerHTML = `
                     <div>
-                        <div class="web-name">${item.name}</div>
-                        <div class="web-url">${item.url}</div>
+                        <div class="web-name">${item.A || `Mục #${item.row}`}</div>
+                        <div class="web-url">${item.B || ""}</div>
                     </div>
-                    <span class="web-tag">row=${item.rowId}</span>
+                    <span class="web-tag">row=${item.row}</span>
                 `;
                 btn.addEventListener("click", () => {
-                    const targetUrl = buildUrlWithRow(item.url, item.rowId);
-                    if (targetUrl) {
-                        window.location.href = targetUrl;
-                    }
+                    selectHomeItem(item);
                 });
                 listEl.appendChild(btn);
             });
