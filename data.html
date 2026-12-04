@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem dữ liệu theo Key</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+    button {
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 12px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <h2>Xem dữ liệu từ localStorage theo Key</h2>
+
+  <form id="keyForm" class="row">
+    <input
+      type="text"
+      id="keyInput"
+      placeholder="Nhập tên key (ví dụ: username, theme)..."
+      required
+    />
+    <button type="submit">Xem dữ liệu</button>
+  </form>
+
+  <h3>Kết quả:</h3>
+  <pre id="result">Chưa có dữ liệu được truy vấn.</pre>
+
+  <script>
+    const form = document.getElementById("keyForm");
+    const keyInput = document.getElementById("keyInput");
+    const resultEl = document.getElementById("result");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const key = keyInput.value.trim();
+
+      if (!key) {
+        resultEl.textContent = "Vui lòng nhập tên key.";
+        return;
+      }
+
+      // Đổi localStorage thành sessionStorage nếu bạn muốn đọc sessionStorage
+      const rawValue = localStorage.getItem(key);
+
+      if (rawValue === null) {
+        resultEl.textContent = `Không tìm thấy key "${key}" trong localStorage.`;
+        return;
+      }
+
+      // Nếu giá trị là chuỗi JSON hợp lệ thì định dạng đẹp, ngược lại hiển thị nguyên bản
+      try {
+        const parsed = JSON.parse(rawValue);
+        resultEl.textContent = JSON.stringify(parsed, null, 2);
+      } catch {
+        resultEl.textContent = rawValue;
+      }
+    });
+  </script>
+</body>
+</html>
