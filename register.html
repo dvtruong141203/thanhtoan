@@ -111,77 +111,106 @@
     </main>
 
     <script src="./Bot/browser-id.js"></script>
-    <script src="./Bot/thanhtoan.js"></script>
-    <script src="./Bot/dongbo.js"></script>
-    <script>
-        function extractRows(res) {
-            if (Array.isArray(res)) return res;
-            if (Array.isArray(res?.data)) return res.data;
-            if (Array.isArray(res?.matched_data)) return res.matched_data;
-            return [];
+<script src="./Bot/thanhtoan.js"></script>
+<script src="./Bot/dongbo.js"></script>
+<script>
+    const FALLBACK_URL = "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec";
+    const FALLBACK_API_KEY = "DINH_TRUONG_2K3";
+
+    function getClient(sheetName) {
+        if (typeof window.thanhtoan === "function") {
+            return window.thanhtoan(sheetName);
         }
-
-        document.getElementById("registerForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const hoTen = document.getElementById("nameInput").value.trim();
-            const email = document.getElementById("emailInput").value.trim().toLowerCase();
-            const pw = document.getElementById("passwordInput").value.trim();
-            const msgEl = document.getElementById("statusMsg");
-            const btn = document.getElementById("registerBtn");
-
-            msgEl.className = "msg";
-            msgEl.textContent = "Đang tạo tài khoản...";
-            btn.disabled = true;
-
-            try {
-                let duplicated = false;
-                try {
-                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email });
-                    duplicated = extractRows(checkRes).length > 0;
-                } catch {
-                    duplicated = false;
-                }
-
-                if (duplicated) {
-                    msgEl.textContent = "Email này đã được sử dụng.";
-                    btn.disabled = false;
-                    return;
-                }
-
-                const addRes = await window.thanhtoan("TaiKhoan").addId({
-                    C: email,
-                    D: pw,
-                    E: hoTen,
-                    F: "user",
-                    G: 0
-                });
-
-                const createdId = String(addRes?.id || addRes?.data?.A || "").trim();
-
-                localStorage.setItem("user_session", JSON.stringify({
-                    id: createdId,
-                    email,
-                    pw,
-                    hoTen,
-                    role: "user",
-                    soDu: 0,
-                    row: addRes?.row ?? addRes?.data?.row ?? null,
-                    isNewUser: true
-                }));
-
-                await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
-                    fallbackRow: { A: createdId, B: addRes?.time || "", C: email, D: pw, E: hoTen, F: "user", G: 0 },
-                    refreshFromServer: true
-                });
-
-                msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng ký thành công! Đang chuyển trang...";
-                window.location.replace("./home.html");
-            } catch (err) {
-                msgEl.textContent = err?.message || "Không thể đăng ký tài khoản.";
-                btn.disabled = false;
+        async function postDirect(payload) {
+            const res = await fetch(FALLBACK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ api_key: FALLBACK_API_KEY, ...payload }),
+                redirect: "follow"
+            });
+            if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.status === "error") throw new Error(data.message || "Lỗi API");
+            return data;
+        }
+        return {
+            check: (conds, opts = {}) => postDirect({ action: "check", sheet: sheetName, ...conds, ...opts }),
+            addId: (rowData, opts = {}) => {
+                const body = Array.isArray(rowData) ? { data: rowData } : rowData;
+                return postDirect({ action: "add_id", sheet: sheetName, ...body, ...opts });
             }
-        });
-    </script>
+        };
+    }
+
+    function extractRows(res) {
+        if (Array.isArray(res)) return res;
+        if (Array.isArray(res?.data)) return res.data;
+        if (Array.isArray(res?.matched_data)) return res.matched_data;
+        return [];
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const hoTen = document.getElementById("nameInput").value.trim();
+        const email = document.getElementById("emailInput").value.trim().toLowerCase();
+        const pw = document.getElementById("passwordInput").value.trim();
+        const msgEl = document.getElementById("statusMsg");
+        const btn = document.getElementById("registerBtn");
+
+        msgEl.className = "msg";
+        msgEl.textContent = "Đang tạo tài khoản...";
+        btn.disabled = true;
+
+        try {
+            const client = getClient("TaiKhoan");
+            let duplicated = false;
+            try {
+                const checkRes = await client.check({ C: email });
+                duplicated = extractRows(checkRes).length > 0;
+            } catch {
+                duplicated = false;
+            }
+
+            if (duplicated) {
+                msgEl.textContent = "Email này đã được sử dụng.";
+                btn.disabled = false;
+                return;
+            }
+
+            const addRes = await client.addId({
+                C: email,
+                D: pw,
+                E: hoTen,
+                F: "user",
+                G: 0
+            });
+
+            const createdId = String(addRes?.id || addRes?.data?.A || "").trim();
+
+            localStorage.setItem("user_session", JSON.stringify({
+                id: createdId,
+                email,
+                pw,
+                hoTen,
+                role: "user",
+                soDu: 0,
+                row: addRes?.row ?? addRes?.data?.row ?? null,
+                isNewUser: true
+            }));
+
+            await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
+                fallbackRow: { A: createdId, B: addRes?.time || "", C: email, D: pw, E: hoTen, F: "user", G: 0 },
+                refreshFromServer: true
+            });
+
+            msgEl.className = "msg ok";
+            msgEl.textContent = "Đăng ký thành công! Đang chuyển trang...";
+            window.location.replace("./home.html");
+        } catch (err) {
+            msgEl.textContent = err?.message || "Không thể đăng ký tài khoản.";
+            btn.disabled = false;
+        }
+    });
+</script>
 </body>
 </html>
