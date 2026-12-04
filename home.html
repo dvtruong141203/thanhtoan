@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Trang chủ</title>
 
-    <link rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="./Bot/manifest.json">
     <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Shop Đinh Trường">
+    <meta name="apple-mobile-web-app-title" content="Đinh Trường">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#05070e">
 
@@ -924,7 +924,7 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const SESSION_KEY = window.dongbo?.sessionKey || (window.dongbo?.isStandaloneApp ? "sdt_app_user_session" : "sdt_web_user_session");
+        const SESSION_KEY = window.dongbo?.sessionKey || "user_session";
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
 
         const AVATAR_GRADIENTS = [
@@ -941,7 +941,7 @@
 
         function readCurrentSession() {
             try {
-                return JSON.parse(localStorage.getItem(SESSION_KEY) || localStorage.getItem("user_session") || "null");
+                return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
             } catch {
                 return null;
             }
@@ -1007,13 +1007,12 @@
         document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
             window.dongbo?.forceLogoutAndClear?.("");
             localStorage.removeItem(SESSION_KEY);
-            localStorage.removeItem("user_session");
             window.location.replace("./login.html");
         });
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js").catch(() => {});
+                navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(() => {});
             });
         }
 
@@ -1066,13 +1065,7 @@
             }, 2400);
         }
 
-        const fabPosKey = `${window.dongbo?.envPrefix || "sdt_web_"}fab_pos_v6`;
-        const savedPos = JSON.parse(localStorage.getItem(fabPosKey) || "null");
-        if (savedPos && typeof savedPos.x === "number" && typeof savedPos.y === "number") {
-            applyFabPosition(savedPos.x, savedPos.y, false);
-        } else {
-            applyFabPosition(posX, posY, false);
-        }
+        applyFabPosition(posX, posY, false);
         resetIdleTimer();
 
         const getPoint = (e) => (e.touches ? e.touches[0] : e);
@@ -1098,7 +1091,6 @@
             isDragging = false;
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, true);
-            localStorage.setItem(fabPosKey, JSON.stringify({ x: posX, y: posY }));
             resetIdleTimer();
         }
 
@@ -1111,7 +1103,6 @@
         window.addEventListener("resize", () => {
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, false);
-            localStorage.setItem(fabPosKey, JSON.stringify({ x: posX, y: posY }));
         });
 
         const homeScreen = document.getElementById("homeScreen");
@@ -1263,10 +1254,6 @@
         function openApp(app) {
             const cleanUrl = app.url.trim();
             const targetSrc = buildUrlWithId(cleanUrl, app.id);
-            if (cleanUrl.toLowerCase().includes("shop.html")) {
-                window.open(targetSrc, "_blank", "noopener");
-                return;
-            }
             activeUrl = targetSrc;
             activeName = app.name;
             document.title = app.name;
