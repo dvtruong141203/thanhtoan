@@ -11,81 +11,113 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #05070e;
-            --card: rgba(13, 19, 36, 0.8);
+            --bg-0: #05070e;
+            --bg-1: #0b1021;
+            --glass: rgba(14, 21, 40, 0.68);
+            --glass-hi: rgba(255, 255, 255, 0.05);
             --border: rgba(255, 255, 255, 0.09);
-            --border-hi: rgba(56, 189, 248, 0.4);
-            --field: rgba(255, 255, 255, 0.05);
+            --border-focus: rgba(56, 189, 248, 0.5);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
             --err: #fb7185;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100dvh;
-            background: var(--bg);
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.16), transparent 45%),
+                linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
             color: var(--text-1);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
         }
-        .card {
+        .glass-card {
             width: 100%;
             max-width: 400px;
-            padding: 24px 20px;
-            border-radius: 24px;
-            background: var(--card);
+            padding: 26px 22px;
+            border-radius: 26px;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
             border: 1px solid var(--border);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 18px;
         }
-        .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; }
-        .form { display: flex; flex-direction: column; gap: 12px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            width: fit-content;
+        }
+        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-top: 8px; }
+        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
+        .form { display: flex; flex-direction: column; gap: 13px; }
         .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
         .input {
             width: 100%;
-            height: 44px;
+            height: 46px;
             padding: 0 14px;
-            border-radius: 13px;
+            border-radius: 14px;
             border: 1px solid var(--border);
-            background: var(--field);
+            background: var(--glass-hi);
             color: var(--text-1);
             font-family: inherit;
             font-size: 14px;
             outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
-        .input:focus { border-color: var(--border-hi); }
-        .submit-btn {
-            height: 46px;
+        .input:focus {
+            border-color: var(--border-focus);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .btn-primary {
+            height: 48px;
             border: none;
-            border-radius: 14px;
+            border-radius: 15px;
             background: var(--grad);
             color: #fff;
             font-family: inherit;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
-            margin-top: 4px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+            transition: transform 0.15s ease, opacity 0.2s ease;
         }
-        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary:active { transform: scale(0.985); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
         .msg { font-size: 12.5px; min-height: 18px; color: var(--err); }
         .msg.ok { color: var(--ok); }
-        .footer-link { font-size: 12.5px; color: var(--text-2); text-align: center; }
+        .footer-link {
+            padding-top: 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 12.5px;
+            color: var(--text-2);
+            text-align: center;
+        }
         .footer-link a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
     </style>
 </head>
 <body>
-    <main class="card">
+    <main class="glass-card">
         <div>
+            <span class="badge">NEW ACCOUNT</span>
             <h1 class="title">Đăng ký tài khoản</h1>
-            <p class="subtitle">Tạo tài khoản mới để sử dụng hệ thống</p>
+            <p class="subtitle">Khởi tạo tài khoản mới trên hệ thống lưu trữ</p>
         </div>
 
         <form id="registerForm" class="form">
@@ -102,7 +134,7 @@
                 <input id="passwordInput" type="password" class="input" placeholder="Ít nhất 6 ký tự" required minlength="6" autocomplete="new-password">
             </div>
             <div id="statusMsg" class="msg"></div>
-            <button id="registerBtn" type="submit" class="submit-btn">Tạo tài khoản</button>
+            <button id="registerBtn" type="submit" class="btn-primary">Tạo tài khoản</button>
         </form>
 
         <div class="footer-link">
@@ -111,106 +143,77 @@
     </main>
 
     <script src="./Bot/browser-id.js"></script>
-<script src="./Bot/thanhtoan.js"></script>
-<script src="./Bot/dongbo.js"></script>
-<script>
-    const FALLBACK_URL = "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec";
-    const FALLBACK_API_KEY = "DINH_TRUONG_2K3";
-
-    function getClient(sheetName) {
-        if (typeof window.thanhtoan === "function") {
-            return window.thanhtoan(sheetName);
+    <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
+    <script>
+        function extractRows(res) {
+            if (Array.isArray(res)) return res;
+            if (Array.isArray(res?.data)) return res.data;
+            if (Array.isArray(res?.matched_data)) return res.matched_data;
+            return [];
         }
-        async function postDirect(payload) {
-            const res = await fetch(FALLBACK_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ api_key: FALLBACK_API_KEY, ...payload }),
-                redirect: "follow"
-            });
-            if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
-            const data = await res.json();
-            if (data.status === "error") throw new Error(data.message || "Lỗi API");
-            return data;
-        }
-        return {
-            check: (conds, opts = {}) => postDirect({ action: "check", sheet: sheetName, ...conds, ...opts }),
-            addId: (rowData, opts = {}) => {
-                const body = Array.isArray(rowData) ? { data: rowData } : rowData;
-                return postDirect({ action: "add_id", sheet: sheetName, ...body, ...opts });
-            }
-        };
-    }
 
-    function extractRows(res) {
-        if (Array.isArray(res)) return res;
-        if (Array.isArray(res?.data)) return res.data;
-        if (Array.isArray(res?.matched_data)) return res.matched_data;
-        return [];
-    }
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const hoTen = document.getElementById("nameInput").value.trim();
+            const email = document.getElementById("emailInput").value.trim().toLowerCase();
+            const pw = document.getElementById("passwordInput").value.trim();
+            const msgEl = document.getElementById("statusMsg");
+            const btn = document.getElementById("registerBtn");
 
-    document.getElementById("registerForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const hoTen = document.getElementById("nameInput").value.trim();
-        const email = document.getElementById("emailInput").value.trim().toLowerCase();
-        const pw = document.getElementById("passwordInput").value.trim();
-        const msgEl = document.getElementById("statusMsg");
-        const btn = document.getElementById("registerBtn");
+            msgEl.className = "msg";
+            msgEl.textContent = "Đang tạo tài khoản...";
+            btn.disabled = true;
 
-        msgEl.className = "msg";
-        msgEl.textContent = "Đang tạo tài khoản...";
-        btn.disabled = true;
-
-        try {
-            const client = getClient("TaiKhoan");
-            let duplicated = false;
             try {
-                const checkRes = await client.check({ C: email });
-                duplicated = extractRows(checkRes).length > 0;
-            } catch {
-                duplicated = false;
-            }
+                let duplicated = false;
+                try {
+                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email });
+                    duplicated = extractRows(checkRes).length > 0;
+                } catch {
+                    duplicated = false;
+                }
 
-            if (duplicated) {
-                msgEl.textContent = "Email này đã được sử dụng.";
+                if (duplicated) {
+                    msgEl.textContent = "Email này đã được sử dụng.";
+                    btn.disabled = false;
+                    return;
+                }
+
+                const addRes = await window.thanhtoan("TaiKhoan").addId({
+                    C: email,
+                    D: pw,
+                    E: hoTen,
+                    F: "user",
+                    G: 0
+                });
+
+                const createdId = String(addRes?.id || addRes?.data?.A || "").trim();
+
+                localStorage.setItem("user_session", JSON.stringify({
+                    id: createdId,
+                    email,
+                    pw,
+                    hoTen,
+                    role: "user",
+                    soDu: 0,
+                    row: addRes?.row ?? addRes?.data?.row ?? null,
+                    isNewUser: true
+                }));
+
+                await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
+                    fallbackRow: { A: createdId, B: addRes?.time || "", C: email, D: pw, E: hoTen, F: "user", G: 0 },
+                    refreshFromServer: true
+                });
+
+                msgEl.className = "msg ok";
+                msgEl.textContent = "Đăng ký thành công! Đang chuyển trang...";
+                window.location.replace("./home.html");
+            } catch (err) {
+                msgEl.textContent = err?.message || "Không thể đăng ký tài khoản.";
                 btn.disabled = false;
-                return;
             }
-
-            const addRes = await client.addId({
-                C: email,
-                D: pw,
-                E: hoTen,
-                F: "user",
-                G: 0
-            });
-
-            const createdId = String(addRes?.id || addRes?.data?.A || "").trim();
-
-            localStorage.setItem("user_session", JSON.stringify({
-                id: createdId,
-                email,
-                pw,
-                hoTen,
-                role: "user",
-                soDu: 0,
-                row: addRes?.row ?? addRes?.data?.row ?? null,
-                isNewUser: true
-            }));
-
-            await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
-                fallbackRow: { A: createdId, B: addRes?.time || "", C: email, D: pw, E: hoTen, F: "user", G: 0 },
-                refreshFromServer: true
-            });
-
-            msgEl.className = "msg ok";
-            msgEl.textContent = "Đăng ký thành công! Đang chuyển trang...";
-            window.location.replace("./home.html");
-        } catch (err) {
-            msgEl.textContent = err?.message || "Không thể đăng ký tài khoản.";
-            btn.disabled = false;
-        }
-    });
-</script>
+        });
+    </script>
 </body>
 </html>
