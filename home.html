@@ -1327,6 +1327,18 @@
         let isManualSyncing = false;
         let lastRenderSig = "";
 
+        function buildEmbeddedUrlWithRow(rawUrl, rowValue) {
+            const cleanUrl = String(rawUrl || "").trim();
+            const cleanRow = String(rowValue ?? "").trim();
+            if (!cleanUrl || !cleanRow) return cleanUrl;
+
+            const hashIdx = cleanUrl.indexOf("#");
+            const base = hashIdx >= 0 ? cleanUrl.slice(0, hashIdx) : cleanUrl;
+            const hash = hashIdx >= 0 ? cleanUrl.slice(hashIdx) : "";
+            const sep = base.includes("?") ? "&" : "?";
+            return `${base}${sep}row=${encodeURIComponent(cleanRow)}${hash}`;
+        }
+
         function toggleSidebar(forceClose = false) {
             if (forceClose) sidebar.classList.remove("open");
             else sidebar.classList.toggle("open");
@@ -1412,8 +1424,9 @@
             } else {
                 const gridFrag = document.createDocumentFragment();
                 filtered.forEach((app, i) => {
+                    const targetSrc = buildEmbeddedUrlWithRow(app.url, app.row);
                     const card = document.createElement("div");
-                    card.className = "app-card" + (activeUrl === app.url ? " is-current" : "");
+                    card.className = "app-card" + (activeUrl === targetSrc ? " is-current" : "");
                     card.style.animationDelay = `${Math.min(i * 18, 150)}ms`;
 
                     const initial = (app.name.trim()[0] || "A").toUpperCase();
@@ -1438,8 +1451,9 @@
             } else {
                 const listFrag = document.createDocumentFragment();
                 apps.forEach((app) => {
+                    const targetSrc = buildEmbeddedUrlWithRow(app.url, app.row);
                     const li = document.createElement("li");
-                    if (activeUrl === app.url) li.classList.add("active");
+                    if (activeUrl === targetSrc) li.classList.add("active");
                     li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
                     li.querySelector(".list-name").textContent = app.name;
                     li.addEventListener("click", () => {
@@ -1460,7 +1474,8 @@
                 window.open(cleanUrl, "_blank", "noopener");
                 return;
             }
-            activeUrl = cleanUrl;
+            const targetSrc = buildEmbeddedUrlWithRow(cleanUrl, app.row);
+            activeUrl = targetSrc;
             activeName = app.name;
             document.title = app.name;
             btnReload.disabled = false;
@@ -1468,7 +1483,7 @@
 
             topProgress.className = "top-progress loading";
             homeScreen.classList.add("hidden");
-            iframe.src = cleanUrl;
+            iframe.src = targetSrc;
             renderApps(allApps, { force: true });
         }
 
@@ -1522,12 +1537,14 @@
             if (Array.isArray(state.home)) {
                 const freshApps = [];
                 for (let i = 0; i < state.home.length; i++) {
-                    const name = (state.home[i].A || "").toString().trim();
-                    const url = (state.home[i].B || "").toString().trim();
-                    const role = (state.home[i].C || "").toString().trim();
+                    const rowItem = state.home[i] || {};
+                    const name = (rowItem.A || "").toString().trim();
+                    const url = (rowItem.B || "").toString().trim();
+                    const role = (rowItem.C || "").toString().trim();
+                    const rowNum = rowItem.row ?? rowItem._row ?? (i + 2);
                     if (!name || !url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./"))) continue;
                     if (!hasPermission(role)) continue;
-                    freshApps.push({ name, url });
+                    freshApps.push({ name, url, row: rowNum });
                 }
 
                 allApps = freshApps;
