@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Shop Đinh Trường</title>
 
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#050811">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -210,15 +214,13 @@
             color: #ffffff;
             box-shadow: 0 8px 22px rgba(56, 189, 248, 0.3);
         }
-        .btn.download {
-            border-color: rgba(52, 211, 153, 0.34);
+        .btn.install-app {
+            display: none;
+            border-color: rgba(52, 211, 153, 0.35);
             background: rgba(52, 211, 153, 0.14);
             color: var(--ok);
         }
-        .btn.download:hover {
-            background: rgba(52, 211, 153, 0.24);
-            color: #ffffff;
-        }
+        .btn.install-app.visible { display: inline-flex; }
 
         .cart-badge {
             padding: 1px 7px;
@@ -560,19 +562,12 @@
                 </div>
                 <div>
                     <div class="brand-name">Shop Đinh Trường</div>
-                    <div class="brand-sub">Cửa hàng trực tuyến · Tải về dùng ngay</div>
+                    <div class="brand-sub">Ứng dụng cửa hàng trực tuyến</div>
                 </div>
             </div>
 
             <div class="top-actions">
-                <button type="button" class="btn download" id="downloadWebBtn" title="Tải file HTML web về máy">
-                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Tải web (.html)</span>
-                </button>
-                <button type="button" class="btn" id="downloadDataBtn" title="Tải dữ liệu JSON về máy">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    <span>Tải dữ liệu</span>
-                </button>
+                <button type="button" class="btn install-app" id="installAppBtn">Cài ứng dụng</button>
                 <button type="button" class="btn primary" id="openCartBtn">
                     <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                     <span>Giỏ hàng</span>
@@ -648,13 +643,12 @@
         const STORAGE_KEY = "shop_dinh_truong_state_v1";
         const DEFAULT_PRODUCTS = [
             { id: "SP01", name: "Gói Đồng Bộ Sheet Pro", cat: "Gói dịch vụ", price: 50000, stock: 99, desc: "Đồng bộ đa tab thời gian thực, hỗ trợ cấu hình nhanh." },
-            { id: "SP02", name: "Mẫu Web Dark Glassmorphism", cat: "Công cụ", price: 75000, stock: 50, desc: "Giao diện kính tối tối ưu mobile & desktop, tải về dùng ngay." },
+            { id: "SP02", name: "Mẫu Web Dark Glassmorphism", cat: "Công cụ", price: 75000, stock: 50, desc: "Giao diện kính tối tối ưu mobile & desktop, mượt mà." },
             { id: "SP03", name: "Tài Khoản Thành Viên VIP", cat: "Tài khoản", price: 100000, stock: 30, desc: "Kích hoạt quyền truy cập đầy đủ tính năng tiện ích." },
             { id: "SP04", name: "Tiện Ích QR & Đối Soát Tự Động", cat: "Công cụ", price: 120000, stock: 25, desc: "Tạo nội dung chuyển khoản chuẩn và theo dõi trạng thái đơn." }
         ];
 
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
 
         let state = (() => {
             try {
@@ -851,28 +845,27 @@
             });
         }
 
-        function triggerDownload(filename, content, mime = "text/plain;charset=utf-8") {
-            const blob = new Blob([content], { type: mime });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
         }
 
-        document.getElementById("downloadWebBtn").addEventListener("click", () => {
-            const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-            triggerDownload("Shop-Dinh-Truong.html", htmlDoc, "text/html;charset=utf-8");
-            showToast("Đã tải Shop-Dinh-Truong.html về máy.");
+        let deferredPrompt;
+        const installBtn = document.getElementById("installAppBtn");
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.add("visible");
         });
-
-        document.getElementById("downloadDataBtn").addEventListener("click", () => {
-            triggerDownload("shop-dinh-truong-data.json", JSON.stringify(state, null, 2), "application/json;charset=utf-8");
-            showToast("Đã tải dữ liệu shop-dinh-truong-data.json về máy.");
+        installBtn.addEventListener("click", async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBtn.classList.remove("visible");
         });
+        window.addEventListener("appinstalled", () => installBtn.classList.remove("visible"));
 
         document.getElementById("searchInput").addEventListener("input", renderProducts);
         document.querySelectorAll(".cat-chip").forEach((chip) => {
