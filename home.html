@@ -7,6 +7,7 @@
 
     <link rel="manifest" href="./manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Shop Đinh Trường">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#05070e">
 
@@ -44,7 +45,7 @@
         }
 
         html, body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             width: 100vw;
             height: 100vh;
             height: 100dvh;
@@ -94,7 +95,6 @@
             background: #ffffff;
         }
 
-        /* Home Screen */
         .home-screen {
             position: absolute;
             inset: 0;
@@ -174,7 +174,6 @@
             gap: 14px;
         }
 
-        /* Top Navigation Bar */
         .top-bar {
             display: flex;
             align-items: center;
@@ -316,7 +315,6 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Hero Wallet & User Card */
         .hero-card {
             position: relative;
             padding: 18px 20px;
@@ -457,7 +455,6 @@
             flex-shrink: 0;
         }
 
-        /* Search Bar */
         .search-wrap {
             position: relative;
             display: flex;
@@ -496,7 +493,6 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
         }
 
-        /* App Grid */
         .grid-scroll {
             flex-grow: 1;
             overflow-y: auto;
@@ -690,7 +686,6 @@
             cursor: pointer;
         }
 
-        /* Sidebar */
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
@@ -833,7 +828,6 @@
         }
         #installAppBtn.visible { display: block; }
 
-        /* Floating Assistant Button */
         .fab-btn {
             position: fixed;
             top: 0;
@@ -879,7 +873,6 @@
         .fab-btn.is-open .fab-bar:first-child { transform: translateY(3px) rotate(45deg); width: 14px; }
         .fab-btn.is-open .fab-bar:last-child { transform: translateY(-3px) rotate(-45deg); width: 14px; }
 
-        /* Logout Modal */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -1007,6 +1000,9 @@
                             </span>
                         </div>
                         <div class="header-actions">
+                            <a href="./shop.html" class="icon-btn" title="Shop Đinh Trường" aria-label="Shop Đinh Trường">
+                                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                            </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
@@ -1087,7 +1083,6 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         const SESSION_KEY = "user_session";
-        const THREE_SHEETS_MEMORY_KEY = "three_sheets_memory_v1";
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
 
         const AVATAR_GRADIENTS = [
@@ -1169,31 +1164,31 @@
             window.location.replace("./login.html");
         });
 
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
             });
         }
 
         let deferredPrompt;
-        const installBtn = document.getElementById('installAppBtn');
-        window.addEventListener('beforeinstallprompt', (e) => {
+        const installBtn = document.getElementById("installAppBtn");
+        window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            installBtn.classList.add('visible');
+            installBtn.classList.add("visible");
         });
-        installBtn.addEventListener('click', async () => {
+        installBtn.addEventListener("click", async () => {
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
             await deferredPrompt.userChoice;
             deferredPrompt = null;
-            installBtn.classList.remove('visible');
+            installBtn.classList.remove("visible");
         });
-        window.addEventListener('appinstalled', () => installBtn.classList.remove('visible'));
+        window.addEventListener("appinstalled", () => installBtn.classList.remove("visible"));
 
-        const fabBtn = document.getElementById('fabBtn');
-        const sidebar = document.getElementById('sidebar');
-        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const fabBtn = document.getElementById("fabBtn");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarBackdrop = document.getElementById("sidebarBackdrop");
 
         const FAB_SIZE = 44, MARGIN = 10;
         let isDragging = false, hasMoved = false;
@@ -1210,22 +1205,22 @@
         }
 
         function applyFabPosition(x, y, snap = false) {
-            fabBtn.classList.toggle('snapping', snap);
+            fabBtn.classList.toggle("snapping", snap);
             const c = clampPosition(x, y);
             posX = c.x; posY = c.y;
             fabBtn.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
         }
 
         function resetIdleTimer() {
-            fabBtn.classList.remove('idle');
+            fabBtn.classList.remove("idle");
             clearTimeout(idleTimer);
             idleTimer = setTimeout(() => {
-                if (!sidebar.classList.contains('open') && !isDragging) fabBtn.classList.add('idle');
+                if (!sidebar.classList.contains("open") && !isDragging) fabBtn.classList.add("idle");
             }, 2400);
         }
 
-        const savedPos = JSON.parse(localStorage.getItem('fabPos_v6') || 'null');
-        if (savedPos && typeof savedPos.x === 'number' && typeof savedPos.y === 'number') {
+        const savedPos = JSON.parse(localStorage.getItem("fabPos_v6") || "null");
+        if (savedPos && typeof savedPos.x === "number" && typeof savedPos.y === "number") {
             applyFabPosition(savedPos.x, savedPos.y, false);
         } else {
             applyFabPosition(posX, posY, false);
@@ -1239,7 +1234,7 @@
             isDragging = true; hasMoved = false;
             startClientX = pt.clientX; startClientY = pt.clientY;
             startPosX = posX; startPosY = posY;
-            fabBtn.classList.remove('snapping');
+            fabBtn.classList.remove("snapping");
             resetIdleTimer();
         }
         function onDragMove(e) {
@@ -1255,30 +1250,30 @@
             isDragging = false;
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, true);
-            localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
+            localStorage.setItem("fabPos_v6", JSON.stringify({ x: posX, y: posY }));
             resetIdleTimer();
         }
 
-        fabBtn.addEventListener('touchstart', onDragStart, { passive: false });
-        fabBtn.addEventListener('touchmove', onDragMove, { passive: false });
-        fabBtn.addEventListener('touchend', onDragEnd, { passive: false });
-        fabBtn.addEventListener('mousedown', onDragStart);
-        document.addEventListener('mousemove', onDragMove);
-        document.addEventListener('mouseup', onDragEnd);
-        window.addEventListener('resize', () => {
+        fabBtn.addEventListener("touchstart", onDragStart, { passive: false });
+        fabBtn.addEventListener("touchmove", onDragMove, { passive: false });
+        fabBtn.addEventListener("touchend", onDragEnd, { passive: false });
+        fabBtn.addEventListener("mousedown", onDragStart);
+        document.addEventListener("mousemove", onDragMove);
+        document.addEventListener("mouseup", onDragEnd);
+        window.addEventListener("resize", () => {
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, false);
-            localStorage.setItem('fabPos_v6', JSON.stringify({ x: posX, y: posY }));
+            localStorage.setItem("fabPos_v6", JSON.stringify({ x: posX, y: posY }));
         });
 
-        const homeScreen = document.getElementById('homeScreen');
-        const iframe = document.getElementById('webFrame');
-        const topProgress = document.getElementById('topProgress');
-        const btnHome = document.getElementById('btnHome');
-        const btnReload = document.getElementById('btnReload');
-        const resumePill = document.getElementById('resumePill');
-        const resumeName = document.getElementById('resumeName');
-        const appSearchInput = document.getElementById('appSearchInput');
+        const homeScreen = document.getElementById("homeScreen");
+        const iframe = document.getElementById("webFrame");
+        const topProgress = document.getElementById("topProgress");
+        const btnHome = document.getElementById("btnHome");
+        const btnReload = document.getElementById("btnReload");
+        const resumePill = document.getElementById("resumePill");
+        const resumeName = document.getElementById("resumeName");
+        const appSearchInput = document.getElementById("appSearchInput");
 
         let allApps = [];
         let activeUrl = null;
@@ -1287,51 +1282,51 @@
         let lastRenderSig = "";
 
         function toggleSidebar(forceClose = false) {
-            if (forceClose) sidebar.classList.remove('open');
-            else sidebar.classList.toggle('open');
-            const isOpen = sidebar.classList.contains('open');
-            sidebarBackdrop.classList.toggle('active', isOpen);
-            fabBtn.classList.toggle('is-open', isOpen);
+            if (forceClose) sidebar.classList.remove("open");
+            else sidebar.classList.toggle("open");
+            const isOpen = sidebar.classList.contains("open");
+            sidebarBackdrop.classList.toggle("active", isOpen);
+            fabBtn.classList.toggle("is-open", isOpen);
             resetIdleTimer();
         }
 
-        fabBtn.addEventListener('click', () => {
+        fabBtn.addEventListener("click", () => {
             if (hasMoved) { hasMoved = false; return; }
             toggleSidebar();
         });
-        sidebarBackdrop.addEventListener('click', () => toggleSidebar(true));
+        sidebarBackdrop.addEventListener("click", () => toggleSidebar(true));
 
-        btnHome.addEventListener('click', () => {
-            homeScreen.classList.remove('hidden');
+        btnHome.addEventListener("click", () => {
+            homeScreen.classList.remove("hidden");
             document.title = "Trang chủ";
             if (activeUrl) {
                 resumeName.textContent = activeName;
-                resumePill.classList.add('show');
+                resumePill.classList.add("show");
             }
             toggleSidebar(true);
             window.dongbo?.syncImmediate?.().catch(() => {});
         });
 
-        resumePill.addEventListener('click', () => {
+        resumePill.addEventListener("click", () => {
             if (!activeUrl) return;
-            homeScreen.classList.add('hidden');
+            homeScreen.classList.add("hidden");
             document.title = activeName;
         });
 
-        btnReload.addEventListener('click', () => {
+        btnReload.addEventListener("click", () => {
             if (!activeUrl) return;
             toggleSidebar(true);
-            topProgress.className = 'top-progress loading';
-            homeScreen.classList.add('hidden');
-            iframe.src = 'about:blank';
+            topProgress.className = "top-progress loading";
+            homeScreen.classList.add("hidden");
+            iframe.src = "about:blank";
             requestAnimationFrame(() => { iframe.src = activeUrl; });
         });
 
-        const appGrid = document.getElementById('appGrid');
-        const webList = document.getElementById('webList');
-        const homeCount = document.getElementById('homeCount');
-        const refreshHomeBtn = document.getElementById('refreshHomeBtn');
-        const refreshSidebarBtn = document.getElementById('refreshSidebarBtn');
+        const appGrid = document.getElementById("appGrid");
+        const webList = document.getElementById("webList");
+        const homeCount = document.getElementById("homeCount");
+        const refreshHomeBtn = document.getElementById("refreshHomeBtn");
+        const refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
 
         function hasPermission(colC) {
             const userRole = (userSession?.role || "user").toString().trim().toLowerCase();
@@ -1345,7 +1340,7 @@
         }
 
         function showSkeleton() {
-            appGrid.innerHTML = Array.from({ length: 6 }, () => `<div class="skel-card"></div>`).join('');
+            appGrid.innerHTML = Array.from({ length: 6 }, () => `<div class="skel-card"></div>`).join("");
         }
 
         function getGradientForName(name) {
@@ -1371,8 +1366,8 @@
             } else {
                 const gridFrag = document.createDocumentFragment();
                 filtered.forEach((app, i) => {
-                    const card = document.createElement('div');
-                    card.className = 'app-card' + (activeUrl === app.url ? ' is-current' : '');
+                    const card = document.createElement("div");
+                    card.className = "app-card" + (activeUrl === app.url ? " is-current" : "");
                     card.style.animationDelay = `${Math.min(i * 18, 150)}ms`;
 
                     const initial = (app.name.trim()[0] || "A").toUpperCase();
@@ -1385,8 +1380,8 @@
                             <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
                         </span>
                     `;
-                    card.querySelector('.card-title').textContent = app.name;
-                    card.addEventListener('click', () => openApp(app));
+                    card.querySelector(".card-title").textContent = app.name;
+                    card.addEventListener("click", () => openApp(app));
                     gridFrag.appendChild(card);
                 });
                 appGrid.replaceChildren(gridFrag);
@@ -1397,11 +1392,11 @@
             } else {
                 const listFrag = document.createDocumentFragment();
                 apps.forEach((app) => {
-                    const li = document.createElement('li');
-                    if (activeUrl === app.url) li.classList.add('active');
+                    const li = document.createElement("li");
+                    if (activeUrl === app.url) li.classList.add("active");
                     li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
-                    li.querySelector('.list-name').textContent = app.name;
-                    li.addEventListener('click', () => {
+                    li.querySelector(".list-name").textContent = app.name;
+                    li.addEventListener("click", () => {
                         toggleSidebar(true);
                         openApp(app);
                     });
@@ -1411,31 +1406,31 @@
             }
         }
 
-        appSearchInput.addEventListener('input', () => renderApps(allApps, { force: true }));
+        appSearchInput.addEventListener("input", () => renderApps(allApps, { force: true }));
 
         function openApp(app) {
             activeUrl = app.url;
             activeName = app.name;
             document.title = app.name;
             btnReload.disabled = false;
-            resumePill.classList.remove('show');
+            resumePill.classList.remove("show");
 
-            topProgress.className = 'top-progress loading';
-            homeScreen.classList.add('hidden');
+            topProgress.className = "top-progress loading";
+            homeScreen.classList.add("hidden");
             iframe.src = app.url;
             renderApps(allApps, { force: true });
         }
 
-        iframe.addEventListener('load', () => {
-            if (iframe.src && iframe.src !== 'about:blank') {
-                topProgress.className = 'top-progress done';
-                setTimeout(() => { topProgress.className = 'top-progress'; }, 320);
+        iframe.addEventListener("load", () => {
+            if (iframe.src && iframe.src !== "about:blank") {
+                topProgress.className = "top-progress done";
+                setTimeout(() => { topProgress.className = "top-progress"; }, 320);
             }
         });
 
         function setLoadingState(loading) {
-            refreshHomeBtn.classList.toggle('spinning', loading);
-            refreshSidebarBtn.classList.toggle('spinning', loading);
+            refreshHomeBtn.classList.toggle("spinning", loading);
+            refreshSidebarBtn.classList.toggle("spinning", loading);
             refreshHomeBtn.disabled = loading;
             refreshSidebarBtn.disabled = loading;
         }
@@ -1476,10 +1471,10 @@
             if (Array.isArray(state.home)) {
                 const freshApps = [];
                 for (let i = 0; i < state.home.length; i++) {
-                    const name = (state.home[i].A || '').toString().trim();
-                    const url = (state.home[i].B || '').toString().trim();
-                    const role = (state.home[i].C || '').toString().trim();
-                    if (!name || !url || (!url.startsWith('http://') && !url.startsWith('https://'))) continue;
+                    const name = (state.home[i].A || "").toString().trim();
+                    const url = (state.home[i].B || "").toString().trim();
+                    const role = (state.home[i].C || "").toString().trim();
+                    if (!name || !url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./"))) continue;
                     if (!hasPermission(role)) continue;
                     freshApps.push({ name, url });
                 }
@@ -1499,15 +1494,15 @@
                 await window.dongbo.syncImmediate();
             } catch (err) {
                 if (!allApps.length) {
-                    homeCount.textContent = 'Lỗi';
+                    homeCount.textContent = "Lỗi";
                     appGrid.innerHTML = `
                         <div class="status-card">
                             <div style="color:#fb7185;font-weight:700;margin-bottom:4px;">Không thể tải danh sách</div>
-                            <div>${err.message || 'Kiểm tra lại kết nối mạng và thử lại.'}</div>
+                            <div>${err.message || "Kiểm tra lại kết nối mạng và thử lại."}</div>
                             <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
                         </div>
                     `;
-                    document.getElementById('retryLoadBtn')?.addEventListener('click', handleManualSync);
+                    document.getElementById("retryLoadBtn")?.addEventListener("click", handleManualSync);
                 }
             } finally {
                 isManualSyncing = false;
@@ -1515,8 +1510,8 @@
             }
         }
 
-        refreshHomeBtn.addEventListener('click', handleManualSync);
-        refreshSidebarBtn.addEventListener('click', handleManualSync);
+        refreshHomeBtn.addEventListener("click", handleManualSync);
+        refreshSidebarBtn.addEventListener("click", handleManualSync);
 
         if (userSession && (userSession.email || userSession.id)) {
             const cached = window.dongbo?.getCachedData?.();
