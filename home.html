@@ -833,6 +833,9 @@
                         <div class="user-balance" id="sidebarBalance">0 đ</div>
                     </div>
                     <div class="user-actions">
+                        <a href="./password.html" id="sidebarPasswordBtn" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" style="display:none;">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </a>
                         <a href="./admin.html" id="sidebarAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         </a>
@@ -876,6 +879,9 @@
                             <a href="./thanhtoan.html" class="topup-btn" title="Nạp tiền" aria-label="Nạp tiền">
                                 <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                 <span>Nạp tiền</span>
+                            </a>
+                            <a href="./password.html" id="homePasswordBtn" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" style="display:none;">
+                                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                             </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -926,6 +932,8 @@
     <script>
         const SESSION_KEY = window.dongbo?.sessionKey || "user_session";
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
+        const SELECTED_ITEM_KEY = "selected_home_item";
+        const SELECTED_ROW_KEY = "home_selected_row";
 
         const AVATAR_GRADIENTS = [
             "linear-gradient(135deg, #38bdf8, #2563eb)",
@@ -981,16 +989,21 @@
         }
 
         function syncProfileHeader(sess) {
-            const name = sess.hoTen || "Người dùng";
-            const role = String(sess.role || "user").trim();
-            const balanceText = formatVND(sess.soDu || 0);
+            const isLoggedIn = Boolean(sess && (sess.email || sess.id));
+            const name = sess?.hoTen || "Người dùng";
+            const role = String(sess?.role || "user").trim();
+            const balanceText = formatVND(sess?.soDu || 0);
 
             document.getElementById("headerName").textContent = name;
             document.getElementById("headerBalance").textContent = balanceText;
             document.getElementById("userName").textContent = name;
             document.getElementById("sidebarBalance").textContent = balanceText;
 
-            const isAdmin = role.toLowerCase() === "admin";
+            const showPw = isLoggedIn ? "inline-flex" : "none";
+            document.getElementById("homePasswordBtn").style.display = showPw;
+            document.getElementById("sidebarPasswordBtn").style.display = showPw;
+
+            const isAdmin = isLoggedIn && role.toLowerCase() === "admin";
             document.getElementById("homeAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
             document.getElementById("sidebarAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
         }
@@ -1118,16 +1131,16 @@
         let activeName = "Trang chủ";
         let lastRenderSig = "";
 
-        function buildUrlWithId(rawUrl, itemId) {
-            const cleanUrl = String(rawUrl || "").trim();
-            const cleanId = String(itemId ?? "").trim();
-            if (!cleanUrl || !cleanId) return cleanUrl;
-
-            const hashIdx = cleanUrl.indexOf("#");
-            const base = hashIdx >= 0 ? cleanUrl.slice(0, hashIdx) : cleanUrl;
-            const hash = hashIdx >= 0 ? cleanUrl.slice(hashIdx) : "";
-            const sep = base.includes("?") ? "&" : "?";
-            return `${base}${sep}id=${encodeURIComponent(cleanId)}${hash}`;
+        function updateHomeQueryRow(rowVal) {
+            try {
+                const u = new URL(window.location.href);
+                if (rowVal !== undefined && rowVal !== null && String(rowVal).trim() !== "") {
+                    u.searchParams.set("row", String(rowVal).trim());
+                } else {
+                    u.searchParams.delete("row");
+                }
+                window.history.replaceState({}, "", u.toString());
+            } catch {}
         }
 
         function toggleSidebar(forceClose = false) {
@@ -1209,9 +1222,8 @@
             } else {
                 const gridFrag = document.createDocumentFragment();
                 apps.forEach((app, i) => {
-                    const targetSrc = buildUrlWithId(app.url, app.id);
                     const card = document.createElement("div");
-                    card.className = "app-card" + (activeUrl === targetSrc ? " is-current" : "");
+                    card.className = "app-card" + (activeUrl === app.url ? " is-current" : "");
                     card.style.animationDelay = `${Math.min(i * 18, 150)}ms`;
 
                     const initial = (app.name.trim()[0] || "A").toUpperCase();
@@ -1236,9 +1248,8 @@
             } else {
                 const listFrag = document.createDocumentFragment();
                 apps.forEach((app) => {
-                    const targetSrc = buildUrlWithId(app.url, app.id);
                     const li = document.createElement("li");
-                    if (activeUrl === targetSrc) li.classList.add("active");
+                    if (activeUrl === app.url) li.classList.add("active");
                     li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
                     li.querySelector(".list-name").textContent = app.name;
                     li.addEventListener("click", () => {
@@ -1251,18 +1262,31 @@
             }
         }
 
-        function openApp(app) {
-            const cleanUrl = app.url.trim();
-            const targetSrc = buildUrlWithId(cleanUrl, app.id);
-            activeUrl = targetSrc;
+        function openApp(app, { keepHomeScreen = false } = {}) {
+            const cleanUrl = String(app.url || "").trim();
+            if (!cleanUrl) return;
+
+            const savedPayload = app.record || {
+                row: app.row,
+                A: app.name,
+                B: cleanUrl,
+                C: app.role || "user"
+            };
+            localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(savedPayload));
+            localStorage.setItem(SELECTED_ROW_KEY, String(app.row ?? ""));
+            updateHomeQueryRow(app.row);
+
+            activeUrl = cleanUrl;
             activeName = app.name;
             document.title = app.name;
             btnReload.disabled = false;
-            resumePill.classList.remove("show");
 
-            topProgress.className = "top-progress loading";
-            homeScreen.classList.add("hidden");
-            iframe.src = targetSrc;
+            if (!keepHomeScreen) {
+                resumePill.classList.remove("show");
+                topProgress.className = "top-progress loading";
+                homeScreen.classList.add("hidden");
+            }
+            iframe.src = cleanUrl;
             renderApps(allApps, { force: true });
         }
 
@@ -1318,14 +1342,43 @@
                     const name = (rowItem.A || "").toString().trim();
                     const url = (rowItem.B || "").toString().trim();
                     const role = (rowItem.C || "").toString().trim();
-                    const itemId = rowItem.id ?? rowItem.A ?? rowItem.row ?? rowItem._row ?? (i + 2);
+                    const rowNum = Number(rowItem.row ?? rowItem._row ?? (i + 2));
+                    const finalRow = Number.isFinite(rowNum) ? rowNum : (i + 2);
+
                     if (!name || !url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./"))) continue;
                     if (!hasPermission(role)) continue;
-                    freshApps.push({ name, url, id: itemId });
+
+                    const record = {
+                        row: finalRow,
+                        A: name,
+                        B: url,
+                        C: role || "user"
+                    };
+                    Object.keys(rowItem).forEach((k) => {
+                        if (k !== "row" && k !== "_row" && !(k in record)) {
+                            record[k] = rowItem[k];
+                        }
+                    });
+
+                    freshApps.push({
+                        name,
+                        url,
+                        role: role || "user",
+                        row: finalRow,
+                        record
+                    });
                 }
 
                 allApps = freshApps;
                 renderApps(allApps, { force: forceRender });
+
+                const queryRow = new URLSearchParams(window.location.search).get("row");
+                if (queryRow && !activeUrl) {
+                    const matched = allApps.find(a => String(a.row) === String(queryRow));
+                    if (matched) {
+                        openApp(matched, { keepHomeScreen: false });
+                    }
+                }
             }
         }
 
