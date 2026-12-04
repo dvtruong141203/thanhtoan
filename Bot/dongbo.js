@@ -3,13 +3,11 @@
     "use strict";
 
     const CHANNEL_NAME = "dongbo_channel_v1";
-
     const SHEET_KEYS = {
         thanh_toan: "sheet_thanh_toan",
         tai_khoan: "sheet_tai_khoan",
         home: "sheet_home"
     };
-
     const SESSION_KEY = "user_session";
     const INTERVAL_MS = 5000;
 
@@ -38,10 +36,7 @@
             const toRemove = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
-                if (!k) continue;
-                if (!keep.has(k)) {
-                    toRemove.push(k);
-                }
+                if (k && !keep.has(k)) toRemove.push(k);
             }
             toRemove.forEach((k) => localStorage.removeItem(k));
         } catch {}
@@ -50,7 +45,6 @@
     cleanupExtraLocalStorage();
 
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
-
     const listeners = new Set();
     let sheetNames = ["TaiKhoan", "Thanh toán", "Home"];
     let fetcher = null;
@@ -76,9 +70,8 @@
     function readSheetStorage(alias) {
         const norm = normalizeSheetAlias(alias);
         if (!norm) return [];
-        const key = SHEET_KEYS[norm];
         try {
-            const raw = localStorage.getItem(key);
+            const raw = localStorage.getItem(SHEET_KEYS[norm]);
             if (!raw) return [];
             const parsed = JSON.parse(raw);
             return Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.rows) ? parsed.rows : []);
@@ -90,21 +83,15 @@
     function writeSheetStorage(alias, rows) {
         const norm = normalizeSheetAlias(alias);
         if (!norm) return [];
-        const key = SHEET_KEYS[norm];
         const safeRows = Array.isArray(rows) ? rows : [];
         try {
-            localStorage.setItem(key, JSON.stringify(safeRows));
+            localStorage.setItem(SHEET_KEYS[norm], JSON.stringify(safeRows));
         } catch {}
         return safeRows;
     }
 
     function clearAuthData() {
-        [
-            SESSION_KEY,
-            SHEET_KEYS.thanh_toan,
-            SHEET_KEYS.tai_khoan,
-            SHEET_KEYS.home
-        ].forEach((k) => {
+        [SESSION_KEY, SHEET_KEYS.thanh_toan, SHEET_KEYS.tai_khoan, SHEET_KEYS.home].forEach((k) => {
             try { localStorage.removeItem(k); } catch {}
         });
         cleanupExtraLocalStorage();
@@ -114,9 +101,7 @@
         stop();
         clearAuthData();
         if (channel) {
-            try {
-                channel.postMessage({ type: "FORCE_LOGOUT", reason });
-            } catch {}
+            try { channel.postMessage({ type: "FORCE_LOGOUT", reason }); } catch {}
         }
         const pathname = (global.location?.pathname || "").toLowerCase();
         const isAuthPage = pathname.endsWith("/login.html") || pathname.endsWith("/register.html");
@@ -163,9 +148,7 @@
     function getSheet(alias) {
         const norm = normalizeSheetAlias(alias);
         if (!norm) return [];
-        if (ramCache && Array.isArray(ramCache[norm])) {
-            return ramCache[norm];
-        }
+        if (ramCache && Array.isArray(ramCache[norm])) return ramCache[norm];
         return readSheetStorage(norm);
     }
 
@@ -193,11 +176,7 @@
         if (!verifySessionAgainstAccounts(payload.tai_khoan)) return;
         ramCache = payload;
         listeners.forEach((fn) => {
-            try {
-                fn(payload);
-            } catch (e) {
-                console.error("[dongbo] Lỗi callback:", e);
-            }
+            try { fn(payload); } catch (e) { console.error("[dongbo] Lỗi callback:", e); }
         });
     }
 
@@ -210,9 +189,7 @@
             : (Array.isArray(bundle?.taiKhoan) ? bundle.taiKhoan : []);
         const home = Array.isArray(bundle?.home) ? bundle.home : [];
 
-        if (!verifySessionAgainstAccounts(tai_khoan)) {
-            return null;
-        }
+        if (!verifySessionAgainstAccounts(tai_khoan)) return null;
 
         writeSheetStorage("thanh_toan", thanh_toan);
         writeSheetStorage("tai_khoan", tai_khoan);
@@ -244,7 +221,11 @@
         if (extracted.length) return extracted;
         const raw = addRes?.data ?? addRes?.matched_data ?? addRes;
         const single = Array.isArray(raw) ? raw[0] : (raw && typeof raw === "object" ? raw : null);
-        const merged = { ...(single || {}), ...(fallbackRow || {}) };
+        const merged = { ...(fallbackRow || {}), ...(single || {}) };
+        if (addRes?.id && !merged.A) merged.A = addRes.id;
+        if (addRes?.time && !merged.B) merged.B = addRes.time;
+        if (addRes?.row && !merged.row) merged.row = addRes.row;
+
         const hasValue = Object.keys(merged).some(
             (k) => k !== "row" && k !== "_row" && String(merged[k] ?? "").trim() !== ""
         );
@@ -261,33 +242,30 @@
                 if (rowNum && (r?.row === rowNum || r?._row === rowNum)) return true;
                 return false;
             });
-            if (idx >= 0) {
-                next[idx] = { ...next[idx], ...item };
-            } else {
-                next.push(item);
-            }
+            if (idx >= 0) next[idx] = { ...next[idx], ...item };
+            else next.push(item);
         });
         return next;
     }
 
     async function fetchSheetsFallback(sheets) {
-        if (global.thanhtoan && typeof global.thanhtoan.getMultiple === "function") {
+        if (typeof global.thanhtoan === "function" && typeof global.thanhtoan.getMultiple === "function") {
             return await global.thanhtoan.getMultiple(sheets);
         }
-
         if (typeof global.thanhtoan === "function") {
             const entries = await Promise.all(
                 sheets.map(async (name) => {
-                    const mod = global.thanhtoan(name);
-                    const r = typeof mod?.getAll === "function"
-                        ? await mod.getAll()
-                        : (typeof mod?.get === "function" ? await mod.get() : []);
-                    return [name, Array.isArray(r) ? r : (r?.data || [])];
+                    try {
+                        const r = await global.thanhtoan(name).get();
+                        const rows = Array.isArray(r) ? r : (r?.data || r?.all_data?.[name] || []);
+                        return [name, rows];
+                    } catch {
+                        return [name, []];
+                    }
                 })
             );
             return { status: "success", all_data: Object.fromEntries(entries) };
         }
-
         throw new Error("Không tìm thấy window.thanhtoan");
     }
 
@@ -296,13 +274,11 @@
             stop();
             return null;
         }
-
         const cached = getCachedData();
         if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 300) {
             notifyListeners(cached);
             return cached;
         }
-
         if (isFetching) return cached;
 
         const activeFetcher = typeof fetcher === "function"
@@ -318,10 +294,7 @@
                 home: defaultExtractRows(res, "Home")
             });
             if (!record) return null;
-
-            if (channel) {
-                channel.postMessage({ type: "SYNC_DATA", payload: record });
-            }
+            if (channel) channel.postMessage({ type: "SYNC_DATA", payload: record });
             notifyListeners(record);
             return record;
         } catch (err) {
@@ -345,10 +318,7 @@
 
         const record = saveSheets(updated);
         if (!record) return null;
-
-        if (channel) {
-            channel.postMessage({ type: "SYNC_DATA", payload: record });
-        }
+        if (channel) channel.postMessage({ type: "SYNC_DATA", payload: record });
         notifyListeners(record);
 
         if (refreshFromServer && hasActiveSession()) {
@@ -366,9 +336,7 @@
             stop();
             return null;
         }
-        if (!isRunning) {
-            start({ sheets: sheetNames, immediate: false });
-        }
+        if (!isRunning) start({ sheets: sheetNames, immediate: false });
         return await runSync({ force: true });
     }
 
@@ -395,14 +363,8 @@
             stop();
             return;
         }
-
-        if (Array.isArray(sheets) && sheets.length) {
-            sheetNames = sheets.slice();
-        }
-        if (typeof customFetcher === "function") {
-            fetcher = customFetcher;
-        }
-
+        if (Array.isArray(sheets) && sheets.length) sheetNames = sheets.slice();
+        if (typeof customFetcher === "function") fetcher = customFetcher;
         isRunning = true;
 
         const cached = getCachedData();
@@ -410,16 +372,10 @@
             notifyListeners(cached);
             if (!hasActiveSession()) return;
         }
-
-        if (!pollTimer) {
-            pollTimer = setInterval(tick, INTERVAL_MS);
-        }
-
+        if (!pollTimer) pollTimer = setInterval(tick, INTERVAL_MS);
         if (immediate) {
             const stale = !cached || (Date.now() - Number(cached.syncedAt || 0) >= INTERVAL_MS);
-            if (stale) {
-                runSync({ force: true }).catch(() => {});
-            }
+            if (stale) runSync({ force: true }).catch(() => {});
         }
     }
 
@@ -468,14 +424,8 @@
             }
             return;
         }
-
         if (!isRunning || !hasActiveSession()) return;
-
-        if (
-            e.key === SHEET_KEYS.thanh_toan ||
-            e.key === SHEET_KEYS.tai_khoan ||
-            e.key === SHEET_KEYS.home
-        ) {
+        if (e.key === SHEET_KEYS.thanh_toan || e.key === SHEET_KEYS.tai_khoan || e.key === SHEET_KEYS.home) {
             const fresh = getCachedData();
             if (fresh) {
                 if (!verifySessionAgainstAccounts(fresh.tai_khoan)) return;
