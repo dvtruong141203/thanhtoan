@@ -4,1117 +4,196 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Nạp tiền</title>
-
+    <link rel="manifest" href="./Bot/manifest.json">
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #05070e;
-            --card: rgba(14, 19, 34, 0.72);
-            --card-border: rgba(255, 255, 255, 0.085);
-            --field: rgba(255, 255, 255, 0.045);
-            --field-hover: rgba(255, 255, 255, 0.072);
-            --field-focus: rgba(56, 189, 248, 0.08);
+            --card: rgba(13, 19, 36, 0.8);
+            --border: rgba(255, 255, 255, 0.09);
+            --border-hi: rgba(56, 189, 248, 0.4);
+            --field: rgba(255, 255, 255, 0.05);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
-            --text-3: #64748b;
-            --accent: #38bdf8;
-            --accent-2: #818cf8;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
-            --warn: #fbbf24;
             --err: #fb7185;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100dvh;
-            width: 100%;
             background: var(--bg);
             color: var(--text-1);
-            padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
         }
-
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.42;
-        }
-        .orb-1 {
-            width: 340px;
-            height: 340px;
-            top: -90px;
-            left: -70px;
-            background: #0ea5e9;
-        }
-        .orb-2 {
-            width: 360px;
-            height: 360px;
-            bottom: -110px;
-            right: -80px;
-            background: #6366f1;
-        }
-
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-            background-size: 36px 36px;
-            mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 540px;
+        .wrap {
+            max-width: 460px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 14px;
-            animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            height: 38px;
-            padding: 0 14px;
-            border-radius: 13px;
+        .card {
+            padding: 20px;
+            border-radius: 22px;
             background: var(--card);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--card-border);
-            color: var(--text-1);
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background 0.16s ease, border-color 0.16s ease;
-        }
-        .back-link:hover {
-            background: var(--field-hover);
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-        .back-link svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .refresh-btn {
-            height: 38px;
-            padding: 0 13px;
-            border-radius: 13px;
-            border: 1px solid var(--card-border);
-            background: var(--card);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            color: var(--text-2);
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.16s ease;
-        }
-        .refresh-btn:hover {
-            color: var(--text-1);
-            background: var(--field-hover);
-        }
-        .refresh-btn svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        .refresh-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .balance-hero {
-            position: relative;
-            padding: 20px 22px;
-            border-radius: 24px;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(99, 102, 241, 0.15) 100%);
-            backdrop-filter: blur(32px) saturate(160%);
-            -webkit-backdrop-filter: blur(32px) saturate(160%);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--border);
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
             gap: 14px;
         }
-
-        .balance-info { min-width: 0; }
-        .balance-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #7dd3fc;
-            margin-bottom: 6px;
-        }
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--ok);
-            box-shadow: 0 0 8px var(--ok);
-        }
-
-        .balance-val {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: #ffffff;
-            line-height: 1.15;
-        }
-
-        .balance-user {
-            font-size: 12px;
-            color: var(--text-2);
-            margin-top: 5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .open-topup-btn {
-            height: 44px;
-            padding: 0 16px;
-            border: none;
-            border-radius: 14px;
-            background: var(--grad);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            flex-shrink: 0;
-            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.3);
-            transition: transform 0.15s ease, box-shadow 0.18s ease;
-        }
-        .open-topup-btn:hover { box-shadow: 0 12px 28px rgba(56, 189, 248, 0.42); }
-        .open-topup-btn:active { transform: scale(0.97); }
-        .open-topup-btn svg {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.4;
-            stroke-linecap: round;
-        }
-
-        .panel {
-            padding: 22px 20px;
-            border-radius: 26px;
-            background: var(--card);
-            backdrop-filter: blur(36px) saturate(165%);
-            -webkit-backdrop-filter: blur(36px) saturate(165%);
-            border: 1px solid var(--card-border);
-            box-shadow:
-                0 24px 65px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        .panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        .panel-title {
-            font-size: 16.5px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--text-1);
-        }
-        .panel-desc {
-            font-size: 12px;
-            color: var(--text-2);
-            margin-top: 3px;
-        }
-
-        .history-list {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .history-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 13px 14px;
-            border-radius: 16px;
-            background: var(--field);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-        .history-item:hover {
-            background: var(--field-hover);
-            border-color: rgba(56, 189, 248, 0.24);
-        }
-        .history-item:active { transform: scale(0.99); }
-
-        .history-left { min-width: 0; flex: 1; }
-        .history-top {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-        .history-id {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-1);
-        }
-        .history-meta {
-            color: var(--text-3);
-            font-size: 11.5px;
-            margin-top: 4px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .history-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        .history-amount {
-            font-size: 13.5px;
-            font-weight: 800;
-            color: var(--ok);
-            text-align: right;
-        }
-
-        .row-chevron {
-            width: 24px;
-            height: 24px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-3);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: color 0.15s ease, transform 0.15s ease;
-        }
-        .history-item:hover .row-chevron {
-            color: var(--accent);
-            transform: translateX(2px);
-        }
-        .row-chevron svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .status-pending {
-            background: rgba(251, 191, 36, 0.15);
-            color: var(--warn);
-        }
-        .status-done {
-            background: rgba(52, 211, 153, 0.15);
-            color: var(--ok);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 20px 10px;
-            font-size: 12.5px;
-            color: var(--text-3);
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(3, 6, 14, 0.72);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
-        }
-        .modal-backdrop.open {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 440px;
-            max-height: calc(100dvh - 32px);
-            overflow-y: auto;
-            scrollbar-width: none;
-            padding: 24px 20px 20px;
-            border-radius: 26px;
-            background: rgba(13, 18, 32, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.75);
-            transform: translateY(12px) scale(0.97);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .modal-card::-webkit-scrollbar { display: none; }
-        .modal-backdrop.open .modal-card {
-            transform: translateY(0) scale(1);
-        }
-
-        .modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        .modal-title {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-        .close-btn {
-            width: 32px;
-            height: 32px;
+        .row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .title { font-size: 18px; font-weight: 800; }
+        .back-btn {
+            height: 34px;
+            padding: 0 12px;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
             background: var(--field);
-            color: var(--text-2);
-            font-size: 15px;
-            cursor: pointer;
+            color: var(--text-1);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
         }
-        .close-btn:hover { color: var(--text-1); background: var(--field-hover); }
-
-        .presets {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
+        .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .preset-btn {
-            height: 40px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
             background: var(--field);
             color: var(--text-1);
-            font-family: inherit;
-            font-size: 12.5px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
         }
-        .preset-btn:hover { background: var(--field-hover); }
-        .preset-btn.active {
-            border-color: rgba(56, 189, 248, 0.55);
-            background: rgba(56, 189, 248, 0.15);
-            color: #7dd3fc;
-        }
-
-        .field { margin-bottom: 13px; }
-        .field label {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-2);
-            margin-bottom: 6px;
-        }
-        .field-hint { font-size: 11px; font-weight: 500; color: var(--text-3); }
-
-        .input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .input-icon {
-            position: absolute;
-            left: 14px;
-            width: 17px;
-            height: 17px;
-            stroke: var(--text-3);
-            fill: none;
-            stroke-width: 1.85;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            pointer-events: none;
-        }
-        .input-wrap input {
+        .preset-btn.active { border-color: var(--border-hi); background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+        .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+        .input {
             width: 100%;
-            height: 46px;
-            padding: 0 14px 0 42px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
             background: var(--field);
             color: var(--text-1);
-            font-family: inherit;
+            font-family: "JetBrains Mono", monospace;
             font-size: 14px;
-            font-weight: 600;
             outline: none;
         }
-        .input-wrap input::placeholder { color: var(--text-3); font-weight: 400; }
-        .input-wrap input:focus {
-            background: var(--field-focus);
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
-        }
-
         .submit-btn {
-            width: 100%;
-            height: 47px;
-            margin-top: 4px;
+            height: 46px;
             border: none;
             border-radius: 14px;
             background: var(--grad);
-            color: #ffffff;
+            color: #fff;
             font-family: inherit;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.28);
         }
-        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .spinner {
-            display: none;
-            width: 15px;
-            height: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            border-top-color: #ffffff;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
-        .submit-btn.loading .spinner { display: inline-block; }
-
-        .msg {
-            display: none;
-            padding: 10px 12px;
-            border-radius: 12px;
-            font-size: 12.5px;
-            line-height: 1.45;
-            margin-top: 12px;
-        }
-        .msg.error { display: block; background: rgba(244, 63, 94, 0.14); color: var(--err); }
-        .msg.success { display: block; background: rgba(52, 211, 153, 0.14); color: var(--ok); }
-
-        .detail-rows {
-            display: flex;
-            flex-direction: column;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 4px 14px;
-            margin-bottom: 14px;
-        }
-        .detail-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-size: 12.5px;
-        }
-        .detail-row:last-child { border-bottom: none; }
-        .detail-key { color: var(--text-2); flex-shrink: 0; }
-        .detail-val-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-        }
-        .detail-val {
-            font-weight: 700;
-            color: var(--text-1);
-            text-align: right;
-            word-break: break-all;
-        }
-
-        .copy-mini {
-            border: none;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 7px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .copy-mini:hover { background: rgba(255, 255, 255, 0.14); }
+        .msg { font-size: 12.5px; color: var(--err); min-height: 18px; }
     </style>
 </head>
 <body>
-    <div class="ambient-bg">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-    </div>
-    <div class="grid-overlay"></div>
-
-    <main class="container">
-        <div class="top-bar">
-            <a href="./home.html" class="back-link">
-                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>Trang chủ</span>
-            </a>
-            <button type="button" class="refresh-btn" id="syncBtn">
-                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                <span>Làm mới</span>
-            </button>
-        </div>
-
-        <section class="balance-hero">
-            <div class="balance-info">
-                <div class="balance-tag">
-                    <span class="live-dot"></span>
-                    <span>SỐ DƯ TÀI KHOẢN</span>
-                </div>
-                <div class="balance-val" id="currentBalance">0 đ</div>
-                <div class="balance-user" id="accountLabel">-</div>
+    <main class="wrap">
+        <section class="card">
+            <div class="row-top">
+                <h1 class="title">Nạp tiền</h1>
+                <a href="./home.html" class="back-btn">← Trang chủ</a>
             </div>
-            <button type="button" class="open-topup-btn" id="openTopupModalBtn">
-                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Nạp tiền</span>
-            </button>
-        </section>
 
-        <section class="panel">
-            <div class="panel-head">
+            <div class="presets">
+                <button type="button" class="preset-btn" data-amt="20000">20.000đ</button>
+                <button type="button" class="preset-btn" data-amt="50000">50.000đ</button>
+                <button type="button" class="preset-btn" data-amt="100000">100.000đ</button>
+                <button type="button" class="preset-btn" data-amt="200000">200.000đ</button>
+                <button type="button" class="preset-btn" data-amt="500000">500.000đ</button>
+                <button type="button" class="preset-btn" data-amt="1000000">1.000.000đ</button>
+            </div>
+
+            <form id="topupForm" style="display:flex;flex-direction:column;gap:12px;">
                 <div>
-                    <h1 class="panel-title">Lịch sử nạp tiền</h1>
-                    <p class="panel-desc">Ấn vào giao dịch để xem chi tiết hoặc mở mã QR thanh toán.</p>
+                    <label for="amountInput" class="label">Số tiền nạp (VNĐ)</label>
+                    <input id="amountInput" type="number" class="input" min="1000" step="1000" value="50000" required>
                 </div>
-            </div>
-            <div class="history-list" id="historyList">
-                <div class="empty-state">Đang tải dữ liệu...</div>
-            </div>
+                <div id="statusMsg" class="msg"></div>
+                <button id="createOrderBtn" type="submit" class="submit-btn">Tạo mã QR thanh toán</button>
+            </form>
         </section>
     </main>
 
-    <div id="topupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="topupModalTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-title" id="topupModalTitle">Tạo lệnh nạp tiền</h2>
-                <button type="button" class="close-btn" id="closeTopupModalBtn" aria-label="Đóng">✕</button>
-            </div>
-
-            <div class="presets" id="presetList">
-                <button type="button" class="preset-btn" data-amount="20000">20.000 đ</button>
-                <button type="button" class="preset-btn active" data-amount="50000">50.000 đ</button>
-                <button type="button" class="preset-btn" data-amount="100000">100.000 đ</button>
-                <button type="button" class="preset-btn" data-amount="200000">200.000 đ</button>
-                <button type="button" class="preset-btn" data-amount="500000">500.000 đ</button>
-                <button type="button" class="preset-btn" data-amount="1000000">1.000.000 đ</button>
-            </div>
-
-            <form id="topupForm">
-                <div class="field">
-                    <label for="amountInput">
-                        <span>Số tiền nạp (VNĐ)</span>
-                        <span class="field-hint">Tối thiểu 1.000 đ</span>
-                    </label>
-                    <div class="input-wrap">
-                        <svg class="input-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        <input type="number" id="amountInput" min="1000" step="1000" value="50000" required>
-                    </div>
-                </div>
-
-                <div class="field">
-                    <label for="noteInput">
-                        <span>Ghi chú</span>
-                        <span class="field-hint">Tùy chọn</span>
-                    </label>
-                    <div class="input-wrap">
-                        <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        <input type="text" id="noteInput" placeholder="Ghi chú thêm nếu cần">
-                    </div>
-                </div>
-
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    <span class="spinner"></span>
-                    <span class="btn-text">Xác nhận & Mở QR</span>
-                </button>
-            </form>
-
-            <div id="msgBox" class="msg"></div>
-        </div>
-    </div>
-
-    <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-title" id="detailModalTitle">Chi tiết giao dịch</h2>
-                <button type="button" class="close-btn" id="closeDetailModalBtn" aria-label="Đóng">✕</button>
-            </div>
-
-            <div class="detail-rows">
-                <div class="detail-row">
-                    <span class="detail-key">Mã giao dịch</span>
-                    <div class="detail-val-wrap">
-                        <span class="detail-val" id="dId">-</span>
-                        <button type="button" class="copy-mini" data-copy-target="dId">Copy</button>
-                    </div>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Số tiền</span>
-                    <span class="detail-val" style="color:var(--ok);" id="dAmount">-</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Trạng thái</span>
-                    <span class="status-badge status-pending" id="dStatus">Đang xử lí</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Nội dung CK</span>
-                    <div class="detail-val-wrap">
-                        <span class="detail-val" id="dMemo">-</span>
-                        <button type="button" class="copy-mini" data-copy-target="dMemo">Copy</button>
-                    </div>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Thời gian tạo</span>
-                    <span class="detail-val" id="dCreatedAt">-</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Thời gian thanh toán</span>
-                    <span class="detail-val" id="dPaidAt">-----</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-key">Ghi chú</span>
-                    <span class="detail-val" id="dNote">-</span>
-                </div>
-            </div>
-
-            <button type="button" class="submit-btn" id="detailQrBtn" style="display:none;">Mở QR thanh toán</button>
-        </div>
-    </div>
-
+    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const SESSION_KEY = "user_session";
-        let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-
-        if (!session?.email) {
+        let sess = null;
+        try {
+            sess = JSON.parse(localStorage.getItem("user_session") || "null");
+        } catch {
+            sess = null;
+        }
+        if (!sess || (!sess.email && !sess.id)) {
             window.location.replace("./login.html");
         }
 
-        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
-
-        const currentBalanceEl = document.getElementById("currentBalance");
-        const accountLabelEl = document.getElementById("accountLabel");
-        const openTopupModalBtn = document.getElementById("openTopupModalBtn");
-        const topupModal = document.getElementById("topupModal");
-        const closeTopupModalBtn = document.getElementById("closeTopupModalBtn");
-        const detailModal = document.getElementById("detailModal");
-        const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
-        const detailQrBtn = document.getElementById("detailQrBtn");
-        const amountInput = document.getElementById("amountInput");
-        const noteInput = document.getElementById("noteInput");
-        const submitBtn = document.getElementById("submitBtn");
-        const btnText = submitBtn.querySelector(".btn-text");
-        const syncBtn = document.getElementById("syncBtn");
-        const msgBox = document.getElementById("msgBox");
-        const historyList = document.getElementById("historyList");
-
-        let selectedDetailTx = null;
-        let lastBalanceShown = parseNum(session?.soDu || 0);
-        let lastHistorySig = "";
-
-        currentBalanceEl.textContent = formatVND(lastBalanceShown);
-        accountLabelEl.textContent = `${session?.hoTen ? session.hoTen + " · " : ""}${session?.email || ""}`;
-
-        function openTopupModal() {
-            msgBox.className = "msg";
-            topupModal.classList.add("open");
-            amountInput.focus();
-        }
-        function closeTopupModal() {
-            topupModal.classList.remove("open");
-        }
-        function closeDetailModal() {
-            detailModal.classList.remove("open");
-            selectedDetailTx = null;
-        }
-
-        openTopupModalBtn.addEventListener("click", openTopupModal);
-        closeTopupModalBtn.addEventListener("click", closeTopupModal);
-        closeDetailModalBtn.addEventListener("click", closeDetailModal);
-
-        topupModal.addEventListener("click", (e) => {
-            if (e.target === topupModal) closeTopupModal();
-        });
-        detailModal.addEventListener("click", (e) => {
-            if (e.target === detailModal) closeDetailModal();
-        });
-
-        document.querySelectorAll(".preset-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-                btn.classList.add("active");
-                amountInput.value = btn.dataset.amount;
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+                document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+                b.classList.add("active");
+                document.getElementById("amountInput").value = b.dataset.amt;
             });
-        });
-
-        amountInput.addEventListener("input", () => {
-            const val = String(parseNum(amountInput.value));
-            document.querySelectorAll(".preset-btn").forEach((b) => {
-                b.classList.toggle("active", b.dataset.amount === val);
-            });
-        });
-
-        document.querySelectorAll(".copy-mini").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-                const el = document.getElementById(btn.dataset.copyTarget);
-                if (!el) return;
-                try {
-                    await navigator.clipboard.writeText(el.textContent.trim());
-                    const old = btn.textContent;
-                    btn.textContent = "Đã copy";
-                    setTimeout(() => { btn.textContent = old; }, 1000);
-                } catch {}
-            });
-        });
-
-        function showMsg(text, type = "error") {
-            msgBox.textContent = text;
-            msgBox.className = `msg ${type}`;
-        }
-
-        function setLoading(loading) {
-            submitBtn.disabled = loading;
-            submitBtn.classList.toggle("loading", loading);
-            btnText.textContent = loading ? "Đang tạo lệnh..." : "Xác nhận & Mở QR";
-        }
-
-        function isPaidStatus(status) {
-            return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
-                String(status || "").trim().toLowerCase()
-            );
-        }
-
-        function getLast6UserIdDigits(rawId) {
-            const digits = String(rawId || "").replace(/\D/g, "");
-            return digits.slice(-6).padStart(6, "0");
-        }
-
-        function getHhMmSs(date = new Date()) {
-            const hh = String(date.getHours()).padStart(2, "0");
-            const mm = String(date.getMinutes()).padStart(2, "0");
-            const ss = String(date.getSeconds()).padStart(2, "0");
-            return `${hh}${mm}${ss}`;
-        }
-
-        function formatTransferMemo(userId = session?.id, now = new Date()) {
-            const last6 = getLast6UserIdDigits(userId);
-            const hms = getHhMmSs(now);
-            return `HD${last6}${hms}`;
-        }
-
-        function goToQrPage(orderId) {
-            const cleanId = String(orderId || "").trim();
-            if (!cleanId) {
-                showMsg("Không lấy được mã giao dịch để mở trang QR.");
-                return;
-            }
-            window.location.href = `./qr.html?id=${encodeURIComponent(cleanId)}`;
-        }
-
-        function openDetailModal(txData) {
-            selectedDetailTx = txData;
-            document.getElementById("dId").textContent = txData.id || "-";
-            document.getElementById("dAmount").textContent = `+${formatVND(txData.amount)}`;
-
-            const statusBadge = document.getElementById("dStatus");
-            statusBadge.textContent = txData.statusLabel;
-            statusBadge.className = `status-badge ${txData.isDone ? "status-done" : "status-pending"}`;
-
-            document.getElementById("dMemo").textContent = txData.memo || "-";
-            document.getElementById("dCreatedAt").textContent = txData.createdAt || "-";
-            document.getElementById("dPaidAt").textContent = txData.paidAt || "-----";
-            document.getElementById("dNote").textContent = txData.note || "-----";
-
-            detailQrBtn.style.display = txData.isDone ? "none" : "inline-flex";
-            detailModal.classList.add("open");
-        }
-
-        detailQrBtn.addEventListener("click", () => {
-            if (!selectedDetailTx?.id) return;
-            goToQrPage(selectedDetailTx.id);
-        });
-
-        function buildMineList(transactions) {
-            const myEmail = String(session?.email || "").trim().toLowerCase();
-            return transactions
-                .filter((r) => String(r?.C || "").trim().toLowerCase() === myEmail)
-                .slice()
-                .reverse()
-                .slice(0, 12)
-                .map((r) => {
-                    const isDone = isPaidStatus(r.G);
-                    const statusLabel = isDone ? "Đã thanh toán" : "Đang xử lí";
-                    const createdAt = r.B || "-";
-                    const paidAt = isDone ? (r.H && r.H !== "-----" ? r.H : createdAt) : "-----";
-                    const amount = parseNum(r.D);
-                    const memo = r.F || formatTransferMemo(session?.id);
-                    const note = r.I || "";
-                    return {
-                        id: r.A || "",
-                        amount,
-                        isDone,
-                        statusLabel,
-                        memo,
-                        createdAt,
-                        paidAt,
-                        note
-                    };
-                });
-        }
-
-        function renderHistory(transactions, { force = false } = {}) {
-            const mine = buildMineList(transactions);
-            const sig = JSON.stringify(mine);
-            if (!force && sig === lastHistorySig) return;
-            lastHistorySig = sig;
-
-            if (!mine.length) {
-                historyList.innerHTML = `<div class="empty-state">Chưa có giao dịch nạp tiền nào.</div>`;
-                return;
-            }
-
-            const frag = document.createDocumentFragment();
-            mine.forEach((txItemData) => {
-                const item = document.createElement("div");
-                item.className = "history-item";
-                item.setAttribute("role", "button");
-                item.setAttribute("tabindex", "0");
-                item.innerHTML = `
-                    <div class="history-left">
-                        <div class="history-top">
-                            <span class="history-id">${txItemData.id || "Giao dịch"}</span>
-                            <span class="status-badge ${txItemData.isDone ? "status-done" : "status-pending"}">${txItemData.statusLabel}</span>
-                        </div>
-                        <div class="history-meta">${txItemData.createdAt} · TT: ${txItemData.paidAt}</div>
-                    </div>
-                    <div class="history-right">
-                        <div class="history-amount">+${formatVND(txItemData.amount)}</div>
-                        <span class="row-chevron" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-                        </span>
-                    </div>
-                `;
-                item.addEventListener("click", () => openDetailModal(txItemData));
-                item.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openDetailModal(txItemData);
-                    }
-                });
-                frag.appendChild(item);
-            });
-
-            historyList.replaceChildren(frag);
-        }
-
-        function applyBundle(bundle) {
-            if (!bundle) return;
-            const accounts = Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [];
-            const payments = Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [];
-
-            const me = accounts.find(
-                (r) => String(r?.C || "").trim().toLowerCase() === String(session?.email || "").trim().toLowerCase()
-            );
-            if (me) {
-                const updatedBalance = parseNum(me.G);
-                const nextId = me.A || session.id || "";
-                const nextRole = me.F || session.role || "user";
-                const nextName = me.E || session.hoTen || "";
-
-                if (
-                    updatedBalance !== lastBalanceShown ||
-                    nextId !== session.id ||
-                    nextRole !== session.role ||
-                    nextName !== session.hoTen
-                ) {
-                    session = {
-                        ...session,
-                        id: nextId,
-                        role: nextRole,
-                        hoTen: nextName,
-                        soDu: updatedBalance
-                    };
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-                    currentBalanceEl.textContent = formatVND(updatedBalance);
-                    accountLabelEl.textContent = `${session.hoTen ? session.hoTen + " · " : ""}${session.email || ""}`;
-                    lastBalanceShown = updatedBalance;
-                }
-            }
-
-            renderHistory(payments);
-        }
-
-        syncBtn.addEventListener("click", async () => {
-            syncBtn.classList.add("spinning");
-            syncBtn.disabled = true;
-            try {
-                await window.dongbo.syncImmediate();
-            } catch {
-                // Giữ nguyên dữ liệu hiện tại nếu lỗi mạng tạm thời
-            } finally {
-                syncBtn.classList.remove("spinning");
-                syncBtn.disabled = false;
-            }
         });
 
         document.getElementById("topupForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            msgBox.className = "msg";
+            const amount = Number(document.getElementById("amountInput").value || 0);
+            const msgEl = document.getElementById("statusMsg");
+            const btn = document.getElementById("createOrderBtn");
 
-            const amount = parseNum(amountInput.value);
             if (amount < 1000) {
-                showMsg("Số tiền nạp tối thiểu là 1.000 đ.");
+                msgEl.textContent = "Số tiền nạp tối thiểu là 1.000đ.";
                 return;
             }
 
-            const now = new Date();
-            const memo = formatTransferMemo(session?.id, now);
-            const note = noteInput.value.trim();
+            btn.disabled = true;
+            msgEl.textContent = "Đang tạo đơn nạp...";
 
-            setLoading(true);
             try {
                 const addRes = await window.thanhtoan("Thanh toán").addId({
-                    C: session.email,
+                    C: sess.email || "",
                     D: amount,
-                    E: session.hoTen || "",
-                    F: memo,
-                    G: "Đang xử lí",
-                    H: "-----",
-                    I: note
+                    E: "PENDING",
+                    F: sess.hoTen || ""
                 });
 
-                const rawCreated = addRes?.data ?? addRes?.matched_data ?? addRes?.all_data?.["Thanh toán"];
-                const createdRow = Array.isArray(rawCreated) ? rawCreated[0] : (rawCreated || addRes);
-                const orderId = String(createdRow?.A || createdRow?.id || "").trim();
-
-                if (!orderId) {
-                    throw new Error("Không nhận được mã giao dịch sau khi tạo lệnh.");
-                }
-
+                const orderId = String(addRes?.id || addRes?.data?.A || "").trim();
                 await window.dongbo?.ingestAfterAdd?.("Thanh toán", addRes, {
                     fallbackRow: {
                         A: orderId,
-                        B: now.toLocaleString("vi-VN"),
-                        C: session.email,
+                        B: addRes?.time || "",
+                        C: sess.email || "",
                         D: amount,
-                        E: session.hoTen || "",
-                        F: memo,
-                        G: "Đang xử lí",
-                        H: "-----",
-                        I: note
+                        E: "PENDING",
+                        F: sess.hoTen || ""
                     },
-                    refreshFromServer: true
+                    refreshFromServer: false
                 });
 
-                showMsg("Đã tạo lệnh nạp tiền! Đang mở trang QR...", "success");
-                setTimeout(() => {
-                    goToQrPage(orderId);
-                }, 200);
+                window.location.replace(
+                    `./qr.html?order=${encodeURIComponent(orderId)}&amount=${encodeURIComponent(amount)}`
+                );
             } catch (err) {
-                showMsg(err.message || "Không thể tạo lệnh nạp tiền.");
-                setLoading(false);
+                msgEl.textContent = err?.message || "Không thể tạo đơn nạp.";
+                btn.disabled = false;
             }
         });
-
-        const initialCached = window.dongbo?.getCachedData?.();
-        if (initialCached) applyBundle(initialCached);
-
-        window.dongbo?.subscribe?.(applyBundle);
-        window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
     </script>
 </body>
 </html>
