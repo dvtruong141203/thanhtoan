@@ -125,91 +125,119 @@
     </main>
 
     <script src="./Bot/browser-id.js"></script>
-    <script src="./Bot/thanhtoan.js"></script>
-    <script src="./Bot/dongbo.js"></script>
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const reason = params.get("reason");
-        const noticeEl = document.getElementById("reasonNotice");
-        if (reason === "pw_changed") {
-            noticeEl.textContent = "Mật khẩu tài khoản đã thay đổi. Vui lòng đăng nhập lại.";
-            noticeEl.classList.add("show");
-        } else if (reason === "account_removed") {
-            noticeEl.textContent = "Tài khoản không còn tồn tại trên hệ thống.";
-            noticeEl.classList.add("show");
+<script src="./Bot/thanhtoan.js"></script>
+<script src="./Bot/dongbo.js"></script>
+<script>
+    const FALLBACK_URL = "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec";
+    const FALLBACK_API_KEY = "DINH_TRUONG_2K3";
+
+    function getClient(sheetName) {
+        if (typeof window.thanhtoan === "function") {
+            return window.thanhtoan(sheetName);
         }
-
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
-
-        function extractRows(res) {
-            if (Array.isArray(res)) return res;
-            if (Array.isArray(res?.data)) return res.data;
-            if (Array.isArray(res?.matched_data)) return res.matched_data;
-            if (res?.data && typeof res.data === "object") return [res.data];
-            return [];
+        async function postDirect(payload) {
+            const res = await fetch(FALLBACK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ api_key: FALLBACK_API_KEY, ...payload }),
+                redirect: "follow"
+            });
+            if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.status === "error") throw new Error(data.message || "Lỗi API");
+            return data;
         }
+        return {
+            get: (opts = {}) => postDirect({ action: "get", sheet: sheetName, ...opts }),
+            check: (conds, opts = {}) => postDirect({ action: "check", sheet: sheetName, ...conds, ...opts })
+        };
+    }
 
-        document.getElementById("loginForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const email = document.getElementById("emailInput").value.trim().toLowerCase();
-            const pw = document.getElementById("passwordInput").value.trim();
-            const msgEl = document.getElementById("statusMsg");
-            const btn = document.getElementById("loginBtn");
+    async function getMultipleSheets(sheets) {
+        if (window.thanhtoan && typeof window.thanhtoan.getMultiple === "function") {
+            return await window.thanhtoan.getMultiple(sheets);
+        }
+        const res = await fetch(FALLBACK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ api_key: FALLBACK_API_KEY, action: "get_multiple", sheets }),
+            redirect: "follow"
+        });
+        if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
+        return await res.json();
+    }
 
-            msgEl.className = "msg";
-            msgEl.textContent = "Đang xác thực...";
-            btn.disabled = true;
+    const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+
+    function extractRows(res) {
+        if (Array.isArray(res)) return res;
+        if (Array.isArray(res?.data)) return res.data;
+        if (Array.isArray(res?.matched_data)) return res.matched_data;
+        if (res?.data && typeof res.data === "object") return [res.data];
+        return [];
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("emailInput").value.trim().toLowerCase();
+        const pw = document.getElementById("passwordInput").value.trim();
+        const msgEl = document.getElementById("statusMsg");
+        const btn = document.getElementById("loginBtn");
+
+        msgEl.className = "msg";
+        msgEl.textContent = "Đang xác thực...";
+        btn.disabled = true;
+
+        try {
+            const client = getClient("TaiKhoan");
+            let found = null;
 
             try {
-                let found = null;
-                try {
-                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email, D: pw });
-                    const rows = extractRows(checkRes);
-                    found = rows.find(
-                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                    ) || rows[0] || null;
-                } catch {
-                    const allRes = await window.thanhtoan("TaiKhoan").get();
-                    const rows = extractRows(allRes);
-                    found = rows.find(
-                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                    ) || null;
-                }
-
-                if (!found) {
-                    msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
-                    btn.disabled = false;
-                    return;
-                }
-
-                const sessionData = {
-                    id: String(found.A || "").trim(),
-                    email: String(found.C || email).trim(),
-                    pw,
-                    hoTen: String(found.E || found.B || "Người dùng").trim(),
-                    role: String(found.F || "user").trim(),
-                    soDu: parseNum(found.G),
-                    row: found.row ?? found._row ?? null
-                };
-
-                localStorage.setItem("user_session", JSON.stringify(sessionData));
-
-                try {
-                    const multiRes = await window.thanhtoan.getMultiple(["TaiKhoan", "Thanh toán", "Home"]);
-                    const allData = multiRes?.all_data || multiRes?.data || {};
-                    localStorage.setItem("sheet_tai_khoan", JSON.stringify(allData["TaiKhoan"] || []));
-                    localStorage.setItem("sheet_thanh_toan", JSON.stringify(allData["Thanh toán"] || []));
-                    localStorage.setItem("sheet_home", JSON.stringify(allData["Home"] || []));
-                } catch {}
-
-                msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng nhập thành công!";
-                window.location.replace("./home.html");
-            } catch (err) {
-                msgEl.textContent = err?.message || "Email hoặc mật khẩu không chính xác.";
-                btn.disabled = false;
+                const checkRes = await client.check({ C: email, D: pw });
+                const rows = extractRows(checkRes);
+                found = rows.find(
+                    (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
+                ) || rows[0] || null;
+            } catch {
+                const allRes = await client.get();
+                const rows = extractRows(allRes);
+                found = rows.find(
+                    (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
+                ) || null;
             }
-        });
-    </script>
-</body>
-</html>
+
+            if (!found) {
+                msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
+                btn.disabled = false;
+                return;
+            }
+
+            const sessionData = {
+                id: String(found.A || "").trim(),
+                email: String(found.C || email).trim(),
+                pw,
+                hoTen: String(found.E || found.B || "Người dùng").trim(),
+                role: String(found.F || "user").trim(),
+                soDu: parseNum(found.G),
+                row: found.row ?? found._row ?? null
+            };
+
+            localStorage.setItem("user_session", JSON.stringify(sessionData));
+
+            try {
+                const multiRes = await getMultipleSheets(["TaiKhoan", "Thanh toán", "Home"]);
+                const allData = multiRes?.all_data || multiRes?.data || {};
+                localStorage.setItem("sheet_tai_khoan", JSON.stringify(allData["TaiKhoan"] || []));
+                localStorage.setItem("sheet_thanh_toan", JSON.stringify(allData["Thanh toán"] || []));
+                localStorage.setItem("sheet_home", JSON.stringify(allData["Home"] || []));
+            } catch {}
+
+            msgEl.className = "msg ok";
+            msgEl.textContent = "Đăng nhập thành công!";
+            window.location.replace("./home.html");
+        } catch (err) {
+            msgEl.textContent = err?.message || "Email hoặc mật khẩu không chính xác.";
+            btn.disabled = false;
+        }
+    });
+</script>
