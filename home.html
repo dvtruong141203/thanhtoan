@@ -57,6 +57,35 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Chặn chọn chữ & menu giữ lâu trên đa trình duyệt/thiết bị */
+        body,
+        section,
+        main,
+        aside,
+        header,
+        .app-grid,
+        .app-card,
+        .web-list li,
+        .card-title,
+        .list-name {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        input,
+        textarea,
+        [contenteditable="true"],
+        .allow-select {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+
         #mainApp {
             position: relative;
             width: 100%;
@@ -375,6 +404,7 @@
             overflow-y: auto;
             padding-bottom: 76px;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
         .grid-scroll::-webkit-scrollbar { display: none; }
 
@@ -615,6 +645,7 @@
             overflow-y: auto;
             flex-grow: 1;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
         .web-list::-webkit-scrollbar { display: none; }
 
@@ -930,6 +961,45 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
+        (function initCopyGuard() {
+            const editableSelector = 'input, textarea, [contenteditable="true"], .allow-select';
+            const isEditable = (el) => Boolean(el && el.closest && el.closest(editableSelector));
+
+            ["copy", "cut"].forEach((evt) => {
+                document.addEventListener(evt, (e) => {
+                    if (isEditable(e.target)) return;
+                    e.preventDefault();
+                    if (e.clipboardData) e.clipboardData.setData("text/plain", "");
+                }, { capture: true });
+            });
+
+            document.addEventListener("selectstart", (e) => {
+                if (isEditable(e.target)) return;
+                e.preventDefault();
+            }, { capture: true });
+
+            document.addEventListener("contextmenu", (e) => {
+                if (isEditable(e.target)) return;
+                e.preventDefault();
+            }, { capture: true });
+
+            document.addEventListener("keydown", (e) => {
+                if (isEditable(e.target)) return;
+                const key = String(e.key || "").toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s"].includes(key)) {
+                    e.preventDefault();
+                }
+            }, { capture: true });
+
+            document.addEventListener("selectionchange", () => {
+                if (isEditable(document.activeElement)) return;
+                const sel = window.getSelection && window.getSelection();
+                if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                    sel.removeAllRanges();
+                }
+            });
+        })();
+
         const SESSION_KEY = window.dongbo?.sessionKey || "user_session";
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
         const SELECTED_ITEM_KEY = "selected_home_item";
