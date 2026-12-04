@@ -15,7 +15,6 @@
         :root {
             --bg: #05070e;
             --card: rgba(13, 19, 36, 0.78);
-            --card-hi: rgba(18, 26, 48, 0.9);
             --border: rgba(255, 255, 255, 0.085);
             --border-hi: rgba(56, 189, 248, 0.35);
             --field: rgba(255, 255, 255, 0.045);
@@ -26,7 +25,6 @@
             --accent: #38bdf8;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
-            --warn: #fbbf24;
             --err: #fb7185;
         }
 
@@ -180,11 +178,6 @@
             color: #ffffff;
             box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
         }
-        .btn.danger {
-            border-color: rgba(251, 113, 133, 0.3);
-            background: rgba(244, 63, 94, 0.12);
-            color: var(--err);
-        }
 
         .controls {
             display: flex;
@@ -314,18 +307,18 @@
             min-width: 0;
             flex-wrap: wrap;
         }
-        .store-tag {
+        .role-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10px;
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 999px;
-            background: rgba(129, 140, 248, 0.16);
-            color: #a5b4fc;
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--ok);
         }
-        .store-tag.session {
-            background: rgba(251, 191, 36, 0.15);
-            color: var(--warn);
+        .role-tag.session {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
         }
         .item-key {
             font-family: 'JetBrains Mono', monospace;
@@ -367,7 +360,7 @@
             border-radius: 12px;
             padding: 10px 12px;
             overflow-x: auto;
-            max-height: 260px;
+            max-height: 280px;
             white-space: pre-wrap;
             word-break: break-word;
         }
@@ -423,10 +416,10 @@
             <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo key hoặc nội dung JSON...">
             <div class="chips" id="prefixChips">
                 <button type="button" class="chip active" data-filter="all">Tất cả</button>
+                <button type="button" class="chip" data-filter="sheets">3 Sheet</button>
+                <button type="button" class="chip" data-filter="session">Đăng nhập</button>
                 <button type="button" class="chip" data-filter="sdt_app_">sdt_app_*</button>
                 <button type="button" class="chip" data-filter="sdt_web_">sdt_web_*</button>
-                <button type="button" class="chip" data-filter="local">localStorage</button>
-                <button type="button" class="chip" data-filter="session">sessionStorage</button>
             </div>
         </div>
 
@@ -461,6 +454,24 @@
         } else {
             envBadge.textContent = "TRÌNH DUYỆT (sdt_web_*)";
         }
+
+        function purgeUnwantedKeys() {
+            try {
+                const toRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k) continue;
+                    const isSheets = k.endsWith("_memory_v1");
+                    const isSession = k.endsWith("_user_session") || k === "user_session";
+                    if (!isSheets && !isSession) {
+                        toRemove.push(k);
+                    }
+                }
+                toRemove.forEach((k) => localStorage.removeItem(k));
+            } catch {}
+        }
+
+        purgeUnwantedKeys();
 
         let activeFilter = "all";
         let viewMode = "cards";
@@ -509,25 +520,17 @@
         }
 
         function collectStorageEntries() {
+            purgeUnwantedKeys();
             const entries = [];
 
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
                 const rawVal = localStorage.getItem(key);
+                const kind = key.endsWith("_memory_v1") ? "3 SHEET" : "ĐĂNG NHẬP";
                 entries.push({
-                    storage: "localStorage",
-                    key,
-                    raw: rawVal,
-                    parsed: tryParseJson(rawVal),
-                    bytes: new Blob([key + (rawVal || "")]).size
-                });
-            }
-
-            for (let i = 0; i < sessionStorage.length; i++) {
-                const key = sessionStorage.key(i);
-                const rawVal = sessionStorage.getItem(key);
-                entries.push({
-                    storage: "sessionStorage",
+                    kind,
+                    isSheets: key.endsWith("_memory_v1"),
+                    isSession: key.endsWith("_user_session") || key === "user_session",
                     key,
                     raw: rawVal,
                     parsed: tryParseJson(rawVal),
@@ -542,12 +545,12 @@
         function getFilteredEntries() {
             const query = document.getElementById("searchInput").value.trim().toLowerCase();
             return collectStorageEntries().filter((item) => {
+                if (activeFilter === "sheets" && !item.isSheets) return false;
+                if (activeFilter === "session" && !item.isSession) return false;
                 if (activeFilter === "sdt_app_" && !item.key.startsWith("sdt_app_")) return false;
                 if (activeFilter === "sdt_web_" && !item.key.startsWith("sdt_web_")) return false;
-                if (activeFilter === "local" && item.storage !== "localStorage") return false;
-                if (activeFilter === "session" && item.storage !== "sessionStorage") return false;
                 if (!query) return true;
-                const hay = `${item.storage} ${item.key} ${item.raw || ""}`.toLowerCase();
+                const hay = `${item.kind} ${item.key} ${item.raw || ""}`.toLowerCase();
                 return hay.includes(query);
             });
         }
@@ -556,12 +559,10 @@
             const out = {
                 exportedAt: new Date().toISOString(),
                 mode: isStandalone ? "app" : "web",
-                origin: window.location.origin,
-                localStorage: {},
-                sessionStorage: {}
+                localStorage: {}
             };
             entries.forEach((item) => {
-                out[item.storage][item.key] = item.parsed;
+                out.localStorage[item.key] = item.parsed;
             });
             return out;
         }
@@ -578,7 +579,7 @@
 
             const itemsListEl = document.getElementById("itemsList");
             if (!list.length) {
-                itemsListEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-3);font-size:13px;">Không có dữ liệu lưu trữ nào phù hợp.</div>`;
+                itemsListEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-3);font-size:13px;">Chưa có dữ liệu 3 sheet hoặc phiên đăng nhập trong localStorage.</div>`;
                 return;
             }
 
@@ -593,7 +594,7 @@
                 card.innerHTML = `
                     <div class="item-head">
                         <div class="item-key-group">
-                            <span class="store-tag ${item.storage === "sessionStorage" ? "session" : ""}">${item.storage}</span>
+                            <span class="role-tag ${item.isSession ? "session" : ""}">${item.kind}</span>
                             <span class="item-key"></span>
                             <span class="item-size">(${item.bytes} B)</span>
                         </div>
@@ -615,8 +616,7 @@
                 });
 
                 card.querySelector(".del-one").addEventListener("click", () => {
-                    if (item.storage === "localStorage") localStorage.removeItem(item.key);
-                    else sessionStorage.removeItem(item.key);
+                    localStorage.removeItem(item.key);
                     showToast(`Đã xóa "${item.key}"`);
                     renderAll();
                 });
@@ -672,7 +672,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `browser-storage-${isStandalone ? "app" : "web"}-${Date.now()}.json`;
+            a.download = `storage-${isStandalone ? "app" : "web"}-${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast("Đã tải file JSON");
