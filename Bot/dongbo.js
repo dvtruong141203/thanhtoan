@@ -2,23 +2,15 @@
 (function (global) {
     "use strict";
 
-    const isStandaloneApp =
-        Boolean(global.matchMedia && global.matchMedia("(display-mode: standalone)").matches) ||
-        Boolean(global.matchMedia && global.matchMedia("(display-mode: fullscreen)").matches) ||
-        global.navigator?.standalone === true;
-
-    const envPrefix = isStandaloneApp ? "sdt_app_" : "sdt_web_";
-    const CHANNEL_NAME = `${envPrefix}dongbo_channel_v1`;
+    const CHANNEL_NAME = "dongbo_channel_v1";
 
     const SHEET_KEYS = {
-        thanh_toan: `${envPrefix}sheet_thanh_toan`,
-        tai_khoan: `${envPrefix}sheet_tai_khoan`,
-        home: `${envPrefix}sheet_home`
+        thanh_toan: "sheet_thanh_toan",
+        tai_khoan: "sheet_tai_khoan",
+        home: "sheet_home"
     };
 
-    const SESSION_KEY = `${envPrefix}user_session`;
-    const LEGACY_SESSION_KEY = "user_session";
-
+    const SESSION_KEY = "user_session";
     const INTERVAL_MS = 5000;
 
     function normalizeSheetAlias(name) {
@@ -41,22 +33,13 @@
                 SHEET_KEYS.thanh_toan,
                 SHEET_KEYS.tai_khoan,
                 SHEET_KEYS.home,
-                SESSION_KEY,
-                LEGACY_SESSION_KEY
+                SESSION_KEY
             ]);
             const toRemove = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
                 if (!k) continue;
-                if (keep.has(k)) continue;
-                if (
-                    k.endsWith("_memory_v1") ||
-                    k.includes("shop_") ||
-                    k.includes("leader_lock") ||
-                    k.includes("pending_payment_order") ||
-                    k.includes("fab_pos") ||
-                    k.includes("virtual_ip")
-                ) {
+                if (!keep.has(k)) {
                     toRemove.push(k);
                 }
             }
@@ -78,10 +61,8 @@
 
     function readSession() {
         try {
-            const rawEnv = localStorage.getItem(SESSION_KEY);
-            if (rawEnv) return JSON.parse(rawEnv);
-            const rawLegacy = localStorage.getItem(LEGACY_SESSION_KEY);
-            return rawLegacy ? JSON.parse(rawLegacy) : null;
+            const raw = localStorage.getItem(SESSION_KEY);
+            return raw ? JSON.parse(raw) : null;
         } catch {
             return null;
         }
@@ -120,7 +101,6 @@
     function clearAuthData() {
         [
             SESSION_KEY,
-            LEGACY_SESSION_KEY,
             SHEET_KEYS.thanh_toan,
             SHEET_KEYS.tai_khoan,
             SHEET_KEYS.home
@@ -476,7 +456,7 @@
     }
 
     global.addEventListener("storage", (e) => {
-        if (e.key === SESSION_KEY || e.key === LEGACY_SESSION_KEY) {
+        if (e.key === SESSION_KEY) {
             if (!hasActiveSession()) {
                 stop();
                 const pathname = (global.location?.pathname || "").toLowerCase();
@@ -514,8 +494,6 @@
     });
 
     const api = {
-        isStandaloneApp,
-        envPrefix,
         sessionKey: SESSION_KEY,
         sheetKeys: SHEET_KEYS,
         sheets: {
