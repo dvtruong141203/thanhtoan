@@ -8,99 +8,134 @@
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #05070e;
-            --card: rgba(13, 19, 36, 0.8);
+            --bg-0: #05070e;
+            --bg-1: #0b1021;
+            --glass: rgba(14, 21, 40, 0.68);
+            --glass-hi: rgba(255, 255, 255, 0.05);
             --border: rgba(255, 255, 255, 0.09);
-            --border-hi: rgba(56, 189, 248, 0.4);
-            --field: rgba(255, 255, 255, 0.05);
+            --border-focus: rgba(56, 189, 248, 0.5);
             --text-1: #f8fafc;
             --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent-1: #38bdf8;
+            --accent-2: #6366f1;
             --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
             --ok: #34d399;
             --err: #fb7185;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100dvh;
-            background: var(--bg);
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.16), transparent 45%),
+                linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
             color: var(--text-1);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
         }
-        .card {
+        .glass-card {
             width: 100%;
             max-width: 400px;
-            padding: 24px 20px;
-            border-radius: 24px;
-            background: var(--card);
+            padding: 26px 22px;
+            border-radius: 26px;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
             border: 1px solid var(--border);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 18px;
         }
-        .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #7dd3fc;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            width: fit-content;
+        }
+        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-top: 8px; }
+        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
         .notice {
             display: none;
-            padding: 10px 12px;
-            border-radius: 12px;
+            padding: 11px 13px;
+            border-radius: 14px;
             background: rgba(251, 113, 133, 0.14);
             border: 1px solid rgba(251, 113, 133, 0.35);
             color: #fda4af;
             font-size: 12.5px;
+            line-height: 1.45;
         }
         .notice.show { display: block; }
-        .form { display: flex; flex-direction: column; gap: 12px; }
+        .form { display: flex; flex-direction: column; gap: 14px; }
         .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
         .input {
             width: 100%;
-            height: 44px;
+            height: 46px;
             padding: 0 14px;
-            border-radius: 13px;
+            border-radius: 14px;
             border: 1px solid var(--border);
-            background: var(--field);
+            background: var(--glass-hi);
             color: var(--text-1);
             font-family: inherit;
             font-size: 14px;
             outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
-        .input:focus { border-color: var(--border-hi); }
-        .submit-btn {
-            height: 46px;
+        .input:focus {
+            border-color: var(--border-focus);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .btn-primary {
+            height: 48px;
             border: none;
-            border-radius: 14px;
+            border-radius: 15px;
             background: var(--grad);
             color: #fff;
             font-family: inherit;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
-            margin-top: 4px;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
+            transition: transform 0.15s ease, opacity 0.2s ease;
         }
-        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary:active { transform: scale(0.985); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
         .msg { font-size: 12.5px; min-height: 18px; color: var(--err); }
         .msg.ok { color: var(--ok); }
-        .footer-links {
+        .links {
             display: flex;
+            align-items: center;
             justify-content: space-between;
+            padding-top: 4px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
             font-size: 12.5px;
             color: var(--text-2);
         }
-        .footer-links a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+        .links a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+        .links a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
-    <main class="card">
+    <main class="glass-card">
         <div>
+            <span class="badge">GLASS PORTAL</span>
             <h1 class="title">Đăng nhập</h1>
-            <p class="subtitle">Nhập email và mật khẩu để truy cập hệ thống</p>
+            <p class="subtitle">Xác thực tài khoản và đồng bộ dữ liệu phiên làm việc</p>
         </div>
 
         <div id="reasonNotice" class="notice"></div>
@@ -115,129 +150,101 @@
                 <input id="passwordInput" type="password" class="input" placeholder="••••••••" required autocomplete="current-password">
             </div>
             <div id="statusMsg" class="msg"></div>
-            <button id="loginBtn" type="submit" class="submit-btn">Đăng nhập</button>
+            <button id="loginBtn" type="submit" class="btn-primary">Đăng nhập</button>
         </form>
 
-        <div class="footer-links">
+        <div class="links">
             <a href="./register.html">Đăng ký tài khoản</a>
             <a href="./password.html">Đổi mật khẩu</a>
         </div>
     </main>
 
     <script src="./Bot/browser-id.js"></script>
-<script src="./Bot/thanhtoan.js"></script>
-<script src="./Bot/dongbo.js"></script>
-<script>
-    const FALLBACK_URL = "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec";
-    const FALLBACK_API_KEY = "DINH_TRUONG_2K3";
-
-    function getClient(sheetName) {
-        if (typeof window.thanhtoan === "function") {
-            return window.thanhtoan(sheetName);
+    <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const reason = params.get("reason");
+        const noticeEl = document.getElementById("reasonNotice");
+        if (reason === "pw_changed") {
+            noticeEl.textContent = "Mật khẩu tài khoản đã thay đổi. Vui lòng đăng nhập lại.";
+            noticeEl.classList.add("show");
+        } else if (reason === "account_removed") {
+            noticeEl.textContent = "Tài khoản không còn tồn tại trên hệ thống.";
+            noticeEl.classList.add("show");
         }
-        async function postDirect(payload) {
-            const res = await fetch(FALLBACK_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ api_key: FALLBACK_API_KEY, ...payload }),
-                redirect: "follow"
-            });
-            if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
-            const data = await res.json();
-            if (data.status === "error") throw new Error(data.message || "Lỗi API");
-            return data;
+
+        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+
+        function extractRows(res) {
+            if (Array.isArray(res)) return res;
+            if (Array.isArray(res?.data)) return res.data;
+            if (Array.isArray(res?.matched_data)) return res.matched_data;
+            if (res?.data && typeof res.data === "object") return [res.data];
+            return [];
         }
-        return {
-            get: (opts = {}) => postDirect({ action: "get", sheet: sheetName, ...opts }),
-            check: (conds, opts = {}) => postDirect({ action: "check", sheet: sheetName, ...conds, ...opts })
-        };
-    }
 
-    async function getMultipleSheets(sheets) {
-        if (window.thanhtoan && typeof window.thanhtoan.getMultiple === "function") {
-            return await window.thanhtoan.getMultiple(sheets);
-        }
-        const res = await fetch(FALLBACK_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ api_key: FALLBACK_API_KEY, action: "get_multiple", sheets }),
-            redirect: "follow"
-        });
-        if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
-        return await res.json();
-    }
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("emailInput").value.trim().toLowerCase();
+            const pw = document.getElementById("passwordInput").value.trim();
+            const msgEl = document.getElementById("statusMsg");
+            const btn = document.getElementById("loginBtn");
 
-    const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
-
-    function extractRows(res) {
-        if (Array.isArray(res)) return res;
-        if (Array.isArray(res?.data)) return res.data;
-        if (Array.isArray(res?.matched_data)) return res.matched_data;
-        if (res?.data && typeof res.data === "object") return [res.data];
-        return [];
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("emailInput").value.trim().toLowerCase();
-        const pw = document.getElementById("passwordInput").value.trim();
-        const msgEl = document.getElementById("statusMsg");
-        const btn = document.getElementById("loginBtn");
-
-        msgEl.className = "msg";
-        msgEl.textContent = "Đang xác thực...";
-        btn.disabled = true;
-
-        try {
-            const client = getClient("TaiKhoan");
-            let found = null;
+            msgEl.className = "msg";
+            msgEl.textContent = "Đang xác thực...";
+            btn.disabled = true;
 
             try {
-                const checkRes = await client.check({ C: email, D: pw });
-                const rows = extractRows(checkRes);
-                found = rows.find(
-                    (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                ) || rows[0] || null;
-            } catch {
-                const allRes = await client.get();
-                const rows = extractRows(allRes);
-                found = rows.find(
-                    (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                ) || null;
-            }
+                let found = null;
+                try {
+                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email, D: pw });
+                    const rows = extractRows(checkRes);
+                    found = rows.find(
+                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
+                    ) || rows[0] || null;
+                } catch {
+                    const allRes = await window.thanhtoan("TaiKhoan").get();
+                    const rows = extractRows(allRes);
+                    found = rows.find(
+                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
+                    ) || null;
+                }
 
-            if (!found) {
-                msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
+                if (!found) {
+                    msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
+                    btn.disabled = false;
+                    return;
+                }
+
+                const sessionData = {
+                    id: String(found.A || "").trim(),
+                    email: String(found.C || email).trim(),
+                    pw,
+                    hoTen: String(found.E || found.B || "Người dùng").trim(),
+                    role: String(found.F || "user").trim(),
+                    soDu: parseNum(found.G),
+                    row: found.row ?? found._row ?? null
+                };
+
+                localStorage.setItem("user_session", JSON.stringify(sessionData));
+
+                try {
+                    const multiRes = await window.thanhtoan.getMultiple(["TaiKhoan", "Thanh toán", "Home"]);
+                    const allData = multiRes?.all_data || multiRes?.data || {};
+                    localStorage.setItem("sheet_tai_khoan", JSON.stringify(allData["TaiKhoan"] || []));
+                    localStorage.setItem("sheet_thanh_toan", JSON.stringify(allData["Thanh toán"] || []));
+                    localStorage.setItem("sheet_home", JSON.stringify(allData["Home"] || []));
+                } catch {}
+
+                msgEl.className = "msg ok";
+                msgEl.textContent = "Đăng nhập thành công!";
+                window.location.replace("./home.html");
+            } catch (err) {
+                msgEl.textContent = err?.message || "Email hoặc mật khẩu không chính xác.";
                 btn.disabled = false;
-                return;
             }
-
-            const sessionData = {
-                id: String(found.A || "").trim(),
-                email: String(found.C || email).trim(),
-                pw,
-                hoTen: String(found.E || found.B || "Người dùng").trim(),
-                role: String(found.F || "user").trim(),
-                soDu: parseNum(found.G),
-                row: found.row ?? found._row ?? null
-            };
-
-            localStorage.setItem("user_session", JSON.stringify(sessionData));
-
-            try {
-                const multiRes = await getMultipleSheets(["TaiKhoan", "Thanh toán", "Home"]);
-                const allData = multiRes?.all_data || multiRes?.data || {};
-                localStorage.setItem("sheet_tai_khoan", JSON.stringify(allData["TaiKhoan"] || []));
-                localStorage.setItem("sheet_thanh_toan", JSON.stringify(allData["Thanh toán"] || []));
-                localStorage.setItem("sheet_home", JSON.stringify(allData["Home"] || []));
-            } catch {}
-
-            msgEl.className = "msg ok";
-            msgEl.textContent = "Đăng nhập thành công!";
-            window.location.replace("./home.html");
-        } catch (err) {
-            msgEl.textContent = err?.message || "Email hoặc mật khẩu không chính xác.";
-            btn.disabled = false;
-        }
-    });
-</script>
+        });
+    </script>
+</body>
+</html>
