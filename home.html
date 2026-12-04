@@ -9,9 +9,9 @@
     <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Đinh Trường">
+    <meta name="apple-mobile-web-app-title" content="Shop Đinh Trường">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#05070e">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -193,8 +193,9 @@
         .brand-row {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
             min-width: 0;
+            flex-wrap: wrap;
         }
 
         .brand-mark {
@@ -226,6 +227,27 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             white-space: nowrap;
+        }
+
+        .env-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #7dd3fc;
+            flex-shrink: 0;
+        }
+        .env-pill.is-app {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: rgba(52, 211, 153, 0.32);
+            color: var(--ok);
         }
 
         .count-badge {
@@ -344,6 +366,7 @@
             align-items: center;
             gap: 7px;
             margin-bottom: 4px;
+            flex-wrap: wrap;
         }
         .hero-greet {
             font-size: 12px;
@@ -996,13 +1019,14 @@
                                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                             </span>
                             <h1 class="home-title">Trang chủ</h1>
+                            <span class="env-pill" id="homeEnvPill">WEB</span>
                             <span class="count-badge">
                                 <span class="live-dot"></span>
                                 <span id="homeCount">...</span>
                             </span>
                         </div>
                         <div class="header-actions">
-                            <a href="./shop.html" class="icon-btn" title="Shop Đinh Trường" aria-label="Shop Đinh Trường">
+                            <a href="./shop.html" class="icon-btn" title="Shop Đinh Trường (Độc lập)" aria-label="Shop Đinh Trường">
                                 <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                             </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
@@ -1081,11 +1105,21 @@
         </div>
     </div>
 
+    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const SESSION_KEY = "user_session";
+        const SESSION_KEY = window.dongbo?.sessionKey || (window.dongbo?.isStandaloneApp ? "sdt_app_user_session" : "sdt_web_user_session");
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
+
+        const bp = window.getSdtBrowserProfile?.() || window.sdtBrowserProfile || {};
+        const envPill = document.getElementById("homeEnvPill");
+        if (window.dongbo?.isStandaloneApp) {
+            envPill.textContent = `APP · ${bp.virtualIp || "10.0.0.2"}`;
+            envPill.classList.add("is-app");
+        } else {
+            envPill.textContent = `WEB · ${bp.virtualIp || "172.16.0.2"}`;
+        }
 
         const AVATAR_GRADIENTS = [
             "linear-gradient(135deg, #38bdf8, #2563eb)",
@@ -1099,7 +1133,15 @@
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
 
-        let userSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        function readCurrentSession() {
+            try {
+                return JSON.parse(localStorage.getItem(SESSION_KEY) || localStorage.getItem("user_session") || "null");
+            } catch {
+                return null;
+            }
+        }
+
+        let userSession = readCurrentSession();
         if (!userSession || (!userSession.email && !userSession.id)) {
             window.dongbo?.stop?.();
             window.location.replace("./login.html");
@@ -1163,6 +1205,7 @@
         document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
             window.dongbo?.forceLogoutAndClear?.("");
             localStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem("user_session");
             window.location.replace("./login.html");
         });
 
@@ -1221,7 +1264,8 @@
             }, 2400);
         }
 
-        const savedPos = JSON.parse(localStorage.getItem("fabPos_v6") || "null");
+        const fabPosKey = `${window.dongbo?.envPrefix || "sdt_web_"}fab_pos_v6`;
+        const savedPos = JSON.parse(localStorage.getItem(fabPosKey) || "null");
         if (savedPos && typeof savedPos.x === "number" && typeof savedPos.y === "number") {
             applyFabPosition(savedPos.x, savedPos.y, false);
         } else {
@@ -1252,7 +1296,7 @@
             isDragging = false;
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, true);
-            localStorage.setItem("fabPos_v6", JSON.stringify({ x: posX, y: posY }));
+            localStorage.setItem(fabPosKey, JSON.stringify({ x: posX, y: posY }));
             resetIdleTimer();
         }
 
@@ -1265,7 +1309,7 @@
         window.addEventListener("resize", () => {
             const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
             applyFabPosition(snapX, posY, false);
-            localStorage.setItem("fabPos_v6", JSON.stringify({ x: posX, y: posY }));
+            localStorage.setItem(fabPosKey, JSON.stringify({ x: posX, y: posY }));
         });
 
         const homeScreen = document.getElementById("homeScreen");
@@ -1411,7 +1455,12 @@
         appSearchInput.addEventListener("input", () => renderApps(allApps, { force: true }));
 
         function openApp(app) {
-            activeUrl = app.url;
+            const cleanUrl = app.url.trim();
+            if (cleanUrl.toLowerCase().includes("shop.html")) {
+                window.open(cleanUrl, "_blank", "noopener");
+                return;
+            }
+            activeUrl = cleanUrl;
             activeName = app.name;
             document.title = app.name;
             btnReload.disabled = false;
@@ -1419,7 +1468,7 @@
 
             topProgress.className = "top-progress loading";
             homeScreen.classList.add("hidden");
-            iframe.src = app.url;
+            iframe.src = cleanUrl;
             renderApps(allApps, { force: true });
         }
 
