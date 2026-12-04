@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Đăng ký tài khoản</title>
 
+    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -507,8 +508,19 @@
                     <div class="input-wrap">
                         <svg class="input-icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                         <input type="password" id="regPassword" class="has-toggle" placeholder="••••••••" minlength="6" required>
-                        <button type="button" class="toggle-pw" id="togglePw" aria-label="Hiện mật khẩu">
-                            <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <button type="button" class="toggle-pw" data-target="regPassword" aria-label="Hiện mật khẩu">
+                            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="regConfirmPassword">Xác nhận mật khẩu</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        <input type="password" id="regConfirmPassword" class="has-toggle" placeholder="••••••••" minlength="6" required>
+                        <button type="button" class="toggle-pw" data-target="regConfirmPassword" aria-label="Hiện xác nhận mật khẩu">
+                            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
                 </div>
@@ -560,17 +572,18 @@
         </div>
     </main>
 
+    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/email.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
         const TaiKhoan = window.thanhtoan("TaiKhoan");
-        const SESSION_KEY = "user_session";
+        const SESSION_KEY = window.dongbo?.sessionKey || (window.dongbo?.isStandaloneApp ? "sdt_app_user_session" : "sdt_web_user_session");
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
         const RESEND_COOLDOWN_SEC = 60;
 
         try {
-            const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+            const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || localStorage.getItem("user_session") || "null");
             if (existing && existing.email) {
                 window.location.replace("./home.html");
             } else {
@@ -582,6 +595,7 @@
         const regName = document.getElementById("regName");
         const regEmail = document.getElementById("regEmail");
         const regPassword = document.getElementById("regPassword");
+        const regConfirmPassword = document.getElementById("regConfirmPassword");
         const paneStep1 = document.getElementById("paneStep1");
         const paneStep2 = document.getElementById("paneStep2");
         const brandSubtitle = document.getElementById("brandSubtitle");
@@ -592,7 +606,6 @@
         const registerBtn = document.getElementById("registerBtn");
         const btnText = registerBtn.querySelector(".btn-text");
         const msgBox = document.getElementById("msgBox");
-        const eyeIcon = document.getElementById("eyeIcon");
 
         const EYE_OPEN = `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
         const EYE_OFF = `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
@@ -738,9 +751,14 @@
             const hoTen = regName.value.trim();
             const email = regEmail.value.trim().toLowerCase();
             const password = regPassword.value.trim();
+            const confirmPassword = regConfirmPassword.value.trim();
 
             if (!hoTen || !email || password.length < 6) {
                 showMsg("Vui lòng nhập đầy đủ họ tên, email và mật khẩu từ 6 ký tự.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                showMsg("Xác nhận mật khẩu không khớp.");
                 return;
             }
 
@@ -780,10 +798,14 @@
             }
         }
 
-        document.getElementById("togglePw").addEventListener("click", () => {
-            const isHidden = regPassword.type === "password";
-            regPassword.type = isHidden ? "text" : "password";
-            eyeIcon.innerHTML = isHidden ? EYE_OFF : EYE_OPEN;
+        document.querySelectorAll(".toggle-pw").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const input = document.getElementById(btn.dataset.target);
+                const svg = btn.querySelector("svg");
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                svg.innerHTML = isHidden ? EYE_OFF : EYE_OPEN;
+            });
         });
 
         resendOtpBtn.addEventListener("click", async () => {
@@ -815,8 +837,13 @@
             const hoTen = regName.value.trim();
             const email = regEmail.value.trim().toLowerCase();
             const password = regPassword.value.trim();
+            const confirmPassword = regConfirmPassword.value.trim();
             const code = getOtpValue();
 
+            if (password !== confirmPassword) {
+                showMsg("Xác nhận mật khẩu không khớp.");
+                return;
+            }
             if (code.length !== 6) {
                 showMsg("Vui lòng nhập đủ 6 số mã xác thực.");
                 otpDigits[Math.min(code.length, 5)].focus();
