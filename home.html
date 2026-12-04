@@ -193,9 +193,8 @@
         .brand-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             min-width: 0;
-            flex-wrap: wrap;
         }
 
         .brand-mark {
@@ -227,42 +226,6 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             white-space: nowrap;
-        }
-
-        .env-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            height: 22px;
-            padding: 0 8px;
-            border-radius: 999px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            color: #7dd3fc;
-            flex-shrink: 0;
-        }
-        .env-pill.is-app {
-            background: rgba(52, 211, 153, 0.15);
-            border-color: rgba(52, 211, 153, 0.32);
-            color: var(--ok);
-        }
-
-        .count-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            height: 23px;
-            padding: 0 9px;
-            border-radius: 999px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-2);
-            flex-shrink: 0;
         }
 
         .new-user-badge {
@@ -478,44 +441,6 @@
             cursor: pointer;
             font-size: 13px;
             flex-shrink: 0;
-        }
-
-        .search-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .search-wrap svg {
-            position: absolute;
-            left: 14px;
-            width: 15.5px;
-            height: 15.5px;
-            stroke: var(--text-3);
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            pointer-events: none;
-        }
-        .search-input {
-            width: 100%;
-            height: 42px;
-            padding: 0 14px 0 40px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.16s ease, box-shadow 0.16s ease;
-        }
-        .search-input::placeholder { color: var(--text-3); }
-        .search-input:focus {
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
         }
 
         .grid-scroll {
@@ -966,7 +891,7 @@
                     <button id="btnReload" class="icon-btn" title="Tải lại" aria-label="Tải lại" disabled>
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     </button>
-                    <button id="refreshSidebarBtn" class="icon-btn" title="Đồng bộ" aria-label="Đồng bộ">
+                    <button id="refreshSidebarBtn" class="icon-btn" title="Cập nhật" aria-label="Cập nhật">
                         <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                     </button>
                 </div>
@@ -1019,20 +944,15 @@
                                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                             </span>
                             <h1 class="home-title">Trang chủ</h1>
-                            <span class="env-pill" id="homeEnvPill">WEB</span>
-                            <span class="count-badge">
-                                <span class="live-dot"></span>
-                                <span id="homeCount">...</span>
-                            </span>
                         </div>
                         <div class="header-actions">
-                            <a href="./shop.html" class="icon-btn" title="Shop Đinh Trường (Độc lập)" aria-label="Shop Đinh Trường">
+                            <a href="./shop.html" class="icon-btn" title="Shop Đinh Trường" aria-label="Shop Đinh Trường">
                                 <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                             </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
-                            <button id="refreshHomeBtn" class="icon-btn" title="Đồng bộ dữ liệu" aria-label="Đồng bộ dữ liệu">
+                            <button id="refreshHomeBtn" class="icon-btn" title="Cập nhật" aria-label="Cập nhật">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
                             <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
@@ -1067,11 +987,6 @@
                     </section>
 
                     <div id="welcomeSlot"></div>
-
-                    <div class="search-wrap">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" id="appSearchInput" class="search-input" placeholder="Tìm nhanh ứng dụng hoặc công cụ...">
-                    </div>
 
                     <div class="grid-scroll">
                         <div class="app-grid" id="appGrid"></div>
@@ -1111,15 +1026,6 @@
     <script>
         const SESSION_KEY = window.dongbo?.sessionKey || (window.dongbo?.isStandaloneApp ? "sdt_app_user_session" : "sdt_web_user_session");
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
-
-        const bp = window.getSdtBrowserProfile?.() || window.sdtBrowserProfile || {};
-        const envPill = document.getElementById("homeEnvPill");
-        if (window.dongbo?.isStandaloneApp) {
-            envPill.textContent = `APP · ${bp.virtualIp || "10.0.0.2"}`;
-            envPill.classList.add("is-app");
-        } else {
-            envPill.textContent = `WEB · ${bp.virtualIp || "172.16.0.2"}`;
-        }
 
         const AVATAR_GRADIENTS = [
             "linear-gradient(135deg, #38bdf8, #2563eb)",
@@ -1319,12 +1225,10 @@
         const btnReload = document.getElementById("btnReload");
         const resumePill = document.getElementById("resumePill");
         const resumeName = document.getElementById("resumeName");
-        const appSearchInput = document.getElementById("appSearchInput");
 
         let allApps = [];
         let activeUrl = null;
         let activeName = "Trang chủ";
-        let isManualSyncing = false;
         let lastRenderSig = "";
 
         function buildEmbeddedUrlWithRow(rawUrl, rowValue) {
@@ -1362,7 +1266,7 @@
                 resumePill.classList.add("show");
             }
             toggleSidebar(true);
-            window.dongbo?.syncImmediate?.().catch(() => {});
+            handleInstantUpdate();
         });
 
         resumePill.addEventListener("click", () => {
@@ -1382,7 +1286,6 @@
 
         const appGrid = document.getElementById("appGrid");
         const webList = document.getElementById("webList");
-        const homeCount = document.getElementById("homeCount");
         const refreshHomeBtn = document.getElementById("refreshHomeBtn");
         const refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
 
@@ -1410,20 +1313,15 @@
         }
 
         function renderApps(apps, { force = false } = {}) {
-            const query = appSearchInput.value.trim().toLowerCase();
-            const filtered = query
-                ? apps.filter(a => a.name.toLowerCase().includes(query))
-                : apps;
-
-            const sig = JSON.stringify({ query, activeUrl, apps, filtered });
+            const sig = JSON.stringify({ activeUrl, apps });
             if (!force && sig === lastRenderSig) return;
             lastRenderSig = sig;
 
-            if (!filtered.length) {
-                appGrid.innerHTML = `<div class="status-card">${query ? "Không tìm thấy ứng dụng phù hợp." : "Chưa có ứng dụng nào được cấp quyền."}</div>`;
+            if (!apps.length) {
+                appGrid.innerHTML = `<div class="status-card">Chưa có ứng dụng nào được cấp quyền.</div>`;
             } else {
                 const gridFrag = document.createDocumentFragment();
-                filtered.forEach((app, i) => {
+                apps.forEach((app, i) => {
                     const targetSrc = buildEmbeddedUrlWithRow(app.url, app.row);
                     const card = document.createElement("div");
                     card.className = "app-card" + (activeUrl === targetSrc ? " is-current" : "");
@@ -1466,8 +1364,6 @@
             }
         }
 
-        appSearchInput.addEventListener("input", () => renderApps(allApps, { force: true }));
-
         function openApp(app) {
             const cleanUrl = app.url.trim();
             if (cleanUrl.toLowerCase().includes("shop.html")) {
@@ -1497,8 +1393,6 @@
         function setLoadingState(loading) {
             refreshHomeBtn.classList.toggle("spinning", loading);
             refreshSidebarBtn.classList.toggle("spinning", loading);
-            refreshHomeBtn.disabled = loading;
-            refreshSidebarBtn.disabled = loading;
         }
 
         function applyThreeSheetsState(state, { forceRender = false } = {}) {
@@ -1548,38 +1442,41 @@
                 }
 
                 allApps = freshApps;
-                homeCount.textContent = `${allApps.length}`;
                 renderApps(allApps, { force: forceRender });
             }
         }
 
-        async function handleManualSync() {
-            if (isManualSyncing) return;
-            isManualSyncing = true;
+        async function handleInstantUpdate() {
             setLoadingState(true);
             if (!allApps.length) showSkeleton();
+
+            const cached = window.dongbo?.getCachedData?.();
+            if (cached) applyThreeSheetsState(cached, { forceRender: true });
+
             try {
-                await window.dongbo.syncImmediate();
+                if (typeof window.dongbo?.forceSyncNow === "function") {
+                    await window.dongbo.forceSyncNow();
+                } else {
+                    await window.dongbo?.syncImmediate?.();
+                }
             } catch (err) {
                 if (!allApps.length) {
-                    homeCount.textContent = "Lỗi";
                     appGrid.innerHTML = `
                         <div class="status-card">
-                            <div style="color:#fb7185;font-weight:700;margin-bottom:4px;">Không thể tải danh sách</div>
-                            <div>${err.message || "Kiểm tra lại kết nối mạng và thử lại."}</div>
-                            <button type="button" class="retry-btn" id="retryLoadBtn">Thử lại</button>
+                            <div style="color:#fb7185;font-weight:700;margin-bottom:4px;">Không thể cập nhật dữ liệu</div>
+                            <div>${err.message || "Kiểm tra lại kết nối mạng và bấm cập nhật lại."}</div>
+                            <button type="button" class="retry-btn" id="retryLoadBtn">Cập nhật ngay</button>
                         </div>
                     `;
-                    document.getElementById("retryLoadBtn")?.addEventListener("click", handleManualSync);
+                    document.getElementById("retryLoadBtn")?.addEventListener("click", handleInstantUpdate);
                 }
             } finally {
-                isManualSyncing = false;
                 setLoadingState(false);
             }
         }
 
-        refreshHomeBtn.addEventListener("click", handleManualSync);
-        refreshSidebarBtn.addEventListener("click", handleManualSync);
+        refreshHomeBtn.addEventListener("click", handleInstantUpdate);
+        refreshSidebarBtn.addEventListener("click", handleInstantUpdate);
 
         if (userSession && (userSession.email || userSession.id)) {
             const cached = window.dongbo?.getCachedData?.();
