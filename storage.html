@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Trình xem dữ liệu JSON</title>
 
-    <link rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="./Bot/manifest.json">
     <meta name="theme-color" content="#05070e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,22 +127,6 @@
             background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-
-        .env-pill {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            color: #7dd3fc;
-        }
-        .env-pill.is-app {
-            background: rgba(52, 211, 153, 0.14);
-            border-color: rgba(52, 211, 153, 0.3);
-            color: var(--ok);
         }
 
         .actions {
@@ -402,7 +386,6 @@
             <div class="brand">
                 <a href="./home.html" class="btn" title="Trang chủ">← Trang chủ</a>
                 <h1 class="page-title">Dữ liệu trình duyệt (JSON)</h1>
-                <span class="env-pill" id="envBadge">WEB</span>
             </div>
 
             <div class="actions">
@@ -416,10 +399,10 @@
             <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo key hoặc nội dung JSON...">
             <div class="chips" id="prefixChips">
                 <button type="button" class="chip active" data-filter="all">Tất cả</button>
-                <button type="button" class="chip" data-filter="sheets">3 Sheet</button>
-                <button type="button" class="chip" data-filter="session">Đăng nhập</button>
-                <button type="button" class="chip" data-filter="sdt_app_">sdt_app_*</button>
-                <button type="button" class="chip" data-filter="sdt_web_">sdt_web_*</button>
+                <button type="button" class="chip" data-filter="sheet_thanh_toan">sheet_thanh_toan</button>
+                <button type="button" class="chip" data-filter="sheet_tai_khoan">sheet_tai_khoan</button>
+                <button type="button" class="chip" data-filter="sheet_home">sheet_home</button>
+                <button type="button" class="chip" data-filter="user_session">user_session</button>
             </div>
         </div>
 
@@ -441,29 +424,18 @@
 
     <div id="toast" class="toast"></div>
 
+    <script src="./Bot/dongbo.js"></script>
     <script>
-        const isStandalone =
-            window.matchMedia("(display-mode: standalone)").matches ||
-            window.matchMedia("(display-mode: fullscreen)").matches ||
-            window.navigator.standalone === true;
-
-        const envBadge = document.getElementById("envBadge");
-        if (isStandalone) {
-            envBadge.textContent = "APP NGOÀI (sdt_app_*)";
-            envBadge.classList.add("is-app");
-        } else {
-            envBadge.textContent = "TRÌNH DUYỆT (sdt_web_*)";
-        }
+        const ALLOWED_KEYS = ["sheet_thanh_toan", "sheet_tai_khoan", "sheet_home", "user_session"];
 
         function purgeUnwantedKeys() {
             try {
+                const keep = new Set(ALLOWED_KEYS);
                 const toRemove = [];
                 for (let i = 0; i < localStorage.length; i++) {
                     const k = localStorage.key(i);
                     if (!k) continue;
-                    const isSheets = k.endsWith("_memory_v1");
-                    const isSession = k.endsWith("_user_session") || k === "user_session";
-                    if (!isSheets && !isSession) {
+                    if (!keep.has(k)) {
                         toRemove.push(k);
                     }
                 }
@@ -474,7 +446,6 @@
         purgeUnwantedKeys();
 
         let activeFilter = "all";
-        let viewMode = "cards";
 
         function showToast(msg) {
             const el = document.getElementById("toast");
@@ -525,12 +496,12 @@
 
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
+                if (!key || !ALLOWED_KEYS.includes(key)) continue;
                 const rawVal = localStorage.getItem(key);
-                const kind = key.endsWith("_memory_v1") ? "3 SHEET" : "ĐĂNG NHẬP";
+                const isSession = key === "user_session";
                 entries.push({
-                    kind,
-                    isSheets: key.endsWith("_memory_v1"),
-                    isSession: key.endsWith("_user_session") || key === "user_session",
+                    kind: isSession ? "ĐĂNG NHẬP" : key,
+                    isSession,
                     key,
                     raw: rawVal,
                     parsed: tryParseJson(rawVal),
@@ -545,10 +516,7 @@
         function getFilteredEntries() {
             const query = document.getElementById("searchInput").value.trim().toLowerCase();
             return collectStorageEntries().filter((item) => {
-                if (activeFilter === "sheets" && !item.isSheets) return false;
-                if (activeFilter === "session" && !item.isSession) return false;
-                if (activeFilter === "sdt_app_" && !item.key.startsWith("sdt_app_")) return false;
-                if (activeFilter === "sdt_web_" && !item.key.startsWith("sdt_web_")) return false;
+                if (activeFilter !== "all" && item.key !== activeFilter) return false;
                 if (!query) return true;
                 const hay = `${item.kind} ${item.key} ${item.raw || ""}`.toLowerCase();
                 return hay.includes(query);
@@ -558,7 +526,6 @@
         function buildCombinedJsonObject(entries) {
             const out = {
                 exportedAt: new Date().toISOString(),
-                mode: isStandalone ? "app" : "web",
                 localStorage: {}
             };
             entries.forEach((item) => {
@@ -579,7 +546,7 @@
 
             const itemsListEl = document.getElementById("itemsList");
             if (!list.length) {
-                itemsListEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-3);font-size:13px;">Chưa có dữ liệu 3 sheet hoặc phiên đăng nhập trong localStorage.</div>`;
+                itemsListEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-3);font-size:13px;">Chưa có dữ liệu sheet hoặc phiên đăng nhập trong localStorage.</div>`;
                 return;
             }
 
@@ -637,7 +604,6 @@
         });
 
         document.getElementById("viewCardsBtn").addEventListener("click", () => {
-            viewMode = "cards";
             document.getElementById("viewCardsBtn").classList.add("active");
             document.getElementById("viewRawBtn").classList.remove("active");
             document.getElementById("itemsList").classList.remove("hidden");
@@ -645,7 +611,6 @@
         });
 
         document.getElementById("viewRawBtn").addEventListener("click", () => {
-            viewMode = "raw";
             document.getElementById("viewRawBtn").classList.add("active");
             document.getElementById("viewCardsBtn").classList.remove("active");
             document.getElementById("itemsList").classList.add("hidden");
@@ -672,7 +637,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `storage-${isStandalone ? "app" : "web"}-${Date.now()}.json`;
+            a.download = `storage-${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast("Đã tải file JSON");
