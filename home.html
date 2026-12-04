@@ -33,7 +33,13 @@
             color: var(--text-1);
             padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
         }
-        .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .wrap {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
         .glass-card {
             padding: 18px;
             border-radius: 22px;
@@ -43,11 +49,27 @@
             border: 1px solid var(--border);
             box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        .user-name { font-size: 18px; font-weight: 800; }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .user-name { font-size: 18px; font-weight: 800; color: var(--text-1); }
         .user-sub { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
-        .balance { font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; color: var(--ok); }
-        .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .balance {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ok);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
         .btn {
             height: 36px;
             padding: 0 13px;
@@ -56,17 +78,46 @@
             background: var(--glass-hi);
             color: var(--text-1);
             text-decoration: none;
+            font-family: inherit;
             font-size: 12.5px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
-        .btn.primary { border: none; background: var(--grad); color: #fff; }
+        .btn:hover {
+            border-color: var(--border-focus);
+            background: rgba(255, 255, 255, 0.09);
+        }
+        .btn.primary {
+            border: none;
+            background: var(--grad);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22);
+        }
         .btn.hidden { display: none; }
-        .sec-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-        .web-list { display: flex; flex-direction: column; gap: 10px; }
+        .sec-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .sec-title { font-size: 14px; font-weight: 800; color: var(--text-1); }
+        .sec-count {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            color: var(--text-2);
+        }
+        .web-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
         .web-item {
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -76,30 +127,76 @@
             background: var(--glass-hi);
             border: 1px solid rgba(255, 255, 255, 0.06);
             color: var(--text-1);
+            font-family: inherit;
             text-align: left;
             cursor: pointer;
-            transition: border-color 0.15s ease, background 0.15s ease;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
         }
-        .web-item:hover, .web-item.active {
+        .web-item:hover {
             border-color: var(--border-focus);
-            background: rgba(56, 189, 248, 0.1);
+            background: rgba(56, 189, 248, 0.09);
         }
-        .web-name { font-size: 14px; font-weight: 700; }
-        .web-url { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--text-2); margin-top: 3px; word-break: break-all; }
+        .web-item.active {
+            border-color: var(--border-focus);
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.14) 100%);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+        }
+        .web-item:active { transform: scale(0.992); }
+        .web-info { min-width: 0; flex: 1; }
+        .web-name { font-size: 14px; font-weight: 700; color: var(--text-1); }
+        .web-url {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            color: var(--text-2);
+            margin-top: 3px;
+            word-break: break-all;
+        }
         .web-tag {
             flex-shrink: 0;
             padding: 5px 10px;
             border-radius: 10px;
             background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             color: #7dd3fc;
             font-family: "JetBrains Mono", monospace;
             font-size: 11px;
             font-weight: 700;
         }
+        .embed-card {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .embed-card.show { display: flex; }
+        .embed-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .embed-title { font-size: 14.5px; font-weight: 800; color: var(--text-1); }
+        .embed-url {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            color: #7dd3fc;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+        .embed-actions { display: flex; gap: 8px; }
+        .embed-frame {
+            width: 100%;
+            min-height: 520px;
+            height: 70dvh;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #070b16;
+        }
     </style>
 </head>
 <body>
     <main class="wrap">
+        <!-- Thanh thông tin tài khoản & điều hướng -->
         <section class="glass-card">
             <div class="top-bar">
                 <div>
@@ -118,11 +215,36 @@
             </div>
         </section>
 
+        <!-- Danh sách web từ sheet Home -->
         <section class="glass-card">
-            <div class="sec-title">Danh sách web</div>
+            <div class="sec-header">
+                <div class="sec-title">Danh sách web</div>
+                <div id="webCount" class="sec-count">0 mục</div>
+            </div>
             <div id="webList" class="web-list">
                 <div style="font-size:13px;color:var(--text-2);">Đang tải danh sách web...</div>
             </div>
+        </section>
+
+        <!-- Khung nhúng URL ở cột B khi nhấn vào danh sách -->
+        <section id="embedSection" class="glass-card embed-card">
+            <div class="embed-top">
+                <div style="min-width:0;flex:1;">
+                    <div id="embedTitle" class="embed-title">Đang nhúng</div>
+                    <div id="embedUrlText" class="embed-url"></div>
+                </div>
+                <div class="embed-actions">
+                    <a id="openExternalBtn" href="#" target="_blank" rel="noopener" class="btn">Mở tab mới</a>
+                    <button type="button" id="closeEmbedBtn" class="btn">Đóng</button>
+                </div>
+            </div>
+            <iframe
+                id="embedFrame"
+                class="embed-frame"
+                src=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
         </section>
     </main>
 
@@ -184,6 +306,7 @@
             emailEl.textContent = email;
             balEl.textContent = soDu.toLocaleString("vi-VN") + " đ";
 
+            // Chỉ hiện nút Đổi mật khẩu khi đã đăng nhập
             changePwBtn.classList.remove("hidden");
             logoutBtn.classList.remove("hidden");
             loginBtn.classList.add("hidden");
@@ -208,23 +331,65 @@
             return record;
         }
 
+        function getAccessibleHomeItems(homeRows) {
+            const sess = readSession();
+            const userRole = String(sess?.role || "user").trim().toLowerCase();
+            const rows = Array.isArray(homeRows) ? homeRows : [];
+
+            return rows
+                .map((r, idx) => normalizeHomeRecord(r, idx))
+                .filter((item) => {
+                    if (!item.A && !item.B) return false;
+                    const perm = String(item.C || "").trim().toLowerCase();
+                    if (!perm || perm === "all" || perm === "user") return true;
+                    if (perm === "admin") return userRole === "admin";
+                    return true;
+                });
+        }
+
+        function renderEmbeddedFrame(record) {
+            const section = document.getElementById("embedSection");
+            const frame = document.getElementById("embedFrame");
+            const titleEl = document.getElementById("embedTitle");
+            const urlTextEl = document.getElementById("embedUrlText");
+            const extBtn = document.getElementById("openExternalBtn");
+
+            const targetUrl = String(record?.B || "").trim();
+            if (!record || !targetUrl) {
+                section.classList.remove("show");
+                frame.src = "";
+                return;
+            }
+
+            titleEl.textContent = `${record.A || "Trang nhúng"} (row=${record.row})`;
+            urlTextEl.textContent = targetUrl;
+            extBtn.href = targetUrl;
+            if (frame.src !== targetUrl) {
+                frame.src = targetUrl;
+            }
+            section.classList.add("show");
+        }
+
         function selectHomeItem(record) {
             localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(record));
             localStorage.setItem(SELECTED_ROW_KEY, String(record.row));
 
             const currentUrl = new URL(window.location.href);
             currentUrl.searchParams.set("row", String(record.row));
-            window.location.href = currentUrl.toString();
+            window.history.replaceState({}, "", currentUrl.toString());
+
+            renderWebList(window.dongbo?.getSheet?.("home") || []);
+            renderEmbeddedFrame(record);
+            document.getElementById("embedSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function renderWebList(homeRows) {
             const listEl = document.getElementById("webList");
-            const rows = Array.isArray(homeRows) ? homeRows : [];
+            const countEl = document.getElementById("webCount");
             const activeRowParam = new URLSearchParams(window.location.search).get("row");
+            const items = getAccessibleHomeItems(homeRows);
 
-            const items = rows
-                .map((r, idx) => normalizeHomeRecord(r, idx))
-                .filter((item) => Boolean(item.A || item.B));
+            countEl.textContent = `${items.length} mục`;
 
             if (!items.length) {
                 listEl.innerHTML = `<div style="font-size:13px;color:var(--text-2);">Chưa có danh sách web trong sheet Home.</div>`;
@@ -238,7 +403,7 @@
                 const isSelected = activeRowParam && String(item.row) === String(activeRowParam);
                 btn.className = isSelected ? "web-item active" : "web-item";
                 btn.innerHTML = `
-                    <div>
+                    <div class="web-info">
                         <div class="web-name">${item.A || `Mục #${item.row}`}</div>
                         <div class="web-url">${item.B || ""}</div>
                     </div>
@@ -251,6 +416,16 @@
             });
         }
 
+        document.getElementById("closeEmbedBtn")?.addEventListener("click", () => {
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.delete("row");
+            window.history.replaceState({}, "", currentUrl.toString());
+            localStorage.removeItem(SELECTED_ITEM_KEY);
+            localStorage.removeItem(SELECTED_ROW_KEY);
+            renderWebList(window.dongbo?.getSheet?.("home") || []);
+            renderEmbeddedFrame(null);
+        });
+
         document.getElementById("logoutBtn").addEventListener("click", () => {
             if (window.dongbo?.forceLogoutAndClear) {
                 window.dongbo.forceLogoutAndClear("");
@@ -260,15 +435,34 @@
             }
         });
 
+        function restoreActiveRowFromUrl(homeRows) {
+            const activeRowParam = new URLSearchParams(window.location.search).get("row");
+            if (!activeRowParam) {
+                renderEmbeddedFrame(null);
+                return;
+            }
+            const items = getAccessibleHomeItems(homeRows);
+            const matched = items.find((item) => String(item.row) === String(activeRowParam));
+            if (matched) {
+                localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(matched));
+                localStorage.setItem(SELECTED_ROW_KEY, String(matched.row));
+                renderEmbeddedFrame(matched);
+            }
+        }
+
         function applyBundle(bundle) {
             const acc = bundle?.tai_khoan ?? window.dongbo?.getSheet?.("tai_khoan") ?? [];
             const home = bundle?.home ?? window.dongbo?.getSheet?.("home") ?? [];
             renderAuthBar(acc);
             renderWebList(home);
+            restoreActiveRowFromUrl(home);
         }
 
-        renderAuthBar(window.dongbo?.getSheet?.("tai_khoan") || []);
-        renderWebList(window.dongbo?.getSheet?.("home") || []);
+        const initialAcc = window.dongbo?.getSheet?.("tai_khoan") || [];
+        const initialHome = window.dongbo?.getSheet?.("home") || [];
+        renderAuthBar(initialAcc);
+        renderWebList(initialHome);
+        restoreActiveRowFromUrl(initialHome);
 
         window.dongbo?.subscribe?.((bundle) => applyBundle(bundle));
         window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
