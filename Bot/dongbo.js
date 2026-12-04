@@ -2,10 +2,18 @@
 (function (global) {
     "use strict";
 
-    const CHANNEL_NAME = "three_sheets_dongbo_channel_v1";
-    const LEADER_LOCK_KEY = "three_sheets_leader_lock_v1";
-    const MEMORY_KEY = "three_sheets_memory_v1";
-    const SESSION_KEY = "user_session";
+    const isStandaloneApp =
+        Boolean(global.matchMedia && global.matchMedia("(display-mode: standalone)").matches) ||
+        Boolean(global.matchMedia && global.matchMedia("(display-mode: fullscreen)").matches) ||
+        global.navigator?.standalone === true;
+
+    const envPrefix = isStandaloneApp ? "sdt_app_" : "sdt_web_";
+    const CHANNEL_NAME = `${envPrefix}dongbo_channel_v1`;
+    const LEADER_LOCK_KEY = `${envPrefix}leader_lock_v1`;
+    const MEMORY_KEY = `${envPrefix}memory_v1`;
+    const SESSION_KEY = `${envPrefix}user_session`;
+    const LEGACY_SESSION_KEY = "user_session";
+
     const INTERVAL_MS = 5000;
     const LEASE_TTL_MS = 4000;
     const HEARTBEAT_MS = 1500;
@@ -23,9 +31,24 @@
     let heartbeatTimer = null;
     let ramCache = null;
 
+    function getBrowserProfile() {
+        if (typeof global.getSdtBrowserProfile === "function") {
+            return global.getSdtBrowserProfile();
+        }
+        return global.sdtBrowserProfile || {
+            mode: isStandaloneApp ? "app" : "web",
+            label: isStandaloneApp ? "APP NGOÀI" : "TRÌNH DUYỆT",
+            virtualIp: isStandaloneApp ? "10.0.0.2" : "172.16.0.2",
+            instanceId: `${isStandaloneApp ? "APP" : "WEB"}-DEFAULT`
+        };
+    }
+
     function readSession() {
         try {
-            return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+            const rawEnv = localStorage.getItem(SESSION_KEY);
+            if (rawEnv) return JSON.parse(rawEnv);
+            const rawLegacy = localStorage.getItem(LEGACY_SESSION_KEY);
+            return rawLegacy ? JSON.parse(rawLegacy) : null;
         } catch {
             return null;
         }
@@ -37,7 +60,14 @@
     }
 
     function clearAuthData() {
-        [SESSION_KEY, MEMORY_KEY, LEADER_LOCK_KEY, "pending_payment_order"].forEach((k) => {
+        [
+            SESSION_KEY,
+            LEGACY_SESSION_KEY,
+            MEMORY_KEY,
+            LEADER_LOCK_KEY,
+            `${envPrefix}pending_payment_order`,
+            "pending_payment_order"
+        ].forEach((k) => {
             try { localStorage.removeItem(k); } catch {}
         });
         try { sessionStorage.clear(); } catch {}
@@ -158,10 +188,14 @@
     }
 
     function saveMemory(bundle) {
+        const bp = getBrowserProfile();
         const record = {
             taiKhoan: Array.isArray(bundle?.taiKhoan) ? bundle.taiKhoan : [],
             thanhToan: Array.isArray(bundle?.thanhToan) ? bundle.thanhToan : [],
             home: Array.isArray(bundle?.home) ? bundle.home : [],
+            mode: isStandaloneApp ? "app" : "web",
+            virtualIp: bp.virtualIp,
+            instanceId: bp.instanceId,
             syncedAt: Date.now(),
             leaderTabId: TAB_ID
         };
@@ -266,7 +300,7 @@
             writeLock({
                 ownerId: TAB_ID,
                 leaseUntil: Date.now() + LEASE_TTL_MS,
-                updatedAt: Date.now()
+                updatedAt: now
             });
             isLeader = true;
         } else if (!tryAcquireOrRenewLeader()) {
@@ -453,7 +487,7 @@
     }
 
     global.addEventListener("storage", (e) => {
-        if (e.key === SESSION_KEY) {
+        if (e.key === SESSION_KEY || e.key === LEGACY_SESSION_KEY) {
             if (!hasActiveSession()) {
                 stop();
                 const pathname = (global.location?.pathname || "").toLowerCase();
@@ -500,6 +534,11 @@
 
     const api = {
         tabId: TAB_ID,
+        isStandaloneApp,
+        envPrefix,
+        sessionKey: SESSION_KEY,
+        memoryKey: MEMORY_KEY,
+        getBrowserProfile,
         start,
         stop,
         subscribe,
