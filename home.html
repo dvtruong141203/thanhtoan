@@ -274,6 +274,33 @@
             flex-shrink: 0;
         }
 
+        .topup-btn {
+            height: 35px;
+            padding: 0 12px;
+            border-radius: 11px;
+            background: var(--grad);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
+            flex-shrink: 0;
+        }
+        .topup-btn:hover { box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4); }
+        .topup-btn:active { transform: scale(0.95); }
+        .topup-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+        }
+
         .icon-btn {
             width: 35px;
             height: 35px;
@@ -317,121 +344,6 @@
             border-color: rgba(244, 63, 94, 0.32);
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-
-        .hero-card {
-            position: relative;
-            padding: 18px 20px;
-            border-radius: 24px;
-            background: linear-gradient(135deg, rgba(16, 26, 48, 0.88) 0%, rgba(19, 23, 46, 0.86) 100%);
-            backdrop-filter: blur(34px) saturate(165%);
-            -webkit-backdrop-filter: blur(34px) saturate(165%);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow:
-                0 22px 54px rgba(0, 0, 0, 0.48),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .hero-user {
-            min-width: 0;
-            flex: 1 1 200px;
-        }
-        .hero-greet-row {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin-bottom: 4px;
-            flex-wrap: wrap;
-        }
-        .hero-greet {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-2);
-        }
-        .role-pill {
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            color: #7dd3fc;
-        }
-        .hero-name {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--text-1);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .hero-email {
-            font-size: 12px;
-            color: var(--text-3);
-            margin-top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .hero-wallet {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px 10px 15px;
-            border-radius: 17px;
-            background: rgba(5, 8, 18, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            flex-shrink: 0;
-        }
-        .wallet-meta { text-align: right; }
-        .wallet-label {
-            font-size: 10.5px;
-            font-weight: 600;
-            color: var(--text-2);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-        .wallet-amount {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--ok);
-            margin-top: 2px;
-        }
-
-        .topup-cta {
-            height: 38px;
-            padding: 0 14px;
-            border-radius: 12px;
-            background: var(--grad);
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 12.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-            transition: transform 0.14s ease, box-shadow 0.16s ease;
-        }
-        .topup-cta:hover { box-shadow: 0 10px 26px rgba(56, 189, 248, 0.42); }
-        .topup-cta:active { transform: scale(0.96); }
-        .topup-cta svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.5;
-            stroke-linecap: round;
-        }
 
         .welcome-banner {
             display: flex;
@@ -928,9 +840,6 @@
                         <a href="./thanhtoan.html" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
                             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         </a>
-                        <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
-                            <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                        </a>
                         <button id="logoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
                             <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
@@ -965,39 +874,18 @@
                             </div>
                         </div>
                         <div class="header-actions">
+                            <a href="./thanhtoan.html" class="topup-btn" title="Nạp tiền" aria-label="Nạp tiền">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                <span>Nạp tiền</span>
+                            </a>
                             <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
                                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </a>
                             <button id="refreshHomeBtn" class="icon-btn" title="Cập nhật" aria-label="Cập nhật">
                                 <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             </button>
-                            <a href="./password.html" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu">
-                                <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                            </a>
                         </div>
                     </header>
-
-                    <section class="hero-card">
-                        <div class="hero-user">
-                            <div class="hero-greet-row">
-                                <span class="hero-greet">Xin chào,</span>
-                                <span class="role-pill" id="heroRole">USER</span>
-                            </div>
-                            <div class="hero-name" id="heroName">Người dùng</div>
-                            <div class="hero-email" id="heroEmail">-</div>
-                        </div>
-
-                        <div class="hero-wallet">
-                            <div class="wallet-meta">
-                                <div class="wallet-label">Số dư khả dụng</div>
-                                <div class="wallet-amount" id="homeBalance">0 đ</div>
-                            </div>
-                            <a href="./thanhtoan.html" class="topup-cta" title="Nạp tiền">
-                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                <span>Nạp tiền</span>
-                            </a>
-                        </div>
-                    </section>
 
                     <div id="welcomeSlot"></div>
 
@@ -1095,17 +983,12 @@
 
         function syncProfileHeader(sess) {
             const name = sess.hoTen || "Người dùng";
-            const email = sess.email || "-";
             const role = String(sess.role || "user").trim();
             const balanceText = formatVND(sess.soDu || 0);
 
             document.getElementById("headerName").textContent = name;
             document.getElementById("headerBalance").textContent = balanceText;
             document.getElementById("userName").textContent = name;
-            document.getElementById("heroName").textContent = name;
-            document.getElementById("heroEmail").textContent = email;
-            document.getElementById("heroRole").textContent = role.toUpperCase();
-            document.getElementById("homeBalance").textContent = balanceText;
             document.getElementById("sidebarBalance").textContent = balanceText;
 
             const isAdmin = role.toLowerCase() === "admin";
@@ -1381,7 +1264,7 @@
         function openApp(app) {
             const cleanUrl = app.url.trim();
             if (cleanUrl.toLowerCase().includes("shop.html")) {
-                window.open(cleanUrl, "_blank", "noopener");
+                window.open(buildEmbeddedUrlWithRow(cleanUrl, app.row), "_blank", "noopener");
                 return;
             }
             const targetSrc = buildEmbeddedUrlWithRow(cleanUrl, app.row);
