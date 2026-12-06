@@ -17,13 +17,13 @@
             --bg: #060811;
             --surface: #0d1220;
             --surface-2: #141c30;
-            --surface-glass: rgba(13, 18, 32, 0.9);
+            --surface-glass: rgba(13, 18, 32, 0.92);
             --ink: #f5f8fc;
             --muted: #8b96b0;
             --line: rgba(148, 163, 184, 0.16);
             --line-hi: rgba(34, 211, 238, 0.58);
-            --glow-a: rgba(34, 211, 238, 0.17);
-            --glow-b: rgba(192, 132, 252, 0.17);
+            --glow-a: rgba(34, 211, 238, 0.18);
+            --glow-b: rgba(192, 132, 252, 0.18);
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
             --btn-ink: #05070d;
             --ok: #34d399;
@@ -35,7 +35,7 @@
             --bg: #f6f8fc;
             --surface: #ffffff;
             --surface-2: #eef2f9;
-            --surface-glass: rgba(255, 255, 255, 0.92);
+            --surface-glass: rgba(255, 255, 255, 0.94);
             --ink: #0f172a;
             --muted: #5a6782;
             --line: rgba(15, 23, 42, 0.12);
@@ -73,13 +73,11 @@
             padding: 20px 16px 26px;
             padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
             -webkit-font-smoothing: antialiased;
-            -webkit-transition: background-color 0.2s ease, color 0.2s ease;
-            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .frame {
             width: 100%;
-            max-width: 406px;
+            max-width: 412px;
             border-radius: 22px;
             padding: 1px;
             background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.36), var(--line) 50%, rgba(192, 132, 252, 0.36));
@@ -99,7 +97,7 @@
             -webkit-box-orient: vertical;
             -ms-flex-direction: column;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
 
         .head-top {
@@ -150,8 +148,6 @@
             align-items: center;
             gap: 5px;
             cursor: pointer;
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
         .theme-btn:hover { border-color: var(--line-hi); }
         .theme-btn svg {
@@ -164,20 +160,39 @@
             stroke-linejoin: round;
         }
 
-        .title {
-            margin-top: 12px;
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            line-height: 1.15;
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+        }
+        .tab {
+            height: 34px;
+            border-radius: 9px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .tab.active {
+            background-image: var(--ai-grad);
+            color: var(--btn-ink);
         }
 
-        .sub {
-            margin-top: 6px;
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.48;
-        }
+        .title { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+        .sub { margin-top: 5px; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
         .form {
             display: -webkit-box;
@@ -188,24 +203,8 @@
             flex-direction: column;
             gap: 14px;
         }
-
-        .label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-
-        .input-wrap {
-            position: relative;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-        }
+        .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .input-wrap { position: relative; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; }
 
         .input {
             width: 100%;
@@ -218,16 +217,9 @@
             font-family: inherit;
             font-size: 14px;
             outline: none;
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
         .input.has-toggle { padding-right: 42px; }
-        .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.72; }
-        .input::placeholder { color: var(--muted); opacity: 0.72; }
-        .input:focus {
-            border-color: var(--line-hi);
-            background-color: var(--surface-2);
-        }
+        .input:focus { border-color: var(--line-hi); background-color: var(--surface-2); }
 
         .eye-btn {
             position: absolute;
@@ -248,22 +240,9 @@
             -ms-flex-pack: center;
             justify-content: center;
             cursor: pointer;
-            -webkit-transition: color 0.15s ease, background-color 0.15s ease;
-            transition: color 0.15s ease, background-color 0.15s ease;
         }
-        .eye-btn:hover {
-            color: var(--ink);
-            background-color: var(--surface-2);
-        }
-        .eye-btn svg {
-            width: 17px;
-            height: 17px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.9;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
+        .eye-btn:hover { color: var(--ink); background-color: var(--surface-2); }
+        .eye-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
         .btn-primary {
             height: 46px;
@@ -275,42 +254,21 @@
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            margin-top: 2px;
-            -webkit-transition: filter 0.15s ease, opacity 0.15s ease;
-            transition: filter 0.15s ease, opacity 0.15s ease;
         }
         .btn-primary:hover { filter: brightness(1.06); }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .msg {
-            font-size: 12.5px;
-            min-height: 18px;
-            color: var(--err);
-            line-height: 1.4;
-        }
+        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); line-height: 1.4; }
         .msg.ok { color: var(--ok); }
 
         .foot {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
-            justify-content: space-between;
-            padding-top: 14px;
+            padding-top: 12px;
             border-top: 1px solid var(--line);
             font-size: 12.5px;
+            color: var(--muted);
+            text-align: center;
         }
-        .foot a {
-            color: var(--ink);
-            text-decoration: none;
-            font-weight: 600;
-            -webkit-transition: color 0.15s ease;
-            transition: color 0.15s ease;
-        }
+        .foot a { color: var(--ink); text-decoration: none; font-weight: 600; }
         .foot a:hover { color: #22d3ee; }
         [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
@@ -318,19 +276,25 @@
 <body>
     <div class="frame">
         <main class="card">
+            <div class="head-top">
+                <span class="badge">AURORA AI</span>
+                <button type="button" id="themeBtn" class="theme-btn" aria-label="Đổi chủ đề">
+                    <svg id="themeIcon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                    <span id="themeLabel">Sáng</span>
+                </button>
+            </div>
+
+            <nav class="tabs" aria-label="Tài khoản">
+                <span class="tab active">Đăng nhập</span>
+                <a href="./register.html" class="tab">Đăng ký</a>
+            </nav>
+
             <div>
-                <div class="head-top">
-                    <span class="badge">AURORA AI</span>
-                    <button type="button" id="themeBtn" class="theme-btn" aria-label="Đổi chủ đề">
-                        <svg id="themeIcon" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="4"/>
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                        </svg>
-                        <span id="themeLabel">Sáng</span>
-                    </button>
-                </div>
-                <h1 class="title">Đăng nhập</h1>
-                <p class="sub">Đọc nhanh dữ liệu lưu trên trình duyệt và đồng bộ tài khoản</p>
+                <h1 class="title">Chào mừng quay lại</h1>
+                <p class="sub">Đọc nhanh cache trình duyệt trước khi gọi máy chủ.</p>
             </div>
 
             <form id="loginForm" class="form" novalidate>
@@ -355,8 +319,7 @@
             </form>
 
             <div class="foot">
-                <a href="./register.html">Đăng ký tài khoản</a>
-                <a href="./password.html">Đổi mật khẩu</a>
+                Chưa có tài khoản? <a href="./register.html">Tạo ngay</a>
             </div>
         </main>
     </div>
@@ -387,10 +350,8 @@
         var savedTheme = "dark";
         try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
         applyTheme(savedTheme);
-
         themeBtn.addEventListener("click", function () {
-            var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-            applyTheme(cur === "light" ? "dark" : "light");
+            applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
         });
 
         var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
@@ -433,9 +394,7 @@
         function getCachedAccounts() {
             if (window.dongbo && typeof window.dongbo.getCachedData === "function") {
                 var cached = window.dongbo.getCachedData();
-                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) {
-                    return cached.taiKhoan;
-                }
+                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) return cached.taiKhoan;
             }
             try {
                 var raw = localStorage.getItem("sheet_tai_khoan");
@@ -480,9 +439,7 @@
                     soDu: parseNum(found.G),
                     row: found.row != null ? found.row : (found._row != null ? found._row : null)
                 };
-                try {
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-                } catch (err) {}
+                try { localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData)); } catch (err) {}
 
                 msgEl.className = "msg ok";
                 msgEl.textContent = "Đăng nhập thành công.";
@@ -497,15 +454,9 @@
             var cachedAccounts = getCachedAccounts();
             var cachedMatch = null;
             for (var i = 0; i < cachedAccounts.length; i++) {
-                if (matchRow(cachedAccounts[i])) {
-                    cachedMatch = cachedAccounts[i];
-                    break;
-                }
+                if (matchRow(cachedAccounts[i])) { cachedMatch = cachedAccounts[i]; break; }
             }
-            if (cachedMatch) {
-                finishLogin(cachedMatch);
-                return;
-            }
+            if (cachedMatch) { finishLogin(cachedMatch); return; }
 
             if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
                 msgEl.textContent = "Không tìm thấy dịch vụ xác thực.";
@@ -517,17 +468,12 @@
             var api = window.thanhtoan("TaiKhoan");
 
             api.check({ C: email, D: pw })
-                .catch(function () {
-                    return api.get();
-                })
+                .catch(function () { return api.get(); })
                 .then(function (res) {
                     var rows = extractRows(res);
                     var found = null;
                     for (var j = 0; j < rows.length; j++) {
-                        if (matchRow(rows[j])) {
-                            found = rows[j];
-                            break;
-                        }
+                        if (matchRow(rows[j])) { found = rows[j]; break; }
                     }
                     if (!found) {
                         msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
