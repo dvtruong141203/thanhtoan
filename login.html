@@ -5,245 +5,424 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Đăng nhập</title>
     <link rel="manifest" href="./Bot/manifest.json">
-    <meta name="theme-color" content="#05070e">
+    <link rel="icon" type="image/png" href="./Bot/icon-192.png">
+    <link rel="apple-touch-icon" href="./Bot/icon-192.png">
+    <meta name="theme-color" content="#07090f">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-0: #05070e;
-            --bg-1: #0b1021;
-            --glass: rgba(14, 21, 40, 0.68);
-            --glass-hi: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.09);
-            --border-focus: rgba(56, 189, 248, 0.5);
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
-            --text-3: #64748b;
-            --accent-1: #38bdf8;
-            --accent-2: #6366f1;
-            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --bg: #07090f;
+            --surface: #0e1320;
+            --surface-2: #151c30;
+            --surface-glass: rgba(14, 19, 32, 0.9);
+            --ink: #f4f7fb;
+            --muted: #8b95ad;
+            --line: rgba(148, 163, 184, 0.16);
+            --line-hi: rgba(56, 189, 248, 0.55);
+            --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
             --ok: #34d399;
             --err: #fb7185;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
         html, body {
+            min-height: 100vh;
             min-height: 100dvh;
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-            background:
-                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.16), transparent 45%),
-                linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
-            color: var(--text-1);
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 68% 48% at 15% 6%, rgba(34, 211, 238, 0.15), transparent 70%),
+                radial-gradient(ellipse 64% 52% at 88% 92%, rgba(168, 85, 247, 0.15), transparent 70%);
+            background-repeat: no-repeat;
+            color: var(--ink);
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
             justify-content: center;
-            padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+            padding: 20px 16px 26px;
+            padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+            -webkit-font-smoothing: antialiased;
         }
-        .glass-card {
+
+        .card {
             width: 100%;
             max-width: 400px;
-            padding: 26px 22px;
-            border-radius: 26px;
-            background: var(--glass);
-            backdrop-filter: blur(22px) saturate(160%);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
-            border: 1px solid var(--border);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            padding: 26px 22px 22px;
+            border-radius: 20px;
+            background-color: var(--surface-glass);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
         }
+
         .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
+            display: inline-block;
+            padding: 4px 10px;
             border-radius: 999px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: #7dd3fc;
-            font-size: 11px;
+            background-color: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(99, 102, 241, 0.32);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10.5px;
             font-weight: 700;
-            letter-spacing: 0.03em;
-            width: fit-content;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background-image: var(--ai-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
-        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-top: 8px; }
-        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
-        .notice {
-            display: none;
-            padding: 11px 13px;
-            border-radius: 14px;
-            background: rgba(251, 113, 133, 0.14);
-            border: 1px solid rgba(251, 113, 133, 0.35);
-            color: #fda4af;
-            font-size: 12.5px;
+
+        .title {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+
+        .sub {
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--muted);
             line-height: 1.45;
         }
-        .notice.show { display: block; }
-        .form { display: flex; flex-direction: column; gap: 14px; }
-        .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+
+        .form {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+        }
+
         .input {
             width: 100%;
-            height: 46px;
+            height: 44px;
             padding: 0 14px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            background: var(--glass-hi);
-            color: var(--text-1);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background-color: var(--surface);
+            color: var(--ink);
             font-family: inherit;
             font-size: 14px;
             outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
+        .input.has-toggle { padding-right: 42px; }
+        .input::-webkit-input-placeholder { color: #64708a; }
+        .input::placeholder { color: #64708a; }
         .input:focus {
-            border-color: var(--border-focus);
-            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--line-hi);
+            background-color: var(--surface-2);
         }
+
+        .eye-btn {
+            position: absolute;
+            right: 6px;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background-color: transparent;
+            color: var(--muted);
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-transition: color 0.15s ease, background-color 0.15s ease;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .eye-btn:hover {
+            color: var(--ink);
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+        .eye-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .btn-primary {
-            height: 48px;
-            border: none;
-            border-radius: 15px;
-            background: var(--grad);
-            color: #fff;
+            height: 46px;
+            border: 0;
+            border-radius: 12px;
+            background-image: var(--ai-grad);
+            color: #060913;
             font-family: inherit;
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
-            transition: transform 0.15s ease, opacity 0.2s ease;
+            margin-top: 2px;
+            -webkit-transition: filter 0.15s ease, opacity 0.15s ease;
+            transition: filter 0.15s ease, opacity 0.15s ease;
         }
-        .btn-primary:active { transform: scale(0.985); }
-        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); }
-        .msg.ok { color: var(--ok); }
-        .links {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 4px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        .btn-primary:hover { filter: brightness(1.06); }
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .msg {
             font-size: 12.5px;
-            color: var(--text-2);
+            min-height: 18px;
+            color: var(--err);
+            line-height: 1.4;
         }
-        .links a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
-        .links a:hover { text-decoration: underline; }
+        .msg.ok { color: var(--ok); }
+
+        .foot {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-size: 12.5px;
+        }
+        .foot a {
+            color: var(--ink);
+            text-decoration: none;
+            font-weight: 600;
+            -webkit-transition: color 0.15s ease;
+            transition: color 0.15s ease;
+        }
+        .foot a:hover { color: #38bdf8; }
     </style>
 </head>
 <body>
-    <main class="glass-card">
+    <main class="card">
         <div>
-            <span class="badge">GLASS PORTAL</span>
+            <span class="badge">AI WORKSPACE</span>
             <h1 class="title">Đăng nhập</h1>
-            <p class="subtitle">Xác thực tài khoản và đồng bộ dữ liệu phiên làm việc</p>
+            <p class="sub">Đọc nhanh dữ liệu lưu trên trình duyệt và đồng bộ tài khoản</p>
         </div>
 
-        <div id="reasonNotice" class="notice"></div>
-
-        <form id="loginForm" class="form">
+        <form id="loginForm" class="form" novalidate>
             <div>
                 <label for="emailInput" class="label">Email</label>
                 <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
             </div>
             <div>
                 <label for="passwordInput" class="label">Mật khẩu</label>
-                <input id="passwordInput" type="password" class="input" placeholder="••••••••" required autocomplete="current-password">
+                <div class="input-wrap">
+                    <input id="passwordInput" type="password" class="input has-toggle" placeholder="••••••••" required autocomplete="current-password">
+                    <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                        <svg id="eyeIcon" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div id="statusMsg" class="msg"></div>
             <button id="loginBtn" type="submit" class="btn-primary">Đăng nhập</button>
         </form>
 
-        <div class="links">
+        <div class="foot">
             <a href="./register.html">Đăng ký tài khoản</a>
             <a href="./password.html">Đổi mật khẩu</a>
         </div>
     </main>
 
-    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const params = new URLSearchParams(window.location.search);
-        const reason = params.get("reason");
-        const noticeEl = document.getElementById("reasonNotice");
-        if (reason === "pw_changed") {
-            noticeEl.textContent = "Mật khẩu tài khoản đã thay đổi. Vui lòng đăng nhập lại.";
-            noticeEl.classList.add("show");
-        } else if (reason === "account_removed") {
-            noticeEl.textContent = "Tài khoản không còn tồn tại trên hệ thống.";
-            noticeEl.classList.add("show");
-        }
+        var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
 
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+        try {
+            var rawSess = localStorage.getItem(SESSION_KEY);
+            var existing = rawSess ? JSON.parse(rawSess) : null;
+            if (existing && (existing.email || existing.id)) {
+                try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
+            }
+        } catch (e) {}
+
+        var pwInput = document.getElementById("passwordInput");
+        var togglePwBtn = document.getElementById("togglePwBtn");
+        var eyeIcon = document.getElementById("eyeIcon");
+
+        togglePwBtn.addEventListener("click", function () {
+            var show = pwInput.type === "password";
+            pwInput.type = show ? "text" : "password";
+            togglePwBtn.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+            togglePwBtn.setAttribute("title", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+            eyeIcon.innerHTML = show
+                ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+                : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        });
+
+        function parseNum(v) {
+            var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+            return isFinite(num) ? num : 0;
+        }
 
         function extractRows(res) {
             if (Array.isArray(res)) return res;
-            if (Array.isArray(res?.data)) return res.data;
-            if (Array.isArray(res?.matched_data)) return res.matched_data;
-            if (res?.data && typeof res.data === "object") return [res.data];
+            if (res && Array.isArray(res.data)) return res.data;
+            if (res && Array.isArray(res.matched_data)) return res.matched_data;
+            if (res && res.data && typeof res.data === "object") return [res.data];
             return [];
         }
 
-        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        function getCachedAccounts() {
+            if (window.dongbo && typeof window.dongbo.getCachedData === "function") {
+                var cached = window.dongbo.getCachedData();
+                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) {
+                    return cached.taiKhoan;
+                }
+            }
+            try {
+                var raw = localStorage.getItem("sheet_tai_khoan");
+                var arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function goHome() {
+            try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
             e.preventDefault();
-            const email = document.getElementById("emailInput").value.trim().toLowerCase();
-            const pw = document.getElementById("passwordInput").value.trim();
-            const msgEl = document.getElementById("statusMsg");
-            const btn = document.getElementById("loginBtn");
+            var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
+            var pw = String(pwInput.value || "").trim();
+            var msgEl = document.getElementById("statusMsg");
+            var btn = document.getElementById("loginBtn");
 
             msgEl.className = "msg";
-            msgEl.textContent = "Đang xác thực...";
+            if (!email || !pw) {
+                msgEl.textContent = "Vui lòng nhập đầy đủ email và mật khẩu.";
+                return;
+            }
+
             btn.disabled = true;
 
-            try {
-                let found = null;
-                try {
-                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email, D: pw });
-                    const rows = extractRows(checkRes);
-                    found = rows.find(
-                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                    ) || rows[0] || null;
-                } catch {
-                    const allRes = await window.thanhtoan("TaiKhoan").get();
-                    const rows = extractRows(allRes);
-                    found = rows.find(
-                        (r) => String(r?.C || "").trim().toLowerCase() === email && String(r?.D ?? "").trim() === pw
-                    ) || null;
-                }
+            function matchRow(r) {
+                return r &&
+                    String(r.C || "").trim().toLowerCase() === email &&
+                    String(r.D != null ? r.D : "").trim() === pw;
+            }
 
-                if (!found) {
-                    msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
-                    btn.disabled = false;
-                    return;
-                }
-
-                const sessionData = {
+            function finishLogin(found) {
+                var sessionData = {
                     id: String(found.A || "").trim(),
                     email: String(found.C || email).trim(),
-                    pw,
                     hoTen: String(found.E || found.B || "Người dùng").trim(),
                     role: String(found.F || "user").trim(),
                     soDu: parseNum(found.G),
-                    row: found.row ?? found._row ?? null
+                    row: found.row != null ? found.row : (found._row != null ? found._row : null)
                 };
-
-                localStorage.setItem("user_session", JSON.stringify(sessionData));
-
                 try {
-                    const multiRes = await window.thanhtoan.getMultiple(["TaiKhoan", "Thanh toán", "Home"]);
-                    const allData = multiRes?.all_data || multiRes?.data || {};
-                    localStorage.setItem("sheet_tai_khoan", JSON.stringify(allData["TaiKhoan"] || []));
-                    localStorage.setItem("sheet_thanh_toan", JSON.stringify(allData["Thanh toán"] || []));
-                    localStorage.setItem("sheet_home", JSON.stringify(allData["Home"] || []));
-                } catch {}
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                } catch (err) {}
 
                 msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng nhập thành công!";
-                window.location.replace("./home.html");
-            } catch (err) {
-                msgEl.textContent = err?.message || "Email hoặc mật khẩu không chính xác.";
-                btn.disabled = false;
+                msgEl.textContent = "Đăng nhập thành công.";
+
+                if (window.dongbo && typeof window.dongbo.syncImmediate === "function") {
+                    window.dongbo.syncImmediate().catch(function () {}).then(goHome);
+                } else {
+                    goHome();
+                }
             }
+
+            var cachedAccounts = getCachedAccounts();
+            var cachedMatch = null;
+            for (var i = 0; i < cachedAccounts.length; i++) {
+                if (matchRow(cachedAccounts[i])) {
+                    cachedMatch = cachedAccounts[i];
+                    break;
+                }
+            }
+            if (cachedMatch) {
+                finishLogin(cachedMatch);
+                return;
+            }
+
+            if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
+                msgEl.textContent = "Không tìm thấy dịch vụ xác thực.";
+                btn.disabled = false;
+                return;
+            }
+
+            msgEl.textContent = "Đang xác thực...";
+            var api = window.thanhtoan("TaiKhoan");
+
+            api.check({ C: email, D: pw })
+                .catch(function () {
+                    return api.get();
+                })
+                .then(function (res) {
+                    var rows = extractRows(res);
+                    var found = null;
+                    for (var j = 0; j < rows.length; j++) {
+                        if (matchRow(rows[j])) {
+                            found = rows[j];
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
+                        btn.disabled = false;
+                        return;
+                    }
+                    finishLogin(found);
+                })
+                .catch(function (err) {
+                    msgEl.textContent = (err && err.message) || "Email hoặc mật khẩu không chính xác.";
+                    btn.disabled = false;
+                });
         });
     </script>
 </body>
