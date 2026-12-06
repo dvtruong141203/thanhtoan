@@ -1,5 +1,7 @@
 (function (global) {
     var SESSION_KEY = "user_session";
+    var LEADER_KEY = "sync_leader_state";
+    var CHANNEL_NAME = "dinh_truong_dongbo_channel";
     var SHEET_KEYS = {
         thanh_toan: "sheet_thanh_toan",
         tai_khoan: "sheet_tai_khoan",
@@ -7,6 +9,7 @@
     };
     var OWNED_KEYS = [
         SESSION_KEY,
+        LEADER_KEY,
         SHEET_KEYS.tai_khoan,
         SHEET_KEYS.thanh_toan,
         SHEET_KEYS.home,
@@ -14,12 +17,22 @@
         "home_selected_row"
     ];
 
+    var SYNC_INTERVAL_MS = 4000;
+    var LEASE_TTL_MS = 9000;
+    var HEARTBEAT_MS = 2500;
+    var SYNC_STALL_TIMEOUT_MS = 15000;
+    var TICK_MS = 1000;
+    var TAB_ID = "tab_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
     var listeners = [];
-    var pollTimer = null;
+    var tickTimer = null;
+    var heartbeatTimer = null;
+    var stallTimer = null;
     var isRunning = false;
     var isSyncing = false;
-    var queuedSync = false;
+    var syncStartedAt = 0;
     var activeSheets = ["TaiKhoan", "Thanh toán", "Home"];
+    var bc = null;
 
     function normalizeSheet(name) {
         var key = String(name || "").trim().toLowerCase();
@@ -68,8 +81,7 @@
 
     function getSheet(name) {
         var bundle = getCachedData();
-        var norm = normalizeSheet(name);
-        return bundle[norm] || [];
+        return bundle[normalizeSheet(name)] || [];
     }
 
     function notify(bundle) {
@@ -79,6 +91,125 @@
                 copy[i](bundle);
             } catch (e) {}
         }
+    }
+
+    function emitChannel(msg) {
+        if (!bc) return;
+        try {
+            bc.postMessage(msg);
+        } catch (e) {}
+    }
+
+    function initChannel() {
+        if (typeof global.BroadcastChannel !== "function") return;
+        try {
+            bc = new global.BroadcastChannel(CHANNEL_NAME);
+            bc.onmessage = function (ev) {
+                var data = ev && ev.data;
+                if (!data || typeof data !== "object" || data.sender === TAB_ID) return;
+
+                if (data.type === "logout" && isRunning) {
+                    stop();
+                    try { global.location.replace("./login.html"); } catch (e) {}
+                    return;
+                }
+
+                if (data.type === "bundle_updated") {
+                    if (data.bundle && typeof data.bundle === "object") {
+                        notify(data.bundle);
+                    } else {
+                        notify(getCachedData());
+                    }
+                }
+            };
+        } catch (e) {
+            bc = null;
+        }
+    }
+
+    function readLeader() {
+        var st = readJson(LEADER_KEY, null);
+        if (!st || typeof st !== "object") {
+            return { tabId: "", expiresAt: 0, lastFetchAt: 0 };
+        }
+        return {
+            tabId: String(st.tabId || ""),
+            expiresAt: Number(st.expiresAt) || 0,
+            lastFetchAt: Number(st.lastFetchAt) || 0
+        };
+    }
+
+    function writeLeader(tabId, expiresAt, lastFetchAt) {
+        writeJson(LEADER_KEY, {
+            tabId: tabId,
+            expiresAt: expiresAt,
+            lastFetchAt: lastFetchAt
+        });
+    }
+
+    function clearSyncTimers() {
+        if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+        }
+        if (stallTimer) {
+            clearTimeout(stallTimer);
+            stallTimer = null;
+        }
+    }
+
+    function releaseLeader(forceExpire) {
+        clearSyncTimers();
+        var cur = readLeader();
+        if (cur.tabId === TAB_ID) {
+            writeLeader("", 0, forceExpire ? 0 : cur.lastFetchAt);
+        }
+    }
+
+    function resetStalledSyncIfNeeded(now) {
+        if (!isSyncing) return;
+        if (!syncStartedAt || now - syncStartedAt >= SYNC_STALL_TIMEOUT_MS) {
+            isSyncing = false;
+            syncStartedAt = 0;
+            releaseLeader(false);
+        }
+    }
+
+    function renewLeaseIfLeader() {
+        if (!isRunning || !isSyncing) return;
+        var now = Date.now();
+        if (syncStartedAt && now - syncStartedAt >= SYNC_STALL_TIMEOUT_MS) {
+            resetStalledSyncIfNeeded(now);
+            return;
+        }
+        var cur = readLeader();
+        if (cur.tabId === TAB_ID) {
+            writeLeader(TAB_ID, now + LEASE_TTL_MS, cur.lastFetchAt);
+        }
+    }
+
+    function startSyncWatchdog() {
+        clearSyncTimers();
+        heartbeatTimer = setInterval(renewLeaseIfLeader, HEARTBEAT_MS);
+        stallTimer = setTimeout(function () {
+            if (!isSyncing) return;
+            var cur = readLeader();
+            isSyncing = false;
+            syncStartedAt = 0;
+            clearSyncTimers();
+            if (cur.tabId === TAB_ID) {
+                writeLeader("", 0, cur.lastFetchAt);
+            }
+        }, SYNC_STALL_TIMEOUT_MS);
+    }
+
+    function tryAcquireLeader(now) {
+        var cur = readLeader();
+        var canTake = !cur.tabId || cur.tabId === TAB_ID || cur.expiresAt <= now;
+        if (!canTake) return false;
+        writeLeader(TAB_ID, now + LEASE_TTL_MS, cur.lastFetchAt);
+        var check = readLeader();
+        return check.tabId === TAB_ID;
     }
 
     function saveBundle(allData) {
@@ -99,45 +230,69 @@
             thanh_toan: pay
         };
         notify(bundle);
+        emitChannel({ type: "bundle_updated", sender: TAB_ID, bundle: bundle });
         return bundle;
     }
 
-    function syncImmediate() {
+    function runFetch(force) {
         if (!global.thanhtoan || typeof global.thanhtoan.getMultiple !== "function") {
             return Promise.resolve(getCachedData());
         }
+
+        var now = Date.now();
+        resetStalledSyncIfNeeded(now);
         if (isSyncing) {
-            queuedSync = true;
             return Promise.resolve(getCachedData());
         }
+
+        var cur = readLeader();
+        if (!force && now - cur.lastFetchAt < SYNC_INTERVAL_MS) {
+            return Promise.resolve(getCachedData());
+        }
+
         isSyncing = true;
+        syncStartedAt = now;
+        writeLeader(TAB_ID, now + LEASE_TTL_MS, now);
+        startSyncWatchdog();
+
         return global.thanhtoan.getMultiple(activeSheets)
             .then(function (res) {
-                var raw = (res && (res.all_data || res.data || res.matched_data)) || (res && typeof res === "object" ? res : {});
+                isSyncing = false;
+                syncStartedAt = 0;
+                clearSyncTimers();
+                var afterCur = readLeader();
+                if (afterCur.tabId === TAB_ID) {
+                    writeLeader(TAB_ID, Date.now() + LEASE_TTL_MS, Date.now());
+                }
+                var raw = (res && res.all_data) || (res && typeof res === "object" ? res : {});
                 return saveBundle(raw);
             })
-            .then(
-                function (bundle) {
-                    isSyncing = false;
-                    if (queuedSync) {
-                        queuedSync = false;
-                        syncImmediate().catch(function () {});
-                    }
-                    return bundle;
-                },
-                function (err) {
-                    isSyncing = false;
-                    if (queuedSync) {
-                        queuedSync = false;
-                        syncImmediate().catch(function () {});
-                    }
-                    throw err;
-                }
-            );
+            .catch(function (err) {
+                isSyncing = false;
+                syncStartedAt = 0;
+                releaseLeader(false);
+                throw err;
+            });
+    }
+
+    function syncImmediate() {
+        return runFetch(false);
     }
 
     function forceSyncNow() {
-        return syncImmediate();
+        return runFetch(true);
+    }
+
+    function tick() {
+        if (!isRunning) return;
+        var now = Date.now();
+        resetStalledSyncIfNeeded(now);
+        if (!tryAcquireLeader(now)) return;
+
+        var cur = readLeader();
+        if (now - cur.lastFetchAt >= SYNC_INTERVAL_MS) {
+            runFetch(false).catch(function () {});
+        }
     }
 
     function ingestAfterAdd(sheetName, addRes, opts) {
@@ -148,6 +303,13 @@
         var storageKey = norm === "taiKhoan"
             ? SHEET_KEYS.tai_khoan
             : (norm === "thanhToan" ? SHEET_KEYS.thanh_toan : SHEET_KEYS.home);
+
+        if (addRes && addRes.all_data && typeof addRes.all_data === "object") {
+            saveBundle(addRes.all_data);
+            var st = readLeader();
+            writeLeader(st.tabId || TAB_ID, Math.max(st.expiresAt, Date.now() + LEASE_TTL_MS), Date.now());
+            return Promise.resolve(getCachedData());
+        }
 
         if (storageKey && fallbackRow && typeof fallbackRow === "object") {
             var current = readJson(storageKey, []);
@@ -170,12 +332,14 @@
             if (!exists) {
                 current.push(rowSave);
                 writeJson(storageKey, current);
-                notify(getCachedData());
+                var updated = getCachedData();
+                notify(updated);
+                emitChannel({ type: "bundle_updated", sender: TAB_ID, bundle: updated });
             }
         }
 
         if (refreshFromServer) {
-            return syncImmediate().catch(function () { return getCachedData(); });
+            return forceSyncNow().catch(function () { return getCachedData(); });
         }
         return Promise.resolve(getCachedData());
     }
@@ -185,31 +349,28 @@
         if (Array.isArray(options.sheets) && options.sheets.length) {
             activeSheets = options.sheets;
         }
-        var intervalMs = Number(options.intervalMs) > 0 ? Number(options.intervalMs) : 15000;
-        var immediate = options.immediate !== false;
 
         isRunning = true;
-        if (pollTimer) {
-            clearInterval(pollTimer);
-            pollTimer = null;
+        if (tickTimer) {
+            clearInterval(tickTimer);
+            tickTimer = null;
         }
-        if (immediate) {
-            syncImmediate().catch(function () {});
+
+        if (options.immediate !== false) {
+            tick();
         }
-        pollTimer = setInterval(function () {
-            if (isRunning && !document.hidden) {
-                syncImmediate().catch(function () {});
-            }
-        }, intervalMs);
+        tickTimer = setInterval(tick, TICK_MS);
     }
 
     function stop() {
         isRunning = false;
-        queuedSync = false;
-        if (pollTimer) {
-            clearInterval(pollTimer);
-            pollTimer = null;
+        isSyncing = false;
+        syncStartedAt = 0;
+        if (tickTimer) {
+            clearInterval(tickTimer);
+            tickTimer = null;
         }
+        releaseLeader(false);
     }
 
     function subscribe(cb) {
@@ -233,23 +394,47 @@
         var target = redirectUrl === undefined ? "./login.html" : redirectUrl;
         stop();
         clearOwnedStorage();
+        emitChannel({ type: "logout", sender: TAB_ID });
         if (target) {
             try { global.location.replace(target); } catch (e) { global.location.href = target; }
         }
     }
 
+    initChannel();
+
     if (typeof global.addEventListener === "function") {
         global.addEventListener("storage", function (e) {
-            if (e && e.key === SESSION_KEY && !e.newValue && isRunning) {
+            if (!e) return;
+            if (e.key === SESSION_KEY && !e.newValue && isRunning) {
                 stop();
                 try { global.location.replace("./login.html"); } catch (e2) {}
+                return;
             }
+            if (
+                e.key === SHEET_KEYS.tai_khoan ||
+                e.key === SHEET_KEYS.thanh_toan ||
+                e.key === SHEET_KEYS.home
+            ) {
+                notify(getCachedData());
+            }
+        });
+
+        global.addEventListener("beforeunload", function () {
+            releaseLeader(false);
+            if (bc) {
+                try { bc.close(); } catch (e) {}
+                bc = null;
+            }
+        });
+        global.addEventListener("pagehide", function () {
+            releaseLeader(false);
         });
     }
 
     global.dongbo = {
         sessionKey: SESSION_KEY,
         ownedKeys: OWNED_KEYS.slice(),
+        syncIntervalMs: SYNC_INTERVAL_MS,
         getCachedData: getCachedData,
         getSheet: getSheet,
         syncImmediate: syncImmediate,
