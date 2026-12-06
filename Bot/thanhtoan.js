@@ -1,59 +1,59 @@
 (function (global) {
-    const ENDPOINTS = [
-        "https://script.google.com/macros/s/AKfycbz-REPLACE_ENDPOINT_1/exec",
-        "https://script.google.com/macros/s/AKfycbz-REPLACE_ENDPOINT_2/exec"
-    ];
-    const READ_ACTIONS = new Set(["get", "getMultiple", "check"]);
+    const CONFIG = Object.freeze({
+        endpoints: [
+            "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec"
+        ],
+        timeoutMs: 12000,
+        idRandomMin: 100000,
+        idRandomSpan: 900000,
+        readActions: new Set(["get", "getMultiple", "check"])
+    });
 
-    let rrIndex = 0;
+    let cursor = 0;
 
-    function getValidEndpoints() {
-        return ENDPOINTS.filter(
+    function activeEndpoints() {
+        return CONFIG.endpoints.filter(
             (u) => typeof u === "string" && u.trim() && !u.includes("REPLACE_ENDPOINT_")
         );
     }
 
-    function makeCustomId() {
-        const now = new Date();
-        const yy = String(now.getFullYear()).slice(-2);
-        const mm = String(now.getMonth() + 1).padStart(2, "0");
-        const dd = String(now.getDate()).padStart(2, "0");
-        const rand = String(Math.floor(100000 + Math.random() * 900000));
-        return `${yy}${mm}${dd}${rand}`;
+    function nextId() {
+        const d = new Date();
+        const yy = String(d.getFullYear()).slice(-2);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const r = String(Math.floor(CONFIG.idRandomMin + Math.random() * CONFIG.idRandomSpan));
+        return `${yy}${mm}${dd}${r}`;
     }
 
-    function formatTimestamp(date = new Date()) {
-        const hh = String(date.getHours()).padStart(2, "0");
-        const min = String(date.getMinutes()).padStart(2, "0");
-        const ss = String(date.getSeconds()).padStart(2, "0");
-        const dd = String(date.getDate()).padStart(2, "0");
-        const mm = String(date.getMonth() + 1).padStart(2, "0");
-        const yyyy = String(date.getFullYear());
-        return `${hh}:${min}:${ss} ${dd}/${mm}/${yyyy}`;
+    function nowStamp(d = new Date()) {
+        const pad = (n) => String(n).padStart(2, "0");
+        const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        return `${time} ${date}`;
     }
 
-    async function postSingle(url, payload, timeoutMs = 12000) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-
+    async function sendOnce(url, payload, timeoutMs = CONFIG.timeoutMs) {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), timeoutMs);
         try {
             const res = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify(payload),
-                signal: controller.signal
+                signal: ac.signal
             });
-            const text = await res.text();
-            let parsed;
+            const raw = await res.text();
+            let json;
             try {
-                parsed = JSON.parse(text);
+                json = JSON.parse(raw);
             } catch {
                 throw new Error(`Phản hồi không hợp lệ (HTTP ${res.status})`);
             }
-            if (!res.ok || parsed?.ok === false || parsed?.success === false) {
-                throw new Error(parsed?.error || parsed?.message || `Lỗi máy chủ (HTTP ${res.status})`);
+            if (!res.ok || json?.ok === false || json?.success === false) {
+                throw new Error(json?.error || json?.message || `Lỗi máy chủ (HTTP ${res.status})`);
             }
-            return parsed;
+            return json;
         } catch (err) {
             if (err?.name === "AbortError") {
                 throw new Error("Kết nối quá thời gian quy định.");
@@ -64,74 +64,62 @@
         }
     }
 
-    async function postPayload(payload) {
-        const pool = getValidEndpoints();
+    async function request(payload) {
+        const pool = activeEndpoints();
         if (!pool.length) {
-            throw new Error("Chưa cấu hình endpoint Apps Script trong ./Bot/thanhtoan.js.");
+            throw new Error("Chưa cấu hình endpoint Apps Script.");
         }
+        const start = cursor % pool.length;
+        cursor = (cursor + 1) % pool.length;
+        const tries = CONFIG.readActions.has(String(payload?.action || "")) ? pool.length : 1;
 
-        const startIdx = rrIndex % pool.length;
-        rrIndex = (rrIndex + 1) % pool.length;
-
-        const canFailover = READ_ACTIONS.has(String(payload?.action || ""));
-        const attempts = canFailover ? pool.length : 1;
-
-        let lastErr = null;
-        for (let i = 0; i < attempts; i++) {
-            const url = pool[(startIdx + i) % pool.length];
+        let lastError = null;
+        for (let i = 0; i < tries; i++) {
+            const targetUrl = pool[(start + i) % pool.length];
             try {
-                return await postSingle(url, payload);
+                return await sendOnce(targetUrl, payload);
             } catch (err) {
-                lastErr = err;
+                lastError = err;
             }
         }
-        throw lastErr || new Error("Không thể kết nối máy chủ.");
+        throw lastError || new Error("Không thể kết nối máy chủ.");
     }
 
-    function sheetClient(sheetName) {
+    function forSheet(sheet) {
         return {
-            async get() {
-                return postPayload({ action: "get", sheet: sheetName });
+            get() {
+                return request({ action: "get", sheet });
             },
-            async check(criteria = {}) {
-                return postPayload({ action: "check", sheet: sheetName, criteria });
+            check(criteria = {}) {
+                return request({ action: "check", sheet, criteria });
             },
-            async add(rowData = {}) {
-                const stamp = formatTimestamp();
-                const payloadRow = { B: stamp, ...rowData };
-                return postPayload({ action: "add", sheet: sheetName, data: payloadRow, time: stamp });
+            add(row = {}) {
+                const time = nowStamp();
+                return request({ action: "add", sheet, data: { B: time, ...row }, time });
             },
-            async addId(rowData = {}) {
-                const id = String(rowData.A || makeCustomId()).trim();
-                const stamp = formatTimestamp();
-                const payloadRow = { A: id, B: stamp, ...rowData };
-                const res = await postPayload({
-                    action: "addId",
-                    sheet: sheetName,
-                    id,
-                    data: payloadRow,
-                    time: stamp
-                });
-                return { ...res, id: res?.id || id, time: res?.time || stamp };
+            async addId(row = {}) {
+                const id = String(row.A || nextId()).trim();
+                const time = nowStamp();
+                const data = { A: id, B: time, ...row };
+                const res = await request({ action: "addId", sheet, id, data, time });
+                return { ...res, id: res?.id || id, time: res?.time || time };
             },
-            async edit(target = {}, updates = {}) {
-                return postPayload({ action: "edit", sheet: sheetName, target, data: updates });
+            edit(target = {}, data = {}) {
+                return request({ action: "edit", sheet, target, data });
             },
-            async del(target = {}) {
-                return postPayload({ action: "delete", sheet: sheetName, target });
+            del(target = {}) {
+                return request({ action: "delete", sheet, target });
             }
         };
     }
 
-    async function getMultiple(sheets = []) {
-        return postPayload({ action: "getMultiple", sheets });
-    }
-
     const thanhtoan = function (sheetName) {
-        return sheetClient(sheetName);
+        return forSheet(sheetName);
     };
-    thanhtoan.getMultiple = getMultiple;
-    thanhtoan.endpoints = ENDPOINTS;
+    thanhtoan.config = CONFIG;
+    thanhtoan.getMultiple = function (sheets = []) {
+        return request({ action: "getMultiple", sheets });
+    };
 
     global.thanhtoan = thanhtoan;
 })(window);
