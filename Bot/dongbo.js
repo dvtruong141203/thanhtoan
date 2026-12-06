@@ -1,468 +1,227 @@
-// Đường dẫn: Bot/dongbo.js
 (function (global) {
-    "use strict";
-
-    const CHANNEL_NAME = "dongbo_channel_v1";
+    const SESSION_KEY = "user_session";
     const SHEET_KEYS = {
         thanh_toan: "sheet_thanh_toan",
         tai_khoan: "sheet_tai_khoan",
         home: "sheet_home"
     };
-    const SESSION_KEY = "user_session";
-    const INTERVAL_MS = 5000;
+    const OWNED_STORAGE_KEYS = [
+        SESSION_KEY,
+        SHEET_KEYS.tai_khoan,
+        SHEET_KEYS.thanh_toan,
+        SHEET_KEYS.home,
+        "selected_home_item",
+        "home_selected_row"
+    ];
 
-    function normalizeSheetAlias(name) {
-        const raw = String(name || "").trim().toLowerCase().replace(/\s+/g, "_");
-        if (raw === "thanh_toan" || raw === "thanhtoan" || raw === "thanh toán" || raw === "sheet_thanh_toan") {
-            return "thanh_toan";
-        }
-        if (raw === "tai_khoan" || raw === "taikhoan" || raw === "tài khoản" || raw === "sheet_tai_khoan") {
-            return "tai_khoan";
-        }
-        if (raw === "home" || raw === "sheet_home") {
-            return "home";
-        }
-        return null;
-    }
-
-    function cleanupExtraLocalStorage() {
-        try {
-            const keep = new Set([
-                SHEET_KEYS.thanh_toan,
-                SHEET_KEYS.tai_khoan,
-                SHEET_KEYS.home,
-                SESSION_KEY
-            ]);
-            const toRemove = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && !keep.has(k)) toRemove.push(k);
-            }
-            toRemove.forEach((k) => localStorage.removeItem(k));
-        } catch {}
-    }
-
-    cleanupExtraLocalStorage();
-
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
     const listeners = new Set();
-    let sheetNames = ["TaiKhoan", "Thanh toán", "Home"];
-    let fetcher = null;
-    let isFetching = false;
-    let isRunning = false;
     let pollTimer = null;
-    let ramCache = null;
+    let isRunning = false;
+    let isSyncing = false;
+    let queuedSync = false;
+    let activeSheets = ["TaiKhoan", "Thanh toán", "Home"];
 
-    function readSession() {
+    function normalizeSheetName(name) {
+        const key = String(name || "").trim().toLowerCase();
+        if (key === "taikhoan" || key === "tai_khoan") return "taiKhoan";
+        if (key === "thanh toán" || key === "thanhtoan" || key === "thanh_toan") return "thanhToan";
+        if (key === "home") return "home";
+        return key;
+    }
+
+    function readJson(key, fallback) {
         try {
-            const raw = localStorage.getItem(SESSION_KEY);
-            return raw ? JSON.parse(raw) : null;
+            const raw = global.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
         } catch {
-            return null;
+            return fallback;
         }
     }
 
-    function hasActiveSession() {
-        const s = readSession();
-        return Boolean(s && (s.email || s.id));
-    }
-
-    function readSheetStorage(alias) {
-        const norm = normalizeSheetAlias(alias);
-        if (!norm) return [];
+    function writeJson(key, val) {
         try {
-            const raw = localStorage.getItem(SHEET_KEYS[norm]);
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.rows) ? parsed.rows : []);
-        } catch {
-            return [];
-        }
-    }
-
-    function writeSheetStorage(alias, rows) {
-        const norm = normalizeSheetAlias(alias);
-        if (!norm) return [];
-        const safeRows = Array.isArray(rows) ? rows : [];
-        try {
-            localStorage.setItem(SHEET_KEYS[norm], JSON.stringify(safeRows));
+            global.localStorage.setItem(key, JSON.stringify(val));
         } catch {}
-        return safeRows;
     }
 
-    function clearAuthData() {
-        [SESSION_KEY, SHEET_KEYS.thanh_toan, SHEET_KEYS.tai_khoan, SHEET_KEYS.home].forEach((k) => {
-            try { localStorage.removeItem(k); } catch {}
-        });
-        cleanupExtraLocalStorage();
-    }
-
-    function forceLogoutAndClear(reason = "pw_changed") {
-        stop();
-        clearAuthData();
-        if (channel) {
-            try { channel.postMessage({ type: "FORCE_LOGOUT", reason }); } catch {}
+    function pickRows(allData, keys, fallbackKey) {
+        for (const k of keys) {
+            if (Array.isArray(allData?.[k])) return allData[k];
         }
-        const pathname = (global.location?.pathname || "").toLowerCase();
-        const isAuthPage = pathname.endsWith("/login.html") || pathname.endsWith("/register.html");
-        if (!isAuthPage && global.location) {
-            const q = reason ? `?reason=${encodeURIComponent(reason)}` : "";
-            global.location.replace(`./login.html${q}`);
-        }
-    }
-
-    function verifySessionAgainstAccounts(accounts) {
-        if (!Array.isArray(accounts) || !accounts.length) return true;
-        const sess = readSession();
-        if (!sess || (!sess.email && !sess.id)) return false;
-
-        const targetEmail = String(sess.email || "").trim().toLowerCase();
-        const targetId = String(sess.id || "").trim();
-
-        const matched = accounts.find((r) => {
-            if (!r || typeof r !== "object") return false;
-            const rowEmail = String(r.C || "").trim().toLowerCase();
-            const rowId = String(r.A || "").trim();
-            if (targetEmail && rowEmail === targetEmail) return true;
-            if (!targetEmail && targetId && rowId === targetId) return true;
-            return false;
-        });
-
-        if (!matched) {
-            forceLogoutAndClear("account_removed");
-            return false;
-        }
-
-        if (sess.pw !== undefined && sess.pw !== null && String(sess.pw) !== "") {
-            const sheetPw = String(matched.D ?? "").trim();
-            const savedPw = String(sess.pw ?? "").trim();
-            if (sheetPw !== savedPw) {
-                forceLogoutAndClear("pw_changed");
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    function getSheet(alias) {
-        const norm = normalizeSheetAlias(alias);
-        if (!norm) return [];
-        if (ramCache && Array.isArray(ramCache[norm])) return ramCache[norm];
-        return readSheetStorage(norm);
+        return readJson(fallbackKey, []);
     }
 
     function getCachedData() {
-        const thanh_toan = ramCache?.thanh_toan ?? readSheetStorage("thanh_toan");
-        const tai_khoan = ramCache?.tai_khoan ?? readSheetStorage("tai_khoan");
-        const home = ramCache?.home ?? readSheetStorage("home");
-
-        if (!thanh_toan.length && !tai_khoan.length && !home.length && !ramCache) {
-            return null;
-        }
-
+        const taiKhoan = readJson(SHEET_KEYS.tai_khoan, []);
+        const thanhToan = readJson(SHEET_KEYS.thanh_toan, []);
+        const home = readJson(SHEET_KEYS.home, []);
         return {
-            thanh_toan,
-            tai_khoan,
+            taiKhoan,
+            thanhToan,
             home,
-            thanhToan: thanh_toan,
-            taiKhoan: tai_khoan,
-            syncedAt: ramCache?.syncedAt || Date.now()
+            tai_khoan: taiKhoan,
+            thanh_toan: thanhToan
         };
     }
 
-    function notifyListeners(payload) {
-        if (!payload) return;
-        if (!verifySessionAgainstAccounts(payload.tai_khoan)) return;
-        ramCache = payload;
-        listeners.forEach((fn) => {
-            try { fn(payload); } catch (e) { console.error("[dongbo] Lỗi callback:", e); }
-        });
+    function getSheet(name) {
+        const bundle = getCachedData();
+        const norm = normalizeSheetName(name);
+        return bundle[norm] || [];
     }
 
-    function saveSheets(bundle) {
-        const thanh_toan = Array.isArray(bundle?.thanh_toan)
-            ? bundle.thanh_toan
-            : (Array.isArray(bundle?.thanhToan) ? bundle.thanhToan : []);
-        const tai_khoan = Array.isArray(bundle?.tai_khoan)
-            ? bundle.tai_khoan
-            : (Array.isArray(bundle?.taiKhoan) ? bundle.taiKhoan : []);
-        const home = Array.isArray(bundle?.home) ? bundle.home : [];
-
-        if (!verifySessionAgainstAccounts(tai_khoan)) return null;
-
-        writeSheetStorage("thanh_toan", thanh_toan);
-        writeSheetStorage("tai_khoan", tai_khoan);
-        writeSheetStorage("home", home);
-
-        const record = {
-            thanh_toan,
-            tai_khoan,
-            home,
-            thanhToan: thanh_toan,
-            taiKhoan: tai_khoan,
-            syncedAt: Date.now()
-        };
-        ramCache = record;
-        return record;
-    }
-
-    function defaultExtractRows(res, sheetName) {
-        const source = res?.all_data?.[sheetName] ?? res?.data?.[sheetName] ?? res?.[sheetName] ?? [];
-        const rows = Array.isArray(source) ? source : (Array.isArray(source?.data) ? source.data : []);
-        return rows.filter((r) => {
-            if (!r || typeof r !== "object") return false;
-            return Object.keys(r).some((k) => k !== "row" && k !== "_row" && String(r[k] ?? "").trim() !== "");
-        });
-    }
-
-    function normalizeAddedRows(addRes, sheetName, fallbackRow = null) {
-        const extracted = defaultExtractRows(addRes, sheetName);
-        if (extracted.length) return extracted;
-        const raw = addRes?.data ?? addRes?.matched_data ?? addRes;
-        const single = Array.isArray(raw) ? raw[0] : (raw && typeof raw === "object" ? raw : null);
-        const merged = { ...(fallbackRow || {}), ...(single || {}) };
-        if (addRes?.id && !merged.A) merged.A = addRes.id;
-        if (addRes?.time && !merged.B) merged.B = addRes.time;
-        if (addRes?.row && !merged.row) merged.row = addRes.row;
-
-        const hasValue = Object.keys(merged).some(
-            (k) => k !== "row" && k !== "_row" && String(merged[k] ?? "").trim() !== ""
-        );
-        return hasValue ? [merged] : [];
-    }
-
-    function mergeRowsIntoSheet(existingRows, addedRows) {
-        const next = Array.isArray(existingRows) ? existingRows.slice() : [];
-        addedRows.forEach((item) => {
-            const id = String(item?.A || item?.id || "").trim();
-            const rowNum = item?.row ?? item?._row;
-            const idx = next.findIndex((r) => {
-                if (id && String(r?.A || "").trim() === id) return true;
-                if (rowNum && (r?.row === rowNum || r?._row === rowNum)) return true;
-                return false;
-            });
-            if (idx >= 0) next[idx] = { ...next[idx], ...item };
-            else next.push(item);
-        });
-        return next;
-    }
-
-    async function fetchSheetsFallback(sheets) {
-        if (typeof global.thanhtoan === "function" && typeof global.thanhtoan.getMultiple === "function") {
-            return await global.thanhtoan.getMultiple(sheets);
-        }
-        if (typeof global.thanhtoan === "function") {
-            const entries = await Promise.all(
-                sheets.map(async (name) => {
-                    try {
-                        const r = await global.thanhtoan(name).get();
-                        const rows = Array.isArray(r) ? r : (r?.data || r?.all_data?.[name] || []);
-                        return [name, rows];
-                    } catch {
-                        return [name, []];
-                    }
-                })
-            );
-            return { status: "success", all_data: Object.fromEntries(entries) };
-        }
-        throw new Error("Không tìm thấy window.thanhtoan");
-    }
-
-    async function runSync({ force = false } = {}) {
-        if (!isRunning || !hasActiveSession()) {
-            stop();
-            return null;
-        }
-        const cached = getCachedData();
-        if (!force && cached && Date.now() - Number(cached.syncedAt || 0) < INTERVAL_MS - 300) {
-            notifyListeners(cached);
-            return cached;
-        }
-        if (isFetching) return cached;
-
-        const activeFetcher = typeof fetcher === "function"
-            ? () => fetcher(sheetNames)
-            : () => fetchSheetsFallback(sheetNames);
-
-        isFetching = true;
-        try {
-            const res = await activeFetcher(sheetNames);
-            const record = saveSheets({
-                thanh_toan: defaultExtractRows(res, "Thanh toán"),
-                tai_khoan: defaultExtractRows(res, "TaiKhoan"),
-                home: defaultExtractRows(res, "Home")
-            });
-            if (!record) return null;
-            if (channel) channel.postMessage({ type: "SYNC_DATA", payload: record });
-            notifyListeners(record);
-            return record;
-        } catch (err) {
-            console.error("[dongbo] Lỗi lấy dữ liệu:", err);
-            throw err;
-        } finally {
-            isFetching = false;
-        }
-    }
-
-    async function ingestAfterAdd(sheetName, addRes, { fallbackRow = null, refreshFromServer = true } = {}) {
-        const base = getCachedData() || { thanh_toan: [], tai_khoan: [], home: [] };
-        const addedRows = normalizeAddedRows(addRes, sheetName, fallbackRow);
-        const alias = normalizeSheetAlias(sheetName);
-
-        const updated = {
-            thanh_toan: alias === "thanh_toan" ? mergeRowsIntoSheet(base.thanh_toan, addedRows) : (base.thanh_toan || []),
-            tai_khoan: alias === "tai_khoan" ? mergeRowsIntoSheet(base.tai_khoan, addedRows) : (base.tai_khoan || []),
-            home: alias === "home" ? mergeRowsIntoSheet(base.home, addedRows) : (base.home || [])
-        };
-
-        const record = saveSheets(updated);
-        if (!record) return null;
-        if (channel) channel.postMessage({ type: "SYNC_DATA", payload: record });
-        notifyListeners(record);
-
-        if (refreshFromServer && hasActiveSession()) {
+    function notify(bundle) {
+        listeners.forEach((cb) => {
             try {
-                return await runSync({ force: true });
-            } catch {
-                return record;
-            }
-        }
-        return record;
+                cb(bundle);
+            } catch {}
+        });
+    }
+
+    function saveBundle(allData = {}) {
+        const acc = pickRows(allData, ["TaiKhoan", "taiKhoan", "tai_khoan"], SHEET_KEYS.tai_khoan);
+        const pay = pickRows(
+            allData,
+            ["Thanh toán", "ThanhToan", "thanhToan", "thanh_toan"],
+            SHEET_KEYS.thanh_toan
+        );
+        const home = pickRows(allData, ["Home", "home"], SHEET_KEYS.home);
+
+        writeJson(SHEET_KEYS.tai_khoan, acc);
+        writeJson(SHEET_KEYS.thanh_toan, pay);
+        writeJson(SHEET_KEYS.home, home);
+
+        const bundle = {
+            taiKhoan: acc,
+            thanhToan: pay,
+            home,
+            tai_khoan: acc,
+            thanh_toan: pay
+        };
+        notify(bundle);
+        return bundle;
     }
 
     async function syncImmediate() {
-        if (!hasActiveSession()) {
-            stop();
-            return null;
+        if (typeof global.thanhtoan?.getMultiple !== "function") {
+            return getCachedData();
         }
-        if (!isRunning) start({ sheets: sheetNames, immediate: false });
-        return await runSync({ force: true });
+        if (isSyncing) {
+            queuedSync = true;
+            return getCachedData();
+        }
+        isSyncing = true;
+        try {
+            const res = await global.thanhtoan.getMultiple(activeSheets);
+            const rawData =
+                res?.all_data ||
+                res?.data ||
+                res?.matched_data ||
+                (res && typeof res === "object" ? res : {});
+            return saveBundle(rawData);
+        } finally {
+            isSyncing = false;
+            if (queuedSync) {
+                queuedSync = false;
+                syncImmediate().catch(() => {});
+            }
+        }
     }
 
-    function tick() {
-        if (!isRunning || !hasActiveSession()) {
-            stop();
-            return;
+    async function forceSyncNow() {
+        return syncImmediate();
+    }
+
+    async function ingestAfterAdd(
+        sheetName,
+        addRes,
+        { fallbackRow = null, refreshFromServer = false } = {}
+    ) {
+        const norm = normalizeSheetName(sheetName);
+        const storageKey =
+            SHEET_KEYS[
+                norm === "taiKhoan" ? "tai_khoan" : norm === "thanhToan" ? "thanh_toan" : "home"
+            ];
+        if (storageKey && fallbackRow) {
+            const current = readJson(storageKey, []);
+            const newId = String(addRes?.id || fallbackRow.A || "").trim();
+            const rowToSave = newId ? { ...fallbackRow, A: newId } : { ...fallbackRow };
+            const exists = newId && current.some((r) => String(r?.A || "").trim() === newId);
+            if (!exists) {
+                current.push(rowToSave);
+                writeJson(storageKey, current);
+                notify(getCachedData());
+            }
         }
-        if (document.visibilityState === "hidden") return;
-        runSync({ force: true }).catch(() => {});
+        if (refreshFromServer) {
+            return syncImmediate().catch(() => getCachedData());
+        }
+        return getCachedData();
+    }
+
+    function start({ sheets = activeSheets, intervalMs = 15000, immediate = true } = {}) {
+        activeSheets = Array.isArray(sheets) && sheets.length ? sheets : activeSheets;
+        isRunning = true;
+        if (pollTimer) clearInterval(pollTimer);
+        if (immediate) {
+            syncImmediate().catch(() => {});
+        }
+        pollTimer = setInterval(() => {
+            if (isRunning && !document.hidden) {
+                syncImmediate().catch(() => {});
+            }
+        }, intervalMs);
     }
 
     function stop() {
         isRunning = false;
-        ramCache = null;
+        queuedSync = false;
         if (pollTimer) {
             clearInterval(pollTimer);
             pollTimer = null;
         }
     }
 
-    function start({ sheets, customFetcher, immediate = true } = {}) {
-        if (!hasActiveSession()) {
-            stop();
-            return;
-        }
-        if (Array.isArray(sheets) && sheets.length) sheetNames = sheets.slice();
-        if (typeof customFetcher === "function") fetcher = customFetcher;
-        isRunning = true;
-
-        const cached = getCachedData();
-        if (cached) {
-            notifyListeners(cached);
-            if (!hasActiveSession()) return;
-        }
-        if (!pollTimer) pollTimer = setInterval(tick, INTERVAL_MS);
-        if (immediate) {
-            const stale = !cached || (Date.now() - Number(cached.syncedAt || 0) >= INTERVAL_MS);
-            if (stale) runSync({ force: true }).catch(() => {});
-        }
+    function subscribe(cb) {
+        if (typeof cb === "function") listeners.add(cb);
+        return () => listeners.delete(cb);
     }
 
-    function subscribe(callback) {
-        if (typeof callback === "function") {
-            listeners.add(callback);
-            const cached = getCachedData();
-            if (cached && hasActiveSession()) {
-                try { callback(cached); } catch {}
-            }
-        }
-        return () => listeners.delete(callback);
+    function clearOwnedStorage() {
+        try {
+            OWNED_STORAGE_KEYS.forEach((key) => {
+                global.localStorage.removeItem(key);
+            });
+        } catch {}
     }
 
-    if (channel) {
-        channel.addEventListener("message", (event) => {
-            const msg = event.data;
-            if (!msg || typeof msg !== "object") return;
-            if (msg.type === "FORCE_LOGOUT") {
-                stop();
-                clearAuthData();
-                const pathname = (global.location?.pathname || "").toLowerCase();
-                if (!pathname.endsWith("/login.html") && !pathname.endsWith("/register.html") && global.location) {
-                    global.location.replace(`./login.html?reason=${encodeURIComponent(msg.reason || "pw_changed")}`);
-                }
-                return;
-            }
-            if (!isRunning || !hasActiveSession()) return;
-            if (msg.type === "SYNC_DATA" && msg.payload) {
-                const record = saveSheets(msg.payload);
-                if (record) notifyListeners(record);
-            }
-        });
+    function forceLogoutAndClear(redirectUrl = "./login.html") {
+        stop();
+        clearOwnedStorage();
+        if (redirectUrl) {
+            global.location.replace(redirectUrl);
+        }
     }
 
     global.addEventListener("storage", (e) => {
-        if (e.key === SESSION_KEY) {
-            if (!hasActiveSession()) {
-                stop();
-                const pathname = (global.location?.pathname || "").toLowerCase();
-                if (!pathname.endsWith("/login.html") && !pathname.endsWith("/register.html") && global.location) {
-                    global.location.replace("./login.html");
-                }
-            } else if (isRunning) {
-                start({ immediate: true });
-            }
-            return;
-        }
-        if (!isRunning || !hasActiveSession()) return;
-        if (e.key === SHEET_KEYS.thanh_toan || e.key === SHEET_KEYS.tai_khoan || e.key === SHEET_KEYS.home) {
-            const fresh = getCachedData();
-            if (fresh) {
-                if (!verifySessionAgainstAccounts(fresh.tai_khoan)) return;
-                ramCache = fresh;
-                notifyListeners(fresh);
-            }
+        if (e.key === SESSION_KEY && !e.newValue && isRunning) {
+            stop();
+            global.location.replace("./login.html");
         }
     });
 
-    global.addEventListener("visibilitychange", () => {
-        if (!isRunning || !hasActiveSession()) return;
-        if (document.visibilityState !== "hidden") {
-            const cached = getCachedData();
-            if (cached) notifyListeners(cached);
-        }
-    });
-
-    const api = {
+    global.dongbo = {
         sessionKey: SESSION_KEY,
-        sheetKeys: SHEET_KEYS,
-        sheets: {
-            thanhToan: () => getSheet("thanh_toan"),
-            taiKhoan: () => getSheet("tai_khoan"),
-            home: () => getSheet("home")
-        },
+        ownedKeys: [...OWNED_STORAGE_KEYS],
+        getCachedData,
         getSheet,
+        syncImmediate,
+        forceSyncNow,
+        ingestAfterAdd,
         start,
         stop,
         subscribe,
-        getCachedData,
-        ingestAfterAdd,
-        syncImmediate,
-        forceLogoutAndClear,
-        forceSyncNow: () => runSync({ force: true }),
-        hasActiveSession
+        clearOwnedStorage,
+        forceLogoutAndClear
     };
-
-    global.dongbo = api;
-    global.SyncCoordinator = api;
 })(window);
