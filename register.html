@@ -5,119 +5,140 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Đăng ký tài khoản</title>
     <link rel="manifest" href="./Bot/manifest.json">
-    <meta name="theme-color" content="#05070e">
+    <link rel="icon" type="image/png" href="./Bot/icon-192.png">
+    <link rel="apple-touch-icon" href="./Bot/icon-192.png">
+    <meta name="theme-color" content="#07090f">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-0: #05070e;
-            --bg-1: #0b1021;
-            --glass: rgba(14, 21, 40, 0.68);
-            --glass-hi: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.09);
-            --border-focus: rgba(56, 189, 248, 0.5);
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
-            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --bg: #07090f;
+            --surface: #0e1320;
+            --surface-2: #151c30;
+            --surface-glass: rgba(14, 19, 32, 0.9);
+            --ink: #f4f7fb;
+            --muted: #8b95ad;
+            --line: rgba(148, 163, 184, 0.16);
+            --line-hi: rgba(56, 189, 248, 0.55);
+            --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
             --ok: #34d399;
             --err: #fb7185;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
+            min-height: 100vh;
             min-height: 100dvh;
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-            background:
-                radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.16), transparent 45%),
-                linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
-            color: var(--text-1);
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 68% 48% at 15% 6%, rgba(34, 211, 238, 0.15), transparent 70%),
+                radial-gradient(ellipse 64% 52% at 88% 92%, rgba(168, 85, 247, 0.15), transparent 70%);
+            background-repeat: no-repeat;
+            color: var(--ink);
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
             justify-content: center;
-            padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+            padding: 20px 16px 26px;
+            padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
         }
-        .glass-card {
+        .card {
             width: 100%;
-            max-width: 400px;
-            padding: 26px 22px;
-            border-radius: 26px;
-            background: var(--glass);
-            backdrop-filter: blur(22px) saturate(160%);
-            -webkit-backdrop-filter: blur(22px) saturate(160%);
-            border: 1px solid var(--border);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            max-width: 406px;
+            padding: 24px 20px;
+            border-radius: 20px;
+            background-color: var(--surface-glass);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--line);
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: rgba(52, 211, 153, 0.12);
-            border: 1px solid rgba(52, 211, 153, 0.28);
-            color: #6ee7b7;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            width: fit-content;
-        }
-        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-top: 8px; }
-        .subtitle { font-size: 13px; color: var(--text-2); margin-top: 4px; line-height: 1.45; }
-        .form { display: flex; flex-direction: column; gap: 13px; }
-        .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
+        .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .form { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-orient: vertical; -ms-flex-direction: column; flex-direction: column; gap: 12px; }
+        .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
         .input {
             width: 100%;
-            height: 46px;
-            padding: 0 14px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            background: var(--glass-hi);
-            color: var(--text-1);
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background-color: var(--surface);
+            color: var(--ink);
             font-family: inherit;
             font-size: 14px;
             outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease;
         }
-        .input:focus {
-            border-color: var(--border-focus);
-            background: rgba(255, 255, 255, 0.08);
-        }
+        .input:focus { border-color: var(--line-hi); background-color: var(--surface-2); }
+        .code-input { font-family: "JetBrains Mono", monospace; letter-spacing: 0.24em; text-align: center; font-size: 16px; }
         .btn-primary {
-            height: 48px;
-            border: none;
-            border-radius: 15px;
-            background: var(--grad);
-            color: #fff;
+            height: 44px;
+            border: 0;
+            border-radius: 11px;
+            background-image: var(--ai-grad);
+            color: #060913;
             font-family: inherit;
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25);
-            transition: transform 0.15s ease, opacity 0.2s ease;
         }
-        .btn-primary:active { transform: scale(0.985); }
-        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); }
-        .msg.ok { color: var(--ok); }
-        .footer-link {
-            padding-top: 6px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-ghost {
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background-color: var(--surface-2);
+            color: var(--ink);
+            font-family: inherit;
             font-size: 12.5px;
-            color: var(--text-2);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .verify-box {
+            display: none;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+        }
+        .verify-box.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
+        .verify-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+        .verify-note strong { color: var(--ink); }
+        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); line-height: 1.4; }
+        .msg.ok { color: var(--ok); }
+        .foot {
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+            font-size: 12.5px;
+            color: var(--muted);
             text-align: center;
         }
-        .footer-link a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+        .foot a { color: var(--ink); text-decoration: none; font-weight: 600; }
+        .foot a:hover { color: #38bdf8; }
     </style>
 </head>
 <body>
-    <main class="glass-card">
+    <main class="card">
         <div>
-            <span class="badge">NEW ACCOUNT</span>
             <h1 class="title">Đăng ký tài khoản</h1>
-            <p class="subtitle">Khởi tạo tài khoản mới trên hệ thống lưu trữ</p>
+            <p class="sub">Xác nhận mật khẩu và xác thực email trước khi tạo tài khoản</p>
         </div>
 
         <form id="registerForm" class="form">
@@ -133,86 +154,247 @@
                 <label for="passwordInput" class="label">Mật khẩu</label>
                 <input id="passwordInput" type="password" class="input" placeholder="Ít nhất 6 ký tự" required minlength="6" autocomplete="new-password">
             </div>
+            <div>
+                <label for="confirmPasswordInput" class="label">Xác nhận mật khẩu</label>
+                <input id="confirmPasswordInput" type="password" class="input" placeholder="Nhập lại mật khẩu" required minlength="6" autocomplete="new-password">
+            </div>
+
+            <div id="verifyBox" class="verify-box">
+                <div class="verify-note">Mã xác thực đã gửi tới <strong id="sentEmailText"></strong>.</div>
+                <div>
+                    <label for="otpInput" class="label">Mã xác thực (6 số)</label>
+                    <input id="otpInput" type="text" maxlength="6" inputmode="numeric" class="input code-input" placeholder="000000">
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" id="confirmOtpBtn" class="btn-primary" style="flex:1;height:38px;">Xác nhận & Tạo</button>
+                    <button type="button" id="resendOtpBtn" class="btn-ghost">Gửi lại</button>
+                </div>
+            </div>
+
             <div id="statusMsg" class="msg"></div>
-            <button id="registerBtn" type="submit" class="btn-primary">Tạo tài khoản</button>
+            <button id="sendOtpBtn" type="submit" class="btn-primary">Gửi mã xác thực</button>
         </form>
 
-        <div class="footer-link">
+        <div class="foot">
             Đã có tài khoản? <a href="./login.html">Đăng nhập</a>
         </div>
     </main>
 
-    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
+        var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
+        var EMAIL_VERIFY_WEBHOOK_URL = "";
+        var pendingAccount = null;
+        var currentOtp = "";
+        var otpExpiresAt = 0;
+
         function extractRows(res) {
             if (Array.isArray(res)) return res;
-            if (Array.isArray(res?.data)) return res.data;
-            if (Array.isArray(res?.matched_data)) return res.matched_data;
+            if (res && Array.isArray(res.matched_data)) return res.matched_data;
+            if (res && Array.isArray(res.data)) return res.data;
+            if (res && res.all_data && Array.isArray(res.all_data.TaiKhoan)) return res.all_data.TaiKhoan;
             return [];
         }
 
-        document.getElementById("registerForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const hoTen = document.getElementById("nameInput").value.trim();
-            const email = document.getElementById("emailInput").value.trim().toLowerCase();
-            const pw = document.getElementById("passwordInput").value.trim();
-            const msgEl = document.getElementById("statusMsg");
-            const btn = document.getElementById("registerBtn");
-
-            msgEl.className = "msg";
-            msgEl.textContent = "Đang tạo tài khoản...";
-            btn.disabled = true;
-
+        function getCachedAccounts() {
+            if (window.dongbo && typeof window.dongbo.getCachedData === "function") {
+                var cached = window.dongbo.getCachedData();
+                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) return cached.taiKhoan;
+            }
             try {
-                let duplicated = false;
-                try {
-                    const checkRes = await window.thanhtoan("TaiKhoan").check({ C: email });
-                    duplicated = extractRows(checkRes).length > 0;
-                } catch {
-                    duplicated = false;
-                }
+                var raw = localStorage.getItem("sheet_tai_khoan");
+                var arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
 
+        function generateOtp() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function dispatchOtp(toEmail, hoTen, otp) {
+            if (!EMAIL_VERIFY_WEBHOOK_URL) return Promise.resolve({ viaWebhook: false });
+            return fetch(EMAIL_VERIFY_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ to: toEmail, name: hoTen, code: otp, subject: "Mã xác thực đăng ký tài khoản" })
+            }).then(function (res) {
+                if (!res.ok) throw new Error("Không thể gửi email xác thực.");
+                return { viaWebhook: true };
+            });
+        }
+
+        function goHome() {
+            try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
+        }
+
+        var sendOtpBtn = document.getElementById("sendOtpBtn");
+        var verifyBox = document.getElementById("verifyBox");
+        var msgEl = document.getElementById("statusMsg");
+
+        function checkEmailNotExists(emailLower) {
+            for (var i = 0; i < getCachedAccounts().length; i++) {
+                var r = getCachedAccounts()[i];
+                if (r && String(r.C || "").trim().toLowerCase() === emailLower) {
+                    return Promise.resolve(true);
+                }
+            }
+            if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
+                return Promise.resolve(false);
+            }
+            return window.thanhtoan("TaiKhoan").check({ C: emailLower }).then(function (res) {
+                var rows = extractRows(res);
+                for (var j = 0; j < rows.length; j++) {
+                    if (rows[j] && String(rows[j].C || "").trim().toLowerCase() === emailLower) {
+                        return true;
+                    }
+                }
+                return false;
+            }).catch(function (err) {
+                var errText = String((err && err.message) || "");
+                if (errText.indexOf("Không có dữ liệu") !== -1) return false;
+                throw err;
+            });
+        }
+
+        function startOtpFlow(hoTen, email, pw) {
+            msgEl.className = "msg";
+            msgEl.textContent = "Đang kiểm tra email...";
+            sendOtpBtn.disabled = true;
+
+            var emailLower = String(email || "").trim().toLowerCase();
+            checkEmailNotExists(emailLower).then(function (duplicated) {
                 if (duplicated) {
                     msgEl.textContent = "Email này đã được sử dụng.";
-                    btn.disabled = false;
-                    return;
+                    sendOtpBtn.disabled = false;
+                    return null;
                 }
-
-                const addRes = await window.thanhtoan("TaiKhoan").addId({
-                    C: email,
-                    D: pw,
-                    E: hoTen,
-                    F: "user",
-                    G: 0
-                });
-
-                const createdId = String(addRes?.id || addRes?.data?.A || "").trim();
-
-                localStorage.setItem("user_session", JSON.stringify({
-                    id: createdId,
-                    email,
-                    pw,
-                    hoTen,
-                    role: "user",
-                    soDu: 0,
-                    row: addRes?.row ?? addRes?.data?.row ?? null,
-                    isNewUser: true
-                }));
-
-                await window.dongbo?.ingestAfterAdd?.("TaiKhoan", addRes, {
-                    fallbackRow: { A: createdId, B: addRes?.time || "", C: email, D: pw, E: hoTen, F: "user", G: 0 },
-                    refreshFromServer: true
-                });
-
+                currentOtp = generateOtp();
+                otpExpiresAt = Date.now() + 5 * 60 * 1000;
+                pendingAccount = { hoTen: hoTen, email: emailLower, pw: pw };
+                document.getElementById("sentEmailText").textContent = emailLower;
+                return dispatchOtp(emailLower, hoTen, currentOtp);
+            }).then(function (mailRes) {
+                if (!mailRes) return;
+                verifyBox.classList.add("show");
+                sendOtpBtn.style.display = "none";
                 msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng ký thành công! Đang chuyển trang...";
-                window.location.replace("./home.html");
-            } catch (err) {
-                msgEl.textContent = err?.message || "Không thể đăng ký tài khoản.";
-                btn.disabled = false;
+                msgEl.textContent = mailRes.viaWebhook
+                    ? "Đã gửi mã xác thực (hiệu lực 5 phút)."
+                    : "Mã thử nghiệm (5 phút): " + currentOtp;
+            }).catch(function (err) {
+                msgEl.textContent = (err && err.message) || "Không thể gửi mã xác thực.";
+                sendOtpBtn.disabled = false;
+            });
+        }
+
+        document.getElementById("registerForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var hoTen = String(document.getElementById("nameInput").value || "").trim();
+            var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
+            var pw = String(document.getElementById("passwordInput").value || "").trim();
+            var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
+
+            if (pw !== confirmPw) {
+                msgEl.className = "msg";
+                msgEl.textContent = "Mật khẩu xác nhận không khớp.";
+                return;
             }
+            startOtpFlow(hoTen, email, pw);
+        });
+
+        document.getElementById("resendOtpBtn").addEventListener("click", function () {
+            var hoTen = String(document.getElementById("nameInput").value || (pendingAccount && pendingAccount.hoTen) || "").trim();
+            var email = String(document.getElementById("emailInput").value || (pendingAccount && pendingAccount.email) || "").trim().toLowerCase();
+            var pw = String(document.getElementById("passwordInput").value || (pendingAccount && pendingAccount.pw) || "").trim();
+            var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
+            if (!hoTen || !email || !pw) return;
+            if (confirmPw && pw !== confirmPw) {
+                msgEl.className = "msg";
+                msgEl.textContent = "Mật khẩu xác nhận không khớp.";
+                return;
+            }
+            startOtpFlow(hoTen, email, pw);
+        });
+
+        document.getElementById("confirmOtpBtn").addEventListener("click", function () {
+            var otpVal = String(document.getElementById("otpInput").value || "").trim();
+            var confirmBtn = document.getElementById("confirmOtpBtn");
+
+            if (!pendingAccount) return;
+            if (Date.now() > otpExpiresAt) {
+                msgEl.className = "msg";
+                msgEl.textContent = "Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại.";
+                return;
+            }
+            if (!otpVal || otpVal !== currentOtp) {
+                msgEl.className = "msg";
+                msgEl.textContent = "Mã xác thực không chính xác.";
+                return;
+            }
+
+            confirmBtn.disabled = true;
+            msgEl.className = "msg";
+            msgEl.textContent = "Đang tạo tài khoản...";
+
+            var hoTen = pendingAccount.hoTen;
+            var email = pendingAccount.email;
+            var pw = pendingAccount.pw;
+
+            window.thanhtoan("TaiKhoan").addId({
+                C: email,
+                D: pw,
+                E: hoTen,
+                F: "user",
+                G: "0"
+            }).then(function (addRes) {
+                var rows = (addRes && addRes.all_data && Array.isArray(addRes.all_data.TaiKhoan))
+                    ? addRes.all_data.TaiKhoan
+                    : [];
+                var createdId = String((addRes && addRes.id) || "").trim();
+                var createdRow = null;
+                for (var i = rows.length - 1; i >= 0; i--) {
+                    var r = rows[i];
+                    if (!r) continue;
+                    if ((createdId && String(r.A || "").trim() === createdId) ||
+                        (!createdId && String(r.C || "").trim().toLowerCase() === email)) {
+                        createdRow = r;
+                        break;
+                    }
+                }
+                var finalId = createdId || (createdRow && String(createdRow.A || "").trim()) || "";
+                var sessionData = {
+                    id: finalId,
+                    email: email,
+                    hoTen: (createdRow && String(createdRow.E || "").trim()) || hoTen,
+                    role: (createdRow && String(createdRow.F || "").trim()) || "user",
+                    soDu: Number(String((createdRow && createdRow.G) || "0").replace(/[^\d.-]/g, "")) || 0,
+                    row: createdRow && createdRow.row != null ? createdRow.row : null
+                };
+
+                try {
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                } catch (e) {}
+
+                var ingestFn = window.dongbo && typeof window.dongbo.ingestAfterAdd === "function"
+                    ? window.dongbo.ingestAfterAdd("TaiKhoan", addRes, {
+                        fallbackRow: createdRow || { A: finalId, B: (addRes && addRes.time) || "", C: email, D: pw, E: hoTen, F: "user", G: "0" },
+                        refreshFromServer: false
+                    })
+                    : Promise.resolve(null);
+
+                return Promise.resolve(ingestFn);
+            }).then(function () {
+                msgEl.className = "msg ok";
+                msgEl.textContent = "Đăng ký thành công.";
+                goHome();
+            }).catch(function (err) {
+                msgEl.textContent = (err && err.message) || "Không thể tạo tài khoản.";
+                confirmBtn.disabled = false;
+            });
         });
     </script>
 </body>
