@@ -135,7 +135,7 @@
             -webkit-box-pack: justify;
             -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             padding: 14px 16px;
             border-radius: 18px;
             background-color: var(--surface-glass);
@@ -150,8 +150,8 @@
         .user-meta {
             min-width: 0;
             -webkit-box-flex: 1;
-            -ms-flex: 1 1 220px;
-            flex: 1 1 220px;
+            -ms-flex: 1 1 200px;
+            flex: 1 1 200px;
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -190,6 +190,7 @@
             gap: 8px;
             -ms-flex-wrap: wrap;
             flex-wrap: wrap;
+            max-width: 100%;
         }
 
         .wallet-pill {
@@ -209,6 +210,8 @@
             -ms-flex-align: center;
             align-items: center;
             white-space: nowrap;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
         }
 
         .btn {
@@ -233,6 +236,9 @@
             justify-content: center;
             gap: 6px;
             cursor: pointer;
+            white-space: nowrap;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
             -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
@@ -258,18 +264,17 @@
         @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .app-list {
+        .app-grid {
             list-style: none;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 8px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 420px) {
+            .app-grid { grid-template-columns: 1fr; }
         }
 
-        .list-row {
+        .grid-tile {
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -279,19 +284,20 @@
             -webkit-box-pack: justify;
             -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
+            min-height: 54px;
             padding: 14px 16px;
-            border-radius: 14px;
+            border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
             cursor: pointer;
             -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
-        .list-row:hover { border-color: var(--line-hi); background-color: var(--surface-2); }
-        .list-row.current { border-color: var(--line-hi); background-color: var(--ai-tint); }
+        .grid-tile:hover { border-color: var(--line-hi); background-color: var(--surface-2); }
+        .grid-tile.current { border-color: var(--line-hi); background-color: var(--ai-tint); }
 
-        .list-title {
+        .tile-title {
             min-width: 0;
             -webkit-box-flex: 1;
             -ms-flex: 1;
@@ -303,18 +309,19 @@
             text-overflow: ellipsis;
         }
 
-        .list-arrow {
+        .tile-arrow {
             font-family: "JetBrains Mono", monospace;
             font-size: 13px;
             color: var(--muted);
             -ms-flex-negative: 0;
             flex-shrink: 0;
         }
-        .list-row:hover .list-arrow, .list-row.current .list-arrow { color: var(--ink); }
+        .grid-tile:hover .tile-arrow, .grid-tile.current .tile-arrow { color: var(--ink); }
 
         .empty {
+            grid-column: 1 / -1;
             padding: 20px 16px;
-            border-radius: 14px;
+            border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
             color: var(--muted);
@@ -510,14 +517,14 @@
                 </div>
                 <div class="drawer-links">
                     <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
-                    <a href="./password.html" id="sidebarPasswordBtn" class="btn" style="display:none;">Mật khẩu</a>
+                    <a href="./password.html" id="sidebarPasswordBtn" class="btn" style="display:none;">Đổi mật khẩu</a>
                     <a href="./admin.html" id="sidebarAdminBtn" class="btn" style="display:none;">Quản trị</a>
                     <button id="logoutBtn" class="btn danger">Thoát</button>
                 </div>
             </div>
         </aside>
 
-        <button type="button" id="fabBtn" class="fab" aria-label="Mở danh mục">≡</button>
+        <button type="button" id="fabBtn" class="fab" aria-label="Ngăn danh mục" title="Ngăn danh mục">≡</button>
 
         <section id="homeScreen" class="home">
             <div class="wrap">
@@ -529,9 +536,13 @@
                     <nav class="nav-right">
                         <div class="wallet-pill" id="headerBalance">0 đ</div>
                         <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
-                        <button type="button" id="refreshHomeBtn" class="btn" title="Đồng bộ" aria-label="Đồng bộ">
+                        <a href="./password.html" id="homePasswordBtn" class="btn" style="display:none;">Đổi mật khẩu</a>
+                        <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
+                        <button type="button" id="refreshHomeBtn" class="btn icon" title="Đồng bộ" aria-label="Đồng bộ">
                             <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                            <span>Đồng bộ</span>
+                        </button>
+                        <button type="button" id="openMenuBtn" class="btn icon" title="Ngăn danh mục" aria-label="Ngăn danh mục">
+                            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                         </button>
                         <button type="button" id="themeBtn" class="btn icon" title="Đổi chủ đề" aria-label="Đổi chủ đề">
                             <svg id="themeIcon" viewBox="0 0 24 24">
@@ -539,12 +550,10 @@
                                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                             </svg>
                         </button>
-                        <a href="./password.html" id="homePasswordBtn" class="btn" style="display:none;">Mật khẩu</a>
-                        <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
                     </nav>
                 </header>
 
-                <ul class="app-list" id="appGrid"></ul>
+                <ul class="app-grid" id="appGrid"></ul>
             </div>
 
             <button type="button" id="resumePill" class="resume"></button>
@@ -766,6 +775,7 @@
             if (moved) { moved = false; return; }
             setDrawer(!sidebar.classList.contains("open"));
         });
+        document.getElementById("openMenuBtn").addEventListener("click", function () { setDrawer(true); });
         sidebarBackdrop.addEventListener("click", function () { setDrawer(false); });
 
         document.getElementById("btnHome").addEventListener("click", function () {
@@ -858,21 +868,21 @@
                 var frag = document.createDocumentFragment();
                 for (var i = 0; i < list.length; i++) {
                     (function (app) {
-                        var row = document.createElement("li");
-                        row.className = "list-row" + (activeUrl === app.url ? " current" : "");
+                        var tile = document.createElement("li");
+                        tile.className = "grid-tile" + (activeUrl === app.url ? " current" : "");
 
                         var title = document.createElement("span");
-                        title.className = "list-title";
+                        title.className = "tile-title";
                         title.textContent = app.name;
 
                         var arrow = document.createElement("span");
-                        arrow.className = "list-arrow";
+                        arrow.className = "tile-arrow";
                         arrow.textContent = "↗";
 
-                        row.appendChild(title);
-                        row.appendChild(arrow);
-                        row.addEventListener("click", function () { openApp(app); });
-                        frag.appendChild(row);
+                        tile.appendChild(title);
+                        tile.appendChild(arrow);
+                        tile.addEventListener("click", function () { openApp(app); });
+                        frag.appendChild(tile);
                     })(list[i]);
                 }
                 appGrid.innerHTML = "";
