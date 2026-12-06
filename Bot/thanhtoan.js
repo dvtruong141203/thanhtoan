@@ -2,11 +2,13 @@
     var ENDPOINTS = [
         "https://script.google.com/macros/s/AKfycbzgeZU6ik9YDR8_dmP8cqsjlWOVyW-lX9J_mMGVONdSZnzhr_tj7UoRlKJTMz-TQYSYfg/exec"
     ];
+    var API_KEY = "DINH_TRUONG_2K3";
     var TIMEOUT_MS = 12000;
     var READ_ACTIONS = {
         get: true,
-        getMultiple: true,
-        check: true
+        get_multiple: true,
+        check: true,
+        get_sheet_id: true
     };
 
     var cursor = 0;
@@ -15,31 +17,22 @@
         var list = [];
         for (var i = 0; i < ENDPOINTS.length; i++) {
             var u = String(ENDPOINTS[i] || "").trim();
-            if (u && u.indexOf("REPLACE_ENDPOINT_") === -1) {
-                list.push(u);
-            }
+            if (u) list.push(u);
         }
         return list;
     }
 
-    function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-    }
-
-    function makeId() {
-        var now = new Date();
-        var yy = String(now.getFullYear()).slice(-2);
-        var mm = pad2(now.getMonth() + 1);
-        var dd = pad2(now.getDate());
-        var rand = String(Math.floor(100000 + Math.random() * 900000));
-        return yy + mm + dd + rand;
-    }
-
-    function nowStamp() {
-        var d = new Date();
-        var t = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-        var dt = pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
-        return t + " " + dt;
+    function copyCols(src, dst, skipAB) {
+        if (!src || typeof src !== "object") return dst;
+        var keys = Object.keys(src);
+        for (var i = 0; i < keys.length; i++) {
+            var rawKey = keys[i];
+            var col = String(rawKey).trim().toUpperCase();
+            if (!/^[A-Z]{1,2}$/.test(col)) continue;
+            if (skipAB && (col === "A" || col === "B")) continue;
+            dst[col] = src[rawKey];
+        }
+        return dst;
     }
 
     function postSingle(url, payload) {
@@ -47,10 +40,18 @@
         var timer = null;
         var timedOut = false;
 
+        var bodyObj = { api_key: API_KEY };
+        if (payload && typeof payload === "object") {
+            var pKeys = Object.keys(payload);
+            for (var i = 0; i < pKeys.length; i++) {
+                bodyObj[pKeys[i]] = payload[pKeys[i]];
+            }
+        }
+
         var fetchOpts = {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload || {})
+            body: JSON.stringify(bodyObj)
         };
         if (controller) {
             fetchOpts.signal = controller.signal;
@@ -74,9 +75,8 @@
                 } catch (e) {
                     throw new Error("Phản hồi không hợp lệ (HTTP " + pack.res.status + ")");
                 }
-                if (!pack.res.ok || (data && (data.ok === false || data.success === false))) {
-                    var errMsg = (data && (data.error || data.message)) || ("Lỗi máy chủ (HTTP " + pack.res.status + ")");
-                    throw new Error(errMsg);
+                if (!pack.res.ok || (data && data.status === "error")) {
+                    throw new Error((data && data.message) || ("Lỗi máy chủ (HTTP " + pack.res.status + ")"));
                 }
                 return data;
             })
@@ -99,7 +99,6 @@
         cursor = (cursor + 1) % pool.length;
         var actionName = payload && payload.action ? String(payload.action) : "";
         var maxTries = READ_ACTIONS[actionName] ? pool.length : 1;
-
         var attempt = 0;
         var lastErr = null;
 
@@ -118,74 +117,88 @@
         return nextTry();
     }
 
-    function mergeRow(baseTime, rowData) {
-        var out = { B: baseTime };
-        if (rowData && typeof rowData === "object") {
-            var keys = Object.keys(rowData);
-            for (var i = 0; i < keys.length; i++) {
-                out[keys[i]] = rowData[keys[i]];
-            }
+    function applyTarget(dst, target) {
+        if (!target || typeof target !== "object") return dst;
+        if (target.row !== undefined && target.row !== null && target.row !== "") {
+            dst.row = target.row;
         }
-        return out;
+        if (target.id !== undefined && target.id !== null && target.id !== "") {
+            dst.id = String(target.id);
+        }
+        return dst;
     }
 
     function sheetApi(sheetName) {
         return {
             get: function () {
-                return sendPayload({ action: "get", sheet: sheetName });
-            },
-            check: function (criteria) {
-                return sendPayload({ action: "check", sheet: sheetName, criteria: criteria || {} });
-            },
-            add: function (rowData) {
-                var stamp = nowStamp();
-                return sendPayload({
-                    action: "add",
-                    sheet: sheetName,
-                    data: mergeRow(stamp, rowData),
-                    time: stamp
+                return sendPayload({ action: "get", sheet: sheetName }).then(function (res) {
+                    if (res && res.all_data && Array.isArray(res.all_data[sheetName])) {
+                        res.data = res.all_data[sheetName];
+                    }
+                    return res;
                 });
             },
+            check: function (criteria) {
+                var payload = { action: "check", sheet: sheetName };
+                copyCols(criteria, payload, false);
+                return sendPayload(payload);
+            },
+            add: function (rowData) {
+                if (Array.isArray(rowData)) {
+                    var cleanArr = [];
+                    for (var i = 0; i < rowData.length; i++) {
+                        cleanArr.push(copyCols(rowData[i], {}, false));
+                    }
+                    return sendPayload({ action: "add", sheet: sheetName, data: cleanArr });
+                }
+                var payload = { action: "add", sheet: sheetName };
+                copyCols(rowData, payload, false);
+                return sendPayload(payload);
+            },
             addId: function (rowData) {
-                var src = rowData && typeof rowData === "object" ? rowData : {};
-                var id = String(src.A || makeId()).trim();
-                var stamp = nowStamp();
-                var merged = mergeRow(stamp, src);
-                merged.A = id;
-                if (!merged.B) merged.B = stamp;
-                return sendPayload({
-                    action: "addId",
-                    sheet: sheetName,
-                    id: id,
-                    data: merged,
-                    time: stamp
-                }).then(function (res) {
-                    var out = {};
-                    if (res && typeof res === "object") {
-                        var ks = Object.keys(res);
-                        for (var i = 0; i < ks.length; i++) {
-                            out[ks[i]] = res[ks[i]];
+                var payload;
+                if (Array.isArray(rowData)) {
+                    var cleanArr = [];
+                    for (var i = 0; i < rowData.length; i++) {
+                        cleanArr.push(copyCols(rowData[i], {}, true));
+                    }
+                    payload = { action: "add_id", sheet: sheetName, data: cleanArr };
+                } else {
+                    payload = { action: "add_id", sheet: sheetName };
+                    copyCols(rowData, payload, true);
+                }
+
+                return sendPayload(payload).then(function (res) {
+                    var ids = (res && Array.isArray(res.created_ids)) ? res.created_ids : [];
+                    var id = ids.length ? String(ids[0]) : "";
+                    var rows = (res && res.all_data && Array.isArray(res.all_data[sheetName]))
+                        ? res.all_data[sheetName]
+                        : [];
+                    var createdRow = null;
+                    if (id) {
+                        for (var j = rows.length - 1; j >= 0; j--) {
+                            if (String((rows[j] && rows[j].A) || "") === id) {
+                                createdRow = rows[j];
+                                break;
+                            }
                         }
                     }
-                    out.id = (res && res.id) || id;
-                    out.time = (res && res.time) || stamp;
-                    return out;
+                    res.id = id;
+                    res.time = createdRow && createdRow.B ? String(createdRow.B) : "";
+                    if (createdRow && createdRow.row != null) res.row = createdRow.row;
+                    return res;
                 });
             },
             edit: function (target, updates) {
-                return sendPayload({
-                    action: "edit",
-                    sheet: sheetName,
-                    target: target || {},
-                    data: updates || {}
-                });
+                var payload = { action: "edit", sheet: sheetName };
+                applyTarget(payload, target);
+                copyCols(updates, payload, false);
+                return sendPayload(payload);
             },
             del: function (target) {
-                return sendPayload({
-                    action: "delete",
-                    sheet: sheetName,
-                    target: target || {}
-                });
+                var payload = { action: "delete", sheet: sheetName };
+                applyTarget(payload, target);
+                return sendPayload(payload);
             }
         };
     }
@@ -195,7 +208,19 @@
     };
     thanhtoan.endpoints = ENDPOINTS;
     thanhtoan.getMultiple = function (sheets) {
-        return sendPayload({ action: "getMultiple", sheets: Array.isArray(sheets) ? sheets : [] });
+        return sendPayload({
+            action: "get_multiple",
+            sheets: Array.isArray(sheets) ? sheets : []
+        });
+    };
+    thanhtoan.setSheetId = function (sheetId) {
+        return sendPayload({ action: "set_sheet_id", sheet_id: sheetId });
+    };
+    thanhtoan.getSheetId = function () {
+        return sendPayload({ action: "get_sheet_id" });
+    };
+    thanhtoan.clearSheetId = function () {
+        return sendPayload({ action: "clear_sheet_id" });
     };
 
     global.thanhtoan = thanhtoan;
