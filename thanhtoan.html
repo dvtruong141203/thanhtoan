@@ -1,89 +1,318 @@
-// Đường dẫn: Bot/sw.js
-const SW_VERSION = "v7";
-const CACHE_NAME = `dinh-truong-cache-system-${SW_VERSION}`;
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nạp tiền</title>
+    <link rel="manifest" href="./Bot/manifest.json">
+    <link rel="icon" type="image/png" href="./Bot/icon-192.png">
+    <link rel="apple-touch-icon" href="./Bot/icon-192.png">
+    <meta name="theme-color" content="#04060d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-0: #04060d;
+            --bg-1: #080d1a;
+            --bg-2: #0d152b;
+            --glass: rgba(12, 19, 38, 0.78);
+            --glass-hi: rgba(255, 255, 255, 0.05);
+            --border: rgba(148, 163, 184, 0.14);
+            --border-focus: rgba(56, 189, 248, 0.5);
+            --border-glow: rgba(99, 102, 241, 0.28);
+            --text-1: #f8fafc;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --accent: #38bdf8;
+            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
+            --ok: #34d399;
+            --err: #fb7185;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            min-height: 100dvh;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.15), transparent 40%),
+                radial-gradient(circle at 85% 82%, rgba(129, 140, 248, 0.17), transparent 44%),
+                linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+            color: var(--text-1);
+            padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+        }
+        body, main, section, header {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, textarea, [contenteditable="true"] {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+        .wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .glass-card {
+            padding: 22px 20px;
+            border-radius: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(24px) saturate(165%);
+            -webkit-backdrop-filter: blur(24px) saturate(165%);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border-glow), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+        .sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+        .balance-chip {
+            padding: 12px 14px;
+            border-radius: 15px;
+            background: var(--glass-hi);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .balance-label { font-size: 12px; color: var(--text-2); font-weight: 600; }
+        .balance-val { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: var(--ok); }
+        .presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .preset-btn {
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--glass-hi);
+            color: var(--text-1);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .preset-btn:hover, .preset-btn.active {
+            border-color: var(--border-focus);
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+        }
+        .form { display: flex; flex-direction: column; gap: 12px; }
+        .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+        .input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--glass-hi);
+            color: var(--text-1);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+        }
+        .input:focus { border-color: var(--border-focus); background: rgba(255, 255, 255, 0.08); }
+        .btn {
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--glass-hi);
+            color: var(--text-1);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-primary {
+            height: 48px;
+            border: none;
+            border-radius: 15px;
+            background: var(--grad);
+            color: #fff;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+        }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); line-height: 1.45; }
+        .msg.ok { color: var(--ok); }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <section class="glass-card">
+            <div class="top-row">
+                <div>
+                    <h1 class="title">Nạp tiền vào tài khoản</h1>
+                    <p id="accountSub" class="sub">Đang tải thông tin tài khoản...</p>
+                </div>
+                <a href="./home.html" class="btn">← Trang chủ</a>
+            </div>
 
-const CORE_ASSETS = [
-  "../index.html",
-  "../home.html",
-  "../login.html",
-  "../register.html",
-  "../password.html",
-  "../thanhtoan.html",
-  "../qr.html",
-  "../admin.html",
-  "../storage.html",
-  "../localstorage.html",
-  "./manifest.json",
-  "./browser-id.js",
-  "./dongbo.js",
-  "./thanhtoan.js"
-];
+            <div class="balance-chip">
+                <span class="balance-label">Số dư hiện tại</span>
+                <span id="currentBalance" class="balance-val">0 đ</span>
+            </div>
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        CORE_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: "reload" })).catch(() => {})
-        )
-      );
-    })
-  );
-  self.skipWaiting();
-});
+            <div class="presets" id="presets">
+                <button type="button" class="preset-btn" data-amt="20000">20.000 đ</button>
+                <button type="button" class="preset-btn" data-amt="50000">50.000 đ</button>
+                <button type="button" class="preset-btn" data-amt="100000">100.000 đ</button>
+                <button type="button" class="preset-btn" data-amt="200000">200.000 đ</button>
+                <button type="button" class="preset-btn" data-amt="500000">500.000 đ</button>
+                <button type="button" class="preset-btn" data-amt="1000000">1.000.000 đ</button>
+            </div>
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith("dinh-truong-cache-system-") && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
+            <form id="topupForm" class="form">
+                <div>
+                    <label for="amountInput" class="label">Số tiền muốn nạp (VND)</label>
+                    <input id="amountInput" type="number" min="1000" step="1000" class="input" placeholder="50000" required>
+                </div>
+                <div id="statusMsg" class="msg"></div>
+                <button id="createOrderBtn" type="submit" class="btn-primary">Tạo mã QR thanh toán</button>
+            </form>
+        </section>
+    </main>
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+    <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/dongbo.js"></script>
+    <script>
+        (function initCopyGuard() {
+            const editableSelector = 'input, textarea, [contenteditable="true"]';
+            const isEditable = (el) => Boolean(el && el.closest && el.closest(editableSelector));
+            ["copy", "cut"].forEach((evt) => {
+                document.addEventListener(evt, (e) => {
+                    if (isEditable(e.target)) return;
+                    e.preventDefault();
+                    if (e.clipboardData) e.clipboardData.setData("text/plain", "");
+                }, { capture: true });
+            });
+            ["selectstart", "contextmenu"].forEach((evt) => {
+                document.addEventListener(evt, (e) => {
+                    if (isEditable(e.target)) return;
+                    e.preventDefault();
+                }, { capture: true });
+            });
+            document.addEventListener("keydown", (e) => {
+                if (isEditable(e.target)) return;
+                const key = String(e.key || "").toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s"].includes(key)) e.preventDefault();
+            }, { capture: true });
+        })();
 
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+        const SESSION_KEY = window.dongbo?.sessionKey || "user_session";
+        let sess = null;
+        try {
+            sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        } catch {
+            sess = null;
+        }
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          return (await caches.match("../home.html")) || (await caches.match("../index.html"));
-        })
-    );
-    return;
-  }
+        if (!sess || (!sess.email && !sess.id)) {
+            window.dongbo?.stop?.();
+            window.location.replace("./login.html");
+        } else {
+            const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+            const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+            const userEmail = String(sess.email || "").trim().toLowerCase();
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => cached);
+            document.getElementById("accountSub").textContent = userEmail || String(sess.id || "");
+            document.getElementById("currentBalance").textContent = formatVND(sess.soDu || 0);
 
-      return cached || networkFetch;
-    })
-  );
-});
+            function syncBalanceFromBundle(bundle) {
+                const acc = bundle?.taiKhoan ?? bundle?.tai_khoan ?? window.dongbo?.getCachedData?.()?.taiKhoan ?? [];
+                if (!Array.isArray(acc) || !userEmail) return;
+                const me = acc.find((r) => String(r?.C || "").trim().toLowerCase() === userEmail);
+                if (me) {
+                    const bal = parseNum(me.G);
+                    document.getElementById("currentBalance").textContent = formatVND(bal);
+                }
+            }
+
+            window.dongbo?.subscribe?.((bundle) => syncBalanceFromBundle(bundle));
+            window.dongbo?.start?.({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
+            syncBalanceFromBundle();
+
+            const amountInput = document.getElementById("amountInput");
+            const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+            function highlightPreset(val) {
+                presetBtns.forEach((b) => {
+                    b.classList.toggle("active", Number(b.dataset.amt) === Number(val));
+                });
+            }
+
+            presetBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const amt = Number(btn.dataset.amt) || 0;
+                    amountInput.value = amt;
+                    highlightPreset(amt);
+                });
+            });
+
+            amountInput.addEventListener("input", () => {
+                highlightPreset(amountInput.value);
+            });
+
+            document.getElementById("topupForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const amount = Math.floor(Number(amountInput.value) || 0);
+                const msgEl = document.getElementById("statusMsg");
+                const btn = document.getElementById("createOrderBtn");
+
+                msgEl.className = "msg";
+                if (amount < 1000) {
+                    msgEl.textContent = "Số tiền nạp tối thiểu là 1.000 đ.";
+                    return;
+                }
+
+                btn.disabled = true;
+                msgEl.textContent = "Đang tạo đơn nạp tiền...";
+
+                try {
+                    const addRes = await window.thanhtoan("Thanh toán").addId({
+                        C: userEmail,
+                        D: amount,
+                        E: "PENDING"
+                    });
+
+                    const orderCode = String(addRes?.id || addRes?.data?.A || "").trim();
+                    if (!orderCode) {
+                        throw new Error("Không nhận được mã đơn từ máy chủ.");
+                    }
+
+                    await window.dongbo?.ingestAfterAdd?.("Thanh toán", addRes, {
+                        fallbackRow: {
+                            A: orderCode,
+                            B: addRes?.time || "",
+                            C: userEmail,
+                            D: amount,
+                            E: "PENDING"
+                        },
+                        refreshFromServer: false
+                    });
+
+                    msgEl.className = "msg ok";
+                    msgEl.textContent = `Đã tạo đơn ${orderCode}. Đang mở mã QR...`;
+
+                    const nextUrl = `./qr.html?order=${encodeURIComponent(orderCode)}&amount=${encodeURIComponent(amount)}`;
+                    window.location.replace(nextUrl);
+                } catch (err) {
+                    msgEl.textContent = err?.message || "Không thể tạo đơn nạp tiền.";
+                    btn.disabled = false;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
