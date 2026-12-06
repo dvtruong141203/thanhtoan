@@ -7,23 +7,46 @@
     <link rel="manifest" href="./Bot/manifest.json">
     <link rel="icon" type="image/png" href="./Bot/icon-192.png">
     <link rel="apple-touch-icon" href="./Bot/icon-192.png">
-    <meta name="theme-color" content="#05070d">
+    <meta name="theme-color" content="#060811">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #05070d;
-            --surface: #0b101b;
-            --surface-2: #121929;
-            --surface-glass: rgba(11, 16, 27, 0.9);
+        :root,
+        [data-theme="dark"] {
+            --bg: #060811;
+            --surface: #0d1220;
+            --surface-2: #141c30;
+            --surface-glass: rgba(13, 18, 32, 0.9);
             --ink: #f5f8fc;
-            --muted: #8a95ae;
+            --muted: #8b96b0;
             --line: rgba(148, 163, 184, 0.16);
             --line-hi: rgba(34, 211, 238, 0.58);
+            --glow-a: rgba(34, 211, 238, 0.17);
+            --glow-b: rgba(192, 132, 252, 0.17);
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
+            --btn-ink: #05070d;
             --ok: #34d399;
             --err: #fb7185;
+            --shadow: 0 26px 64px rgba(0, 0, 0, 0.56);
+        }
+
+        [data-theme="light"] {
+            --bg: #f6f8fc;
+            --surface: #ffffff;
+            --surface-2: #eef2f9;
+            --surface-glass: rgba(255, 255, 255, 0.92);
+            --ink: #0f172a;
+            --muted: #5a6782;
+            --line: rgba(15, 23, 42, 0.12);
+            --line-hi: rgba(79, 70, 229, 0.48);
+            --glow-a: rgba(14, 165, 233, 0.14);
+            --glow-b: rgba(139, 92, 246, 0.14);
+            --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 52%, #9333ea 100%);
+            --btn-ink: #ffffff;
+            --ok: #0f766e;
+            --err: #be123c;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -34,8 +57,8 @@
             font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             background-image:
-                radial-gradient(ellipse 70% 46% at 14% 8%, rgba(34, 211, 238, 0.16), transparent 72%),
-                radial-gradient(ellipse 66% 52% at 88% 90%, rgba(192, 132, 252, 0.16), transparent 72%);
+                radial-gradient(ellipse 70% 46% at 14% 8%, var(--glow-a), transparent 72%),
+                radial-gradient(ellipse 66% 52% at 88% 90%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
             display: -webkit-box;
@@ -50,20 +73,22 @@
             padding: 20px 16px 26px;
             padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
             -webkit-font-smoothing: antialiased;
+            -webkit-transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .frame {
             width: 100%;
-            max-width: 404px;
+            max-width: 406px;
             border-radius: 22px;
             padding: 1px;
-            background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.34), rgba(148, 163, 184, 0.12) 48%, rgba(192, 132, 252, 0.34));
-            box-shadow: 0 26px 64px rgba(0, 0, 0, 0.58);
+            background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.36), var(--line) 50%, rgba(192, 132, 252, 0.36));
+            box-shadow: var(--shadow);
         }
 
         .card {
             width: 100%;
-            padding: 26px 22px 22px;
+            padding: 24px 22px 20px;
             border-radius: 21px;
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(20px);
@@ -94,8 +119,8 @@
             display: inline-block;
             padding: 4px 10px;
             border-radius: 999px;
-            background-color: rgba(99, 102, 241, 0.14);
-            border: 1px solid rgba(99, 102, 241, 0.34);
+            background-color: rgba(99, 102, 241, 0.12);
+            border: 1px solid var(--line);
             font-family: "JetBrains Mono", monospace;
             font-size: 10.5px;
             font-weight: 700;
@@ -107,12 +132,36 @@
             color: transparent;
         }
 
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: #22d3ee;
-            box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+        .theme-btn {
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background-color: var(--surface-2);
+            color: var(--ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .theme-btn:hover { border-color: var(--line-hi); }
+        .theme-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .title {
@@ -173,8 +222,8 @@
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
         .input.has-toggle { padding-right: 42px; }
-        .input::-webkit-input-placeholder { color: #64708a; }
-        .input::placeholder { color: #64708a; }
+        .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.72; }
+        .input::placeholder { color: var(--muted); opacity: 0.72; }
         .input:focus {
             border-color: var(--line-hi);
             background-color: var(--surface-2);
@@ -204,7 +253,7 @@
         }
         .eye-btn:hover {
             color: var(--ink);
-            background-color: rgba(255, 255, 255, 0.06);
+            background-color: var(--surface-2);
         }
         .eye-btn svg {
             width: 17px;
@@ -221,7 +270,7 @@
             border: 0;
             border-radius: 12px;
             background-image: var(--ai-grad);
-            color: #05070d;
+            color: var(--btn-ink);
             font-family: inherit;
             font-size: 14px;
             font-weight: 700;
@@ -263,6 +312,7 @@
             transition: color 0.15s ease;
         }
         .foot a:hover { color: #22d3ee; }
+        [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
 </head>
 <body>
@@ -270,8 +320,14 @@
         <main class="card">
             <div>
                 <div class="head-top">
-                    <span class="badge">NEURAL STUDIO AI</span>
-                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <span class="badge">AURORA AI</span>
+                    <button type="button" id="themeBtn" class="theme-btn" aria-label="Đổi chủ đề">
+                        <svg id="themeIcon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                        <span id="themeLabel">Sáng</span>
+                    </button>
                 </div>
                 <h1 class="title">Đăng nhập</h1>
                 <p class="sub">Đọc nhanh dữ liệu lưu trên trình duyệt và đồng bộ tài khoản</p>
@@ -308,6 +364,35 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
+        var THEME_KEY = "ui_theme";
+        var themeBtn = document.getElementById("themeBtn");
+        var themeIcon = document.getElementById("themeIcon");
+        var themeLabel = document.getElementById("themeLabel");
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+
+        function applyTheme(theme) {
+            var next = theme === "light" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f6f8fc" : "#060811");
+            if (next === "light") {
+                themeLabel.textContent = "Tối";
+                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+            } else {
+                themeLabel.textContent = "Sáng";
+                themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+            }
+        }
+
+        var savedTheme = "dark";
+        try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+        applyTheme(savedTheme);
+
+        themeBtn.addEventListener("click", function () {
+            var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+            applyTheme(cur === "light" ? "dark" : "light");
+        });
+
         var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
 
         try {
