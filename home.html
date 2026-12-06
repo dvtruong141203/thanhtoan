@@ -6,1018 +6,522 @@
     <title>Trang chủ</title>
 
     <link rel="manifest" href="./Bot/manifest.json">
-    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/295/295118.png">
+    <link rel="icon" type="image/png" href="./Bot/icon-192.png">
+    <link rel="apple-touch-icon" href="./Bot/icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Đinh Trường">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#05070e">
+    <meta name="theme-color" content="#f4f1ea">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg: #05070e;
-            --card: rgba(13, 19, 36, 0.76);
-            --card-hi: rgba(18, 26, 48, 0.88);
-            --surface: rgba(255, 255, 255, 0.045);
-            --surface-hover: rgba(255, 255, 255, 0.082);
-            --panel: rgba(11, 16, 30, 0.94);
-            --border: rgba(255, 255, 255, 0.08);
-            --border-hi: rgba(56, 189, 248, 0.32);
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
-            --text-3: #64748b;
-            --accent: #38bdf8;
-            --accent-soft: rgba(56, 189, 248, 0.14);
-            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-            --ok: #34d399;
-            --danger: #fb7185;
-            --sidebar-w: min(80vw, 290px);
+            --paper: #f4f1ea;
+            --surface: #fffdf9;
+            --surface-2: #ece7dc;
+            --ink: #161614;
+            --muted: #6b685f;
+            --line: rgba(22, 22, 20, 0.11);
+            --line-strong: rgba(22, 22, 20, 0.28);
+            --accent: #c84b31;
+            --accent-soft: rgba(200, 75, 49, 0.1);
+            --money: #1d6b47;
+            --danger: #b42318;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
         html, body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
             width: 100vw;
-            height: 100vh;
             height: 100dvh;
             overflow: hidden;
-            background: var(--bg);
-            color: var(--text-1);
-            overscroll-behavior: none;
+            background: var(--paper);
+            color: var(--ink);
             -webkit-font-smoothing: antialiased;
-        }
-
-        /* Chặn chọn chữ & menu giữ lâu trên đa trình duyệt/thiết bị */
-        body,
-        section,
-        main,
-        aside,
-        header,
-        .app-grid,
-        .app-card,
-        .web-list li,
-        .card-title,
-        .list-name {
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
-        }
-
-        input,
-        textarea,
-        [contenteditable="true"],
-        .allow-select {
-            -webkit-user-select: text;
-            -moz-user-select: text;
-            -ms-user-select: text;
-            user-select: text;
-            -webkit-touch-callout: default;
         }
 
         #mainApp {
             position: relative;
             width: 100%;
             height: 100%;
-            display: flex;
             overflow: hidden;
         }
 
-        .top-progress {
+        .progress {
             position: fixed;
             top: 0;
             left: 0;
-            height: 2.5px;
-            width: 0%;
-            background: var(--grad);
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            height: 2px;
+            width: 0;
+            background: var(--accent);
             z-index: 10000;
             opacity: 0;
-            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            transition: width 0.3s ease, opacity 0.2s ease;
         }
-        .top-progress.loading { opacity: 1; width: 78%; }
-        .top-progress.done { opacity: 0; width: 100%; }
-
-        .content {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            flex-grow: 1;
-            background: #ffffff;
-        }
+        .progress.loading { opacity: 1; width: 76%; }
+        .progress.done { opacity: 0; width: 100%; }
 
         iframe {
             width: 100%;
             height: 100%;
-            border: none;
+            border: 0;
             display: block;
             background: #ffffff;
         }
 
-        .home-screen {
+        .home {
             position: absolute;
             inset: 0;
             z-index: 20;
-            background: var(--bg);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            background: var(--paper);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            transition: opacity 0.2s ease;
         }
+        .home.hidden { opacity: 0; pointer-events: none; }
 
-        .home-screen.hidden {
-            opacity: 0;
-            transform: scale(1.015);
-            pointer-events: none;
-        }
-
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(95px);
-            opacity: 0.42;
-            animation: drift 14s ease-in-out infinite alternate;
-        }
-        .orb-1 {
-            width: 360px;
-            height: 360px;
-            top: -110px;
-            left: -85px;
-            background: #0ea5e9;
-        }
-        .orb-2 {
-            width: 390px;
-            height: 390px;
-            bottom: -130px;
-            right: -95px;
-            background: #6366f1;
-            animation-delay: -7s;
-        }
-
-        @keyframes drift {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(18px, 14px) scale(1.06); }
-        }
-
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-            background-size: 36px 36px;
-            mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
-            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
-        }
-
-        .home-inner {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 820px;
-            height: 100%;
+        .wrap {
+            max-width: 780px;
             margin: 0 auto;
+            padding: calc(20px + env(safe-area-inset-top)) 18px calc(88px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            padding: calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
-            gap: 14px;
+            gap: 20px;
         }
 
-        .top-bar {
+        .masthead {
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 20px;
-            background: var(--card);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--border);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            gap: 14px;
+            padding-bottom: 18px;
+            border-bottom: 1.5px solid var(--ink);
+            flex-wrap: wrap;
         }
 
-        .brand-row {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            border-radius: 11px;
-            background: var(--grad);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-        }
-        .brand-mark svg {
-            width: 17px;
-            height: 17px;
-            stroke: #ffffff;
-            fill: none;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .top-user-meta {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-        }
-        .top-user-name {
-            font-size: 13.5px;
-            font-weight: 800;
-            letter-spacing: -0.015em;
-            color: var(--text-1);
+        .identity { min-width: 0; flex: 1; }
+        .user-name {
+            font-size: clamp(22px, 4vw, 28px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .top-user-money {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+        .balance {
+            margin-top: 8px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 15px;
             font-weight: 700;
-            color: var(--ok);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            color: var(--money);
         }
 
-        .new-user-badge {
-            display: inline-flex;
-            align-items: center;
-            height: 22px;
-            padding: 0 8px;
-            border-radius: 999px;
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.32);
-            font-size: 10.5px;
-            font-weight: 700;
-            color: var(--ok);
-            flex-shrink: 0;
-        }
-
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--ok);
-            box-shadow: 0 0 8px var(--ok);
-            flex-shrink: 0;
-        }
-
-        .header-actions {
+        .actions {
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
+            gap: 7px;
+            flex-wrap: wrap;
         }
 
-        .topup-btn {
-            height: 35px;
+        .btn {
+            height: 36px;
             padding: 0 12px;
-            border-radius: 11px;
-            background: var(--grad);
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
-            transition: transform 0.14s ease, box-shadow 0.16s ease;
-            flex-shrink: 0;
-        }
-        .topup-btn:hover { box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4); }
-        .topup-btn:active { transform: scale(0.95); }
-        .topup-btn svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.4;
-            stroke-linecap: round;
-        }
-
-        .icon-btn {
-            width: 35px;
-            height: 35px;
-            border-radius: 11px;
-            border: 1px solid var(--border);
+            border-radius: 8px;
+            border: 1px solid var(--line);
             background: var(--surface);
-            color: var(--text-2);
+            color: var(--ink);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             cursor: pointer;
-            text-decoration: none;
-            transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease, border-color 0.16s ease;
-            flex-shrink: 0;
+            transition: border-color 0.14s ease, background 0.14s ease;
         }
-        .icon-btn:hover, .icon-btn:active {
-            background: var(--surface-hover);
-            color: var(--text-1);
-            border-color: rgba(255, 255, 255, 0.16);
+        .btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+        .btn:disabled { opacity: 0.35; pointer-events: none; }
+        .btn.primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #fffdf9;
         }
-        .icon-btn:active { transform: scale(0.94); }
-        .icon-btn:disabled { opacity: 0.32; pointer-events: none; }
-        .icon-btn svg {
-            width: 15.5px;
-            height: 15.5px;
+        .btn.primary:hover { filter: brightness(0.94); }
+        .btn.danger { color: var(--danger); }
+        .btn.icon { width: 36px; padding: 0; }
+        .btn svg {
+            width: 15px;
+            height: 15px;
             stroke: currentColor;
             fill: none;
-            stroke-width: 1.95;
+            stroke-width: 1.9;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        .icon-btn.admin {
-            color: var(--accent);
-            background: rgba(56, 189, 248, 0.12);
-            border-color: rgba(56, 189, 248, 0.28);
-        }
-        .icon-btn.danger:hover {
-            color: var(--danger);
-            background: rgba(244, 63, 94, 0.15);
-            border-color: rgba(244, 63, 94, 0.32);
-        }
+        .btn.spinning svg { animation: spin 0.75s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .welcome-banner {
+        .controls {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 10px;
-            padding: 11px 14px;
-            border-radius: 15px;
-            background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(56, 189, 248, 0.1));
-            border: 1px solid rgba(52, 211, 153, 0.28);
-            font-size: 12.5px;
-            color: var(--text-1);
-            animation: fadeUp 0.28s ease both;
         }
-        .welcome-banner strong { color: var(--ok); }
-        .welcome-close {
-            border: none;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-2);
-            width: 24px;
-            height: 24px;
+
+        .search {
+            flex: 1;
+            height: 42px;
+            padding: 0 14px;
             border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            flex-shrink: 0;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        .search::placeholder { color: var(--muted); }
+        .search:focus { border-color: var(--ink); }
+
+        .count {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
-        .grid-scroll {
-            flex-grow: 1;
-            overflow-y: auto;
-            padding-bottom: 76px;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
-        .grid-scroll::-webkit-scrollbar { display: none; }
-
-        .app-grid {
+        .directory {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 11px;
+            grid-template-columns: 1fr;
+            border-top: 1px solid var(--line);
         }
-
-        @media (min-width: 560px) {
-            .app-grid {
-                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-                gap: 12px;
+        @media (min-width: 600px) {
+            .directory {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 24px;
             }
         }
 
-        .app-card {
-            position: relative;
+        .row-item {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 11px;
-            min-height: 64px;
-            padding: 13px 14px;
-            border-radius: 18px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            gap: 12px;
+            padding: 15px 6px;
+            border-bottom: 1px solid var(--line);
             cursor: pointer;
-            user-select: none;
-            transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-            animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+            transition: background 0.12s ease, padding-left 0.14s ease;
         }
+        .row-item:hover { background: rgba(22, 22, 20, 0.03); padding-left: 10px; }
+        .row-item.current { background: var(--accent-soft); padding-left: 10px; }
 
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .app-card:hover {
-            background: var(--card-hi);
-            border-color: var(--border-hi);
-            transform: translateY(-2px);
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        }
-        .app-card:active { transform: scale(0.975); }
-
-        .app-card.is-current {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.14));
-            border-color: rgba(56, 189, 248, 0.48);
-            box-shadow: 0 14px 32px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(125, 211, 252, 0.24);
-        }
-
-        .app-card-left {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .app-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: 800;
-            color: #ffffff;
-            flex-shrink: 0;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        }
-
-        .card-title {
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #f1f5f9;
-            letter-spacing: -0.01em;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .app-card.is-current .card-title { color: #ffffff; }
-
-        .card-arrow {
+        .row-idx {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            color: var(--muted);
             width: 24px;
-            height: 24px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-3);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             flex-shrink: 0;
-            transition: color 0.16s ease, transform 0.16s ease, background 0.16s ease;
         }
-        .app-card:hover .card-arrow {
-            color: var(--accent);
-            background: rgba(56, 189, 248, 0.14);
-            transform: translateX(2px);
-        }
-        .card-arrow svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+        .row-item.current .row-idx { color: var(--accent); font-weight: 700; }
+
+        .row-name {
+            flex: 1;
+            min-width: 0;
+            font-size: 14.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .resume-pill {
+        .row-go {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+        .row-item:hover .row-go,
+        .row-item.current .row-go { color: var(--accent); }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 28px 0;
+            color: var(--muted);
+            font-size: 13.5px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .resume {
             position: fixed;
             left: 50%;
             bottom: calc(16px + env(safe-area-inset-bottom));
-            transform: translateX(-50%) translateY(18px);
+            transform: translateX(-50%) translateY(14px);
             z-index: 30;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            max-width: calc(100vw - 28px);
             padding: 10px 16px;
             border-radius: 999px;
-            border: 1px solid var(--border-hi);
-            background: rgba(12, 18, 34, 0.94);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-            color: var(--text-1);
+            border: 1px solid var(--ink);
+            background: var(--ink);
+            color: var(--paper);
             font-family: inherit;
             font-size: 12.5px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
+            max-width: calc(100vw - 32px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.18s ease, transform 0.2s ease;
         }
-        .resume-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-        .resume-name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 180px;
-            color: #7dd3fc;
-        }
+        .resume.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
 
-        .skel-card {
-            height: 64px;
-            border-radius: 18px;
-            background: linear-gradient(110deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.075) 50%, rgba(255,255,255,0.03) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.25s infinite;
-        }
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
-
-        .status-card {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 28px 16px;
-            border-radius: 18px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--text-2);
-            font-size: 13px;
-        }
-
-        .retry-btn {
-            margin-top: 12px;
-            padding: 9px 18px;
-            border-radius: 11px;
-            border: none;
-            background: var(--grad);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .sidebar-backdrop {
+        .backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(3, 6, 14, 0.62);
-            backdrop-filter: blur(7px);
-            -webkit-backdrop-filter: blur(7px);
             z-index: 800;
+            background: rgba(22, 22, 20, 0.36);
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.22s ease, visibility 0.22s ease;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
         }
-        .sidebar-backdrop.active { opacity: 1; visibility: visible; }
+        .backdrop.open { opacity: 1; visibility: visible; }
 
-        .sidebar {
+        .drawer {
             position: fixed;
-            top: calc(10px + env(safe-area-inset-top));
-            bottom: calc(10px + env(safe-area-inset-bottom));
-            left: 10px;
-            width: var(--sidebar-w);
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: min(82vw, 290px);
             z-index: 900;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
             display: flex;
             flex-direction: column;
-            background: var(--panel);
-            backdrop-filter: blur(32px) saturate(175%);
-            -webkit-backdrop-filter: blur(32px) saturate(175%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 24px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            transform: translateX(calc(-100% - 20px));
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-            overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            transform: translateX(-100%);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .sidebar.open { transform: translateX(0); }
+        .drawer.open { transform: translateX(0); }
 
-        .sidebar-header {
+        .drawer-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 14px 12px 10px 15px;
-            border-bottom: 1px solid var(--border);
+            padding: 14px;
+            border-bottom: 1px solid var(--line);
         }
-        .sidebar-title { font-size: 15px; font-weight: 800; }
-        .sidebar-actions { display: flex; align-items: center; gap: 5px; }
-        .sidebar-actions .icon-btn { width: 31px; height: 31px; border-radius: 10px; }
+        .drawer-title { font-size: 14px; font-weight: 700; }
+        .drawer-tools { display: flex; gap: 6px; }
 
-        .web-list {
+        .drawer-list {
             list-style: none;
-            padding: 8px 8px 10px;
             overflow-y: auto;
-            flex-grow: 1;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
+            flex: 1;
+            padding: 6px 14px;
         }
-        .web-list::-webkit-scrollbar { display: none; }
-
-        .web-list li {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 11px;
-            margin-bottom: 4px;
-            border-radius: 13px;
+        .drawer-list li {
+            padding: 11px 4px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13.5px;
+            font-weight: 500;
             cursor: pointer;
-            transition: background 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .web-list li:hover { background: var(--surface); }
-        .web-list li.active {
-            background: var(--accent-soft);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
+        .drawer-list li.active { color: var(--accent); font-weight: 700; }
 
-        .list-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: rgba(148, 163, 184, 0.42);
+        .drawer-foot {
+            padding: 12px 14px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .drawer-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+        }
+        .drawer-meta strong {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .drawer-meta span {
+            font-family: "JetBrains Mono", monospace;
+            color: var(--money);
+            font-weight: 700;
             flex-shrink: 0;
         }
-        .web-list li.active .list-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+        .drawer-links { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        .list-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: #e2e8f0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .web-list li.active .list-name { color: #ffffff; }
-
-        .sidebar-footer {
-            padding: 10px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .user-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            padding: 9px 10px;
-            border-radius: 14px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-        }
-        .user-info { min-width: 0; flex-grow: 1; }
-        .user-name {
-            font-size: 12.5px;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .user-balance {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
-            font-weight: 700;
-            color: var(--ok);
-            margin-top: 2px;
-        }
-
-        .user-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .user-actions .icon-btn { width: 29px; height: 29px; border-radius: 9px; }
-
-        #installAppBtn {
-            display: none;
-            width: 100%;
-            background: var(--grad);
-            color: #ffffff;
-            border: none;
-            padding: 10px 12px;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        #installAppBtn.visible { display: block; }
-
-        .fab-btn {
+        .fab {
             position: fixed;
             top: 0;
             left: 0;
             z-index: 9999;
-            width: 44px;
-            height: 44px;
-            border-radius: 15px;
-            background: rgba(12, 18, 34, 0.85);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid var(--ink);
+            background: var(--ink);
+            color: var(--paper);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 15px;
+            font-weight: 700;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
             cursor: grab;
             touch-action: none;
-            user-select: none;
-            transition: background 0.2s ease, opacity 0.28s ease, border-radius 0.2s ease;
+            transition: opacity 0.22s ease, background 0.16s ease, border-color 0.16s ease;
         }
-        .fab-btn.snapping { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.28s ease, border-radius 0.2s ease; }
-        .fab-btn.idle { opacity: 0.4; }
-        .fab-btn:hover, .fab-btn:active, .fab-btn.is-open { opacity: 1; }
+        .fab.snapping { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+        .fab.idle { opacity: 0.42; }
+        .fab:hover, .fab.open { opacity: 1; }
+        .fab.open { background: var(--accent); border-color: var(--accent); }
 
-        .fab-bar {
-            width: 16px;
-            height: 2px;
-            border-radius: 2px;
-            background: #ffffff;
-            pointer-events: none;
-            transition: transform 0.2s ease, width 0.2s ease;
-        }
-        .fab-bar:last-child { width: 11px; }
-
-        .fab-btn.is-open {
-            border-radius: 50%;
-            border-color: rgba(244, 63, 94, 0.5);
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
-        }
-        .fab-btn.is-open .fab-bar:first-child { transform: translateY(3px) rotate(45deg); width: 14px; }
-        .fab-btn.is-open .fab-bar:last-child { transform: translateY(-3px) rotate(-45deg); width: 14px; }
-
-        .modal-backdrop {
+        .modal-bg {
             position: fixed;
             inset: 0;
             z-index: 10001;
-            background: rgba(3, 6, 14, 0.76);
-            backdrop-filter: blur(9px);
-            -webkit-backdrop-filter: blur(9px);
+            background: rgba(22, 22, 20, 0.45);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
         }
-        .modal-backdrop.open { opacity: 1; visibility: visible; }
+        .modal-bg.open { opacity: 1; visibility: visible; }
 
-        .modal-box {
+        .modal {
             width: 100%;
-            max-width: 320px;
-            padding: 22px 20px 18px;
-            border-radius: 24px;
-            background: var(--panel);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 26px 68px rgba(0, 0, 0, 0.76);
-            text-align: center;
-            transform: scale(0.94);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .modal-backdrop.open .modal-box { transform: scale(1); }
-
-        .modal-title { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; }
-        .modal-desc { font-size: 13px; color: var(--text-2); line-height: 1.45; margin-bottom: 18px; }
-        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .modal-btn {
-            height: 40px;
+            max-width: 310px;
+            padding: 20px;
             border-radius: 12px;
-            border: 1px solid var(--border);
             background: var(--surface);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
+            border: 1px solid var(--line-strong);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
         }
-        .modal-btn.confirm {
-            border: none;
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
-            color: #ffffff;
-        }
+        .modal h2 { font-size: 16px; font-weight: 700; }
+        .modal p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+        .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     </style>
 </head>
 <body>
-
     <div id="mainApp">
-        <div id="topProgress" class="top-progress"></div>
-        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+        <div id="topProgress" class="progress"></div>
+        <div id="sidebarBackdrop" class="backdrop"></div>
 
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-title">Danh mục</div>
-                <div class="sidebar-actions">
-                    <button id="btnHome" class="icon-btn" title="Trang chủ" aria-label="Trang chủ">
+        <aside class="drawer" id="sidebar">
+            <div class="drawer-head">
+                <span class="drawer-title">Danh mục</span>
+                <div class="drawer-tools">
+                    <button id="btnHome" class="btn icon" title="Trang chủ" aria-label="Trang chủ">
                         <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
                     </button>
-                    <button id="btnReload" class="icon-btn" title="Tải lại" aria-label="Tải lại" disabled>
+                    <button id="btnReload" class="btn icon" title="Tải lại" aria-label="Tải lại" disabled>
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     </button>
-                    <button id="refreshSidebarBtn" class="icon-btn" title="Cập nhật" aria-label="Cập nhật">
+                    <button id="refreshSidebarBtn" class="btn icon" title="Cập nhật" aria-label="Cập nhật">
                         <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                     </button>
                 </div>
             </div>
 
-            <ul class="web-list" id="webList"></ul>
+            <ul class="drawer-list" id="webList"></ul>
 
-            <div class="sidebar-footer">
-                <div class="user-bar">
-                    <div class="user-info">
-                        <div class="user-name" id="userName">Người dùng</div>
-                        <div class="user-balance" id="sidebarBalance">0 đ</div>
-                    </div>
-                    <div class="user-actions">
-                        <a href="./password.html" id="sidebarPasswordBtn" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" style="display:none;">
-                            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        </a>
-                        <a href="./admin.html" id="sidebarAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
-                            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </a>
-                        <a href="./thanhtoan.html" class="icon-btn" title="Nạp tiền" aria-label="Nạp tiền">
-                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        </a>
-                        <button id="logoutBtn" class="icon-btn danger" title="Đăng xuất" aria-label="Đăng xuất">
-                            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        </button>
-                    </div>
+            <div class="drawer-foot">
+                <div class="drawer-meta">
+                    <strong id="userName">Người dùng</strong>
+                    <span id="sidebarBalance">0 đ</span>
                 </div>
-                <button id="installAppBtn">Cài Đặt Ứng Dụng</button>
+                <div class="drawer-links">
+                    <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
+                    <a href="./password.html" id="sidebarPasswordBtn" class="btn" style="display:none;">Mật khẩu</a>
+                    <a href="./admin.html" id="sidebarAdminBtn" class="btn" style="display:none;">Quản trị</a>
+                    <button id="logoutBtn" class="btn danger">Thoát</button>
+                </div>
             </div>
         </aside>
 
-        <div id="fabBtn" class="fab-btn" aria-label="Mở menu">
-            <span class="fab-bar"></span>
-            <span class="fab-bar"></span>
-        </div>
+        <button type="button" id="fabBtn" class="fab" aria-label="Mở danh mục">≡</button>
 
-        <main class="content">
-            <section id="homeScreen" class="home-screen">
-                <div class="ambient-bg">
-                    <div class="orb orb-1"></div>
-                    <div class="orb orb-2"></div>
-                </div>
-                <div class="grid-overlay"></div>
-
-                <div class="home-inner" id="homeInner">
-                    <header class="top-bar">
-                        <div class="brand-row" id="brandRow">
-                            <span class="brand-mark">
-                                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                            </span>
-                            <div class="top-user-meta">
-                                <div class="top-user-name" id="headerName">Người dùng</div>
-                                <div class="top-user-money" id="headerBalance">0 đ</div>
-                            </div>
-                        </div>
-                        <div class="header-actions">
-                            <a href="./thanhtoan.html" class="topup-btn" title="Nạp tiền" aria-label="Nạp tiền">
-                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                <span>Nạp tiền</span>
-                            </a>
-                            <a href="./password.html" id="homePasswordBtn" class="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" style="display:none;">
-                                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            </a>
-                            <a href="./admin.html" id="homeAdminBtn" class="icon-btn admin" title="Quản trị" aria-label="Quản trị" style="display:none;">
-                                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </a>
-                            <button id="refreshHomeBtn" class="icon-btn" title="Cập nhật" aria-label="Cập nhật">
-                                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                            </button>
-                        </div>
-                    </header>
-
-                    <div id="welcomeSlot"></div>
-
-                    <div class="grid-scroll">
-                        <div class="app-grid" id="appGrid"></div>
+        <section id="homeScreen" class="home">
+            <div class="wrap">
+                <header class="masthead">
+                    <div class="identity">
+                        <h1 class="user-name" id="headerName">Người dùng</h1>
+                        <div class="balance" id="headerBalance">0 đ</div>
                     </div>
+                    <nav class="actions">
+                        <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
+                        <a href="./password.html" id="homePasswordBtn" class="btn" style="display:none;">Mật khẩu</a>
+                        <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
+                        <button id="refreshHomeBtn" class="btn icon" title="Cập nhật" aria-label="Cập nhật">
+                            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                        </button>
+                    </nav>
+                </header>
+
+                <div class="controls">
+                    <input id="searchAppInput" type="search" class="search" placeholder="Tìm ứng dụng..." autocomplete="off">
+                    <span class="count" id="appCountText">0</span>
                 </div>
 
-                <button type="button" id="resumePill" class="resume-pill">
-                    <span class="live-dot"></span>
-                    <span>Quay lại</span>
-                    <span class="resume-name" id="resumeName"></span>
-                </button>
-            </section>
+                <div class="directory" id="appGrid"></div>
+            </div>
 
-            <iframe
-                id="webFrame"
-                src="about:blank"
-                title="Nội dung"
-                allow="clipboard-read; clipboard-write; display-capture; camera; microphone; geolocation; fullscreen; autoplay; payment">
-            </iframe>
-        </main>
+            <button type="button" id="resumePill" class="resume"></button>
+        </section>
+
+        <iframe
+            id="webFrame"
+            src="about:blank"
+            title="Nội dung"
+            allow="clipboard-read; clipboard-write; display-capture; camera; microphone; geolocation; fullscreen; autoplay; payment">
+        </iframe>
     </div>
 
-    <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-box">
-            <div class="modal-title">Đăng xuất?</div>
-            <div class="modal-desc">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản hiện tại không?</div>
-            <div class="modal-actions">
-                <button type="button" id="cancelLogoutBtn" class="modal-btn">Hủy</button>
-                <button type="button" id="confirmLogoutBtn" class="modal-btn confirm">Đăng xuất</button>
+    <div id="logoutModal" class="modal-bg" role="dialog" aria-modal="true">
+        <div class="modal">
+            <h2>Đăng xuất?</h2>
+            <p>Chỉ xóa dữ liệu phiên và bộ nhớ tạm của ứng dụng này.</p>
+            <div class="modal-row">
+                <button type="button" id="cancelLogoutBtn" class="btn">Hủy</button>
+                <button type="button" id="confirmLogoutBtn" class="btn primary">Đăng xuất</button>
             </div>
         </div>
     </div>
 
-    <script src="./Bot/browser-id.js"></script>
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        (function initCopyGuard() {
-            const editableSelector = 'input, textarea, [contenteditable="true"], .allow-select';
-            const isEditable = (el) => Boolean(el && el.closest && el.closest(editableSelector));
-
-            ["copy", "cut"].forEach((evt) => {
-                document.addEventListener(evt, (e) => {
-                    if (isEditable(e.target)) return;
-                    e.preventDefault();
-                    if (e.clipboardData) e.clipboardData.setData("text/plain", "");
-                }, { capture: true });
-            });
-
-            document.addEventListener("selectstart", (e) => {
-                if (isEditable(e.target)) return;
-                e.preventDefault();
-            }, { capture: true });
-
-            document.addEventListener("contextmenu", (e) => {
-                if (isEditable(e.target)) return;
-                e.preventDefault();
-            }, { capture: true });
-
-            document.addEventListener("keydown", (e) => {
-                if (isEditable(e.target)) return;
-                const key = String(e.key || "").toLowerCase();
-                if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s"].includes(key)) {
-                    e.preventDefault();
-                }
-            }, { capture: true });
-
-            document.addEventListener("selectionchange", () => {
-                if (isEditable(document.activeElement)) return;
-                const sel = window.getSelection && window.getSelection();
-                if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-                    sel.removeAllRanges();
-                }
-            });
-        })();
-
         const SESSION_KEY = window.dongbo?.sessionKey || "user_session";
         const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
         const SELECTED_ITEM_KEY = "selected_home_item";
         const SELECTED_ROW_KEY = "home_selected_row";
 
-        const AVATAR_GRADIENTS = [
-            "linear-gradient(135deg, #38bdf8, #2563eb)",
-            "linear-gradient(135deg, #818cf8, #6366f1)",
-            "linear-gradient(135deg, #34d399, #059669)",
-            "linear-gradient(135deg, #f472b6, #db2777)",
-            "linear-gradient(135deg, #fbbf24, #d97706)",
-            "linear-gradient(135deg, #22d3ee, #0284c7)"
-        ];
-
         const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
         const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
 
-        function readCurrentSession() {
+        function readSession() {
             try {
                 return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
             } catch {
@@ -1025,72 +529,39 @@
             }
         }
 
-        let userSession = readCurrentSession();
+        function syncHeader(sess) {
+            const ok = Boolean(sess && (sess.email || sess.id));
+            const name = sess?.hoTen || "Người dùng";
+            const role = String(sess?.role || "user").trim().toLowerCase();
+            const bal = formatVND(sess?.soDu || 0);
+
+            document.getElementById("headerName").textContent = name;
+            document.getElementById("headerBalance").textContent = bal;
+            document.getElementById("userName").textContent = name;
+            document.getElementById("sidebarBalance").textContent = bal;
+
+            document.getElementById("homePasswordBtn").style.display = ok ? "inline-flex" : "none";
+            document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
+            document.getElementById("homeAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
+            document.getElementById("sidebarAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
+        }
+
+        let userSession = readSession();
         if (!userSession || (!userSession.email && !userSession.id)) {
             window.dongbo?.stop?.();
             window.location.replace("./login.html");
         } else {
-            syncProfileHeader(userSession);
-
-            if (userSession.isNewUser) {
-                const brandRow = document.getElementById("brandRow");
-                const badge = document.createElement("span");
-                badge.className = "new-user-badge";
-                badge.textContent = "Mới";
-                brandRow.appendChild(badge);
-
-                const welcomeSlot = document.getElementById("welcomeSlot");
-                welcomeSlot.innerHTML = `
-                    <div class="welcome-banner" id="welcomeBanner">
-                        <span>Chào mừng <strong>${userSession.hoTen || userSession.email}</strong>! Tài khoản mới của bạn đã sẵn sàng.</span>
-                        <button type="button" class="welcome-close" id="closeWelcomeBtn" aria-label="Đóng">✕</button>
-                    </div>
-                `;
-                document.getElementById("closeWelcomeBtn")?.addEventListener("click", () => {
-                    welcomeSlot.innerHTML = "";
-                });
-                setTimeout(() => {
-                    welcomeSlot.innerHTML = "";
-                }, 6000);
-
-                delete userSession.isNewUser;
-                localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
-            }
-        }
-
-        function syncProfileHeader(sess) {
-            const isLoggedIn = Boolean(sess && (sess.email || sess.id));
-            const name = sess?.hoTen || "Người dùng";
-            const role = String(sess?.role || "user").trim();
-            const balanceText = formatVND(sess?.soDu || 0);
-
-            document.getElementById("headerName").textContent = name;
-            document.getElementById("headerBalance").textContent = balanceText;
-            document.getElementById("userName").textContent = name;
-            document.getElementById("sidebarBalance").textContent = balanceText;
-
-            const showPw = isLoggedIn ? "inline-flex" : "none";
-            document.getElementById("homePasswordBtn").style.display = showPw;
-            document.getElementById("sidebarPasswordBtn").style.display = showPw;
-
-            const isAdmin = isLoggedIn && role.toLowerCase() === "admin";
-            document.getElementById("homeAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
-            document.getElementById("sidebarAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+            syncHeader(userSession);
         }
 
         const logoutModal = document.getElementById("logoutModal");
-        const openLogoutModal = () => logoutModal.classList.add("open");
-        const closeLogoutModal = () => logoutModal.classList.remove("open");
-
-        document.getElementById("logoutBtn").addEventListener("click", openLogoutModal);
-        document.getElementById("cancelLogoutBtn").addEventListener("click", closeLogoutModal);
+        document.getElementById("logoutBtn").addEventListener("click", () => logoutModal.classList.add("open"));
+        document.getElementById("cancelLogoutBtn").addEventListener("click", () => logoutModal.classList.remove("open"));
         logoutModal.addEventListener("click", (e) => {
-            if (e.target === logoutModal) closeLogoutModal();
+            if (e.target === logoutModal) logoutModal.classList.remove("open");
         });
         document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
-            window.dongbo?.forceLogoutAndClear?.("");
-            localStorage.removeItem(SESSION_KEY);
-            window.location.replace("./login.html");
+            window.dongbo?.forceLogoutAndClear?.("./login.html");
         });
 
         if ("serviceWorker" in navigator) {
@@ -1099,109 +570,142 @@
             });
         }
 
-        let deferredPrompt;
-        const installBtn = document.getElementById("installAppBtn");
-        window.addEventListener("beforeinstallprompt", (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.classList.add("visible");
-        });
-        installBtn.addEventListener("click", async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            installBtn.classList.remove("visible");
-        });
-        window.addEventListener("appinstalled", () => installBtn.classList.remove("visible"));
-
         const fabBtn = document.getElementById("fabBtn");
         const sidebar = document.getElementById("sidebar");
         const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-
-        const FAB_SIZE = 44, MARGIN = 10;
-        let isDragging = false, hasMoved = false;
-        let startClientX = 0, startClientY = 0, startPosX = 0, startPosY = 0;
+        const FAB_SIZE = 42, MARGIN = 12;
+        let dragging = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, idleTimer = null;
         let posX = window.innerWidth - FAB_SIZE - MARGIN;
-        let posY = Math.round(window.innerHeight * 0.76);
-        let idleTimer = null;
+        let posY = Math.round(window.innerHeight * 0.78);
 
-        function clampPosition(x, y) {
-            return {
-                x: Math.min(Math.max(MARGIN, x), Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN)),
-                y: Math.min(Math.max(MARGIN, y), Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN))
-            };
-        }
-
-        function applyFabPosition(x, y, snap = false) {
+        function placeFab(x, y, snap = false) {
             fabBtn.classList.toggle("snapping", snap);
-            const c = clampPosition(x, y);
-            posX = c.x; posY = c.y;
+            posX = Math.min(Math.max(MARGIN, x), Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN));
+            posY = Math.min(Math.max(MARGIN, y), Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN));
             fabBtn.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
         }
 
-        function resetIdleTimer() {
+        function bumpIdle() {
             fabBtn.classList.remove("idle");
             clearTimeout(idleTimer);
             idleTimer = setTimeout(() => {
-                if (!sidebar.classList.contains("open") && !isDragging) fabBtn.classList.add("idle");
-            }, 2400);
+                if (!sidebar.classList.contains("open") && !dragging) fabBtn.classList.add("idle");
+            }, 2200);
         }
 
-        applyFabPosition(posX, posY, false);
-        resetIdleTimer();
+        placeFab(posX, posY);
+        bumpIdle();
 
-        const getPoint = (e) => (e.touches ? e.touches[0] : e);
-
-        function onDragStart(e) {
-            const pt = getPoint(e);
-            isDragging = true; hasMoved = false;
-            startClientX = pt.clientX; startClientY = pt.clientY;
-            startPosX = posX; startPosY = posY;
+        const ptOf = (e) => (e.touches ? e.touches[0] : e);
+        const dragStart = (e) => {
+            const p = ptOf(e);
+            dragging = true;
+            moved = false;
+            sx = p.clientX;
+            sy = p.clientY;
+            px0 = posX;
+            py0 = posY;
             fabBtn.classList.remove("snapping");
-            resetIdleTimer();
-        }
-        function onDragMove(e) {
-            if (!isDragging) return;
+            bumpIdle();
+        };
+        const dragMove = (e) => {
+            if (!dragging) return;
             e.preventDefault();
-            const pt = getPoint(e);
-            const dx = pt.clientX - startClientX, dy = pt.clientY - startClientY;
-            if (Math.abs(dx) + Math.abs(dy) > 6) hasMoved = true;
-            applyFabPosition(startPosX + dx, startPosY + dy, false);
-        }
-        function onDragEnd() {
-            if (!isDragging) return;
-            isDragging = false;
-            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
-            applyFabPosition(snapX, posY, true);
-            resetIdleTimer();
-        }
+            const p = ptOf(e);
+            const dx = p.clientX - sx, dy = p.clientY - sy;
+            if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+            placeFab(px0 + dx, py0 + dy);
+        };
+        const dragEnd = () => {
+            if (!dragging) return;
+            dragging = false;
+            const edgeX = posX + FAB_SIZE / 2 < window.innerWidth / 2 ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
+            placeFab(edgeX, posY, true);
+            bumpIdle();
+        };
 
-        fabBtn.addEventListener("touchstart", onDragStart, { passive: false });
-        fabBtn.addEventListener("touchmove", onDragMove, { passive: false });
-        fabBtn.addEventListener("touchend", onDragEnd, { passive: false });
-        fabBtn.addEventListener("mousedown", onDragStart);
-        document.addEventListener("mousemove", onDragMove);
-        document.addEventListener("mouseup", onDragEnd);
+        fabBtn.addEventListener("touchstart", dragStart, { passive: false });
+        fabBtn.addEventListener("touchmove", dragMove, { passive: false });
+        fabBtn.addEventListener("touchend", dragEnd, { passive: false });
+        fabBtn.addEventListener("mousedown", dragStart);
+        document.addEventListener("mousemove", dragMove);
+        document.addEventListener("mouseup", dragEnd);
         window.addEventListener("resize", () => {
-            const snapX = (posX + FAB_SIZE / 2 < window.innerWidth / 2) ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
-            applyFabPosition(snapX, posY, false);
+            const edgeX = posX + FAB_SIZE / 2 < window.innerWidth / 2 ? MARGIN : window.innerWidth - FAB_SIZE - MARGIN;
+            placeFab(edgeX, posY);
         });
 
         const homeScreen = document.getElementById("homeScreen");
         const iframe = document.getElementById("webFrame");
         const topProgress = document.getElementById("topProgress");
-        const btnHome = document.getElementById("btnHome");
         const btnReload = document.getElementById("btnReload");
         const resumePill = document.getElementById("resumePill");
-        const resumeName = document.getElementById("resumeName");
+        const appGrid = document.getElementById("appGrid");
+        const webList = document.getElementById("webList");
+        const searchInput = document.getElementById("searchAppInput");
+        const appCountText = document.getElementById("appCountText");
+        const refreshHomeBtn = document.getElementById("refreshHomeBtn");
+        const refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
 
         let allApps = [];
+        let query = "";
         let activeUrl = null;
         let activeName = "Trang chủ";
-        let lastRenderSig = "";
 
-        function updateHomeQueryRow(rowVal) {
+        function setDrawer(open) {
+            sidebar.classList.toggle("open", open);
+            sidebarBackdrop.classList.toggle("open", open);
+            fabBtn.classList.toggle("open", open);
+            fabBtn.textContent = open ? "×" : "≡";
+            bumpIdle();
+        }
+
+        fabBtn.addEventListener("click", () => {
+            if (moved) { moved = false; return; }
+            setDrawer(!sidebar.classList.contains("open"));
+        });
+        sidebarBackdrop.addEventListener("click", () => setDrawer(false));
+
+        document.getElementById("btnHome").addEventListener("click", () => {
+            homeScreen.classList.remove("hidden");
+            document.title = "Trang chủ";
+            if (activeUrl) {
+                resumePill.textContent = `Quay lại · ${activeName}`;
+                resumePill.classList.add("show");
+            }
+            setDrawer(false);
+            refreshNow();
+        });
+
+        resumePill.addEventListener("click", () => {
+            if (!activeUrl) return;
+            homeScreen.classList.add("hidden");
+            document.title = activeName;
+        });
+
+        btnReload.addEventListener("click", () => {
+            if (!activeUrl) return;
+            setDrawer(false);
+            topProgress.className = "progress loading";
+            homeScreen.classList.add("hidden");
+            iframe.src = "about:blank";
+            requestAnimationFrame(() => { iframe.src = activeUrl; });
+        });
+
+        searchInput.addEventListener("input", () => {
+            query = searchInput.value || "";
+            renderApps(allApps);
+        });
+
+        function hasPermission(colC) {
+            const role = String(userSession?.role || "user").trim().toLowerCase();
+            if (role === "admin") return true;
+            const raw = String(colC || "").trim().toLowerCase();
+            if (!raw || raw === "all") return true;
+            return raw.split(",").map((r) => r.trim()).includes(role);
+        }
+
+        function setRowParam(rowVal) {
             try {
                 const u = new URL(window.location.href);
                 if (rowVal !== undefined && rowVal !== null && String(rowVal).trim() !== "") {
@@ -1213,252 +717,160 @@
             } catch {}
         }
 
-        function toggleSidebar(forceClose = false) {
-            if (forceClose) sidebar.classList.remove("open");
-            else sidebar.classList.toggle("open");
-            const isOpen = sidebar.classList.contains("open");
-            sidebarBackdrop.classList.toggle("active", isOpen);
-            fabBtn.classList.toggle("is-open", isOpen);
-            resetIdleTimer();
-        }
-
-        fabBtn.addEventListener("click", () => {
-            if (hasMoved) { hasMoved = false; return; }
-            toggleSidebar();
-        });
-        sidebarBackdrop.addEventListener("click", () => toggleSidebar(true));
-
-        btnHome.addEventListener("click", () => {
-            homeScreen.classList.remove("hidden");
-            document.title = "Trang chủ";
-            if (activeUrl) {
-                resumeName.textContent = activeName;
-                resumePill.classList.add("show");
-            }
-            toggleSidebar(true);
-            handleInstantUpdate();
-        });
-
-        resumePill.addEventListener("click", () => {
-            if (!activeUrl) return;
-            homeScreen.classList.add("hidden");
-            document.title = activeName;
-        });
-
-        btnReload.addEventListener("click", () => {
-            if (!activeUrl) return;
-            toggleSidebar(true);
-            topProgress.className = "top-progress loading";
-            homeScreen.classList.add("hidden");
-            iframe.src = "about:blank";
-            requestAnimationFrame(() => { iframe.src = activeUrl; });
-        });
-
-        const appGrid = document.getElementById("appGrid");
-        const webList = document.getElementById("webList");
-        const refreshHomeBtn = document.getElementById("refreshHomeBtn");
-        const refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
-
-        function hasPermission(colC) {
-            const userRole = (userSession?.role || "user").toString().trim().toLowerCase();
-            if (userRole === "admin") return true;
-
-            const raw = (colC || "").toString().trim().toLowerCase();
-            if (!raw || raw === "all") return true;
-
-            const allowedRoles = raw.split(",").map(r => r.trim()).filter(Boolean);
-            return allowedRoles.includes(userRole);
-        }
-
-        function showSkeleton() {
-            appGrid.innerHTML = Array.from({ length: 6 }, () => `<div class="skel-card"></div>`).join("");
-        }
-
-        function getGradientForName(name) {
-            let hash = 0;
-            for (let i = 0; i < name.length; i++) {
-                hash = name.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
-        }
-
-        function renderApps(apps, { force = false } = {}) {
-            const sig = JSON.stringify({ activeUrl, apps });
-            if (!force && sig === lastRenderSig) return;
-            lastRenderSig = sig;
-
-            if (!apps.length) {
-                appGrid.innerHTML = `<div class="status-card">Chưa có ứng dụng nào được cấp quyền.</div>`;
-            } else {
-                const gridFrag = document.createDocumentFragment();
-                apps.forEach((app, i) => {
-                    const card = document.createElement("div");
-                    card.className = "app-card" + (activeUrl === app.url ? " is-current" : "");
-                    card.style.animationDelay = `${Math.min(i * 18, 150)}ms`;
-
-                    const initial = (app.name.trim()[0] || "A").toUpperCase();
-                    card.innerHTML = `
-                        <div class="app-card-left">
-                            <span class="app-avatar" style="background:${getGradientForName(app.name)};">${initial}</span>
-                            <span class="card-title"></span>
-                        </div>
-                        <span class="card-arrow" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-                        </span>
-                    `;
-                    card.querySelector(".card-title").textContent = app.name;
-                    card.addEventListener("click", () => openApp(app));
-                    gridFrag.appendChild(card);
-                });
-                appGrid.replaceChildren(gridFrag);
-            }
-
-            if (!apps.length) {
-                webList.innerHTML = `<li style="justify-content:center;color:var(--text-3);font-size:12.5px;pointer-events:none;padding:18px 0;">Trống</li>`;
-            } else {
-                const listFrag = document.createDocumentFragment();
-                apps.forEach((app) => {
-                    const li = document.createElement("li");
-                    if (activeUrl === app.url) li.classList.add("active");
-                    li.innerHTML = `<span class="list-dot"></span><span class="list-name"></span>`;
-                    li.querySelector(".list-name").textContent = app.name;
-                    li.addEventListener("click", () => {
-                        toggleSidebar(true);
-                        openApp(app);
-                    });
-                    listFrag.appendChild(li);
-                });
-                webList.replaceChildren(listFrag);
-            }
-        }
-
-        function openApp(app, { keepHomeScreen = false } = {}) {
-            const cleanUrl = String(app.url || "").trim();
-            if (!cleanUrl) return;
-
-            const savedPayload = app.record || {
-                row: app.row,
-                A: app.name,
-                B: cleanUrl,
-                C: app.role || "user"
-            };
-            localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(savedPayload));
+        function openApp(app) {
+            const url = String(app.url || "").trim();
+            if (!url) return;
+            localStorage.setItem(SELECTED_ITEM_KEY, JSON.stringify(app.record));
             localStorage.setItem(SELECTED_ROW_KEY, String(app.row ?? ""));
-            updateHomeQueryRow(app.row);
+            setRowParam(app.row);
 
-            activeUrl = cleanUrl;
+            activeUrl = url;
             activeName = app.name;
             document.title = app.name;
             btnReload.disabled = false;
-
-            if (!keepHomeScreen) {
-                resumePill.classList.remove("show");
-                topProgress.className = "top-progress loading";
-                homeScreen.classList.add("hidden");
-            }
-            iframe.src = cleanUrl;
-            renderApps(allApps, { force: true });
+            resumePill.classList.remove("show");
+            topProgress.className = "progress loading";
+            homeScreen.classList.add("hidden");
+            iframe.src = url;
+            renderApps(allApps);
         }
 
         iframe.addEventListener("load", () => {
             if (iframe.src && iframe.src !== "about:blank") {
-                topProgress.className = "top-progress done";
-                setTimeout(() => { topProgress.className = "top-progress"; }, 320);
+                topProgress.className = "progress done";
+                setTimeout(() => { topProgress.className = "progress"; }, 280);
             }
         });
 
-        function setLoadingState(loading) {
-            refreshHomeBtn.classList.toggle("spinning", loading);
-            refreshSidebarBtn.classList.toggle("spinning", loading);
+        function showEmpty(text, retry = false) {
+            appGrid.innerHTML = "";
+            const box = document.createElement("div");
+            box.className = "empty";
+            const msg = document.createElement("div");
+            msg.textContent = text;
+            box.appendChild(msg);
+            if (retry) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn primary";
+                btn.textContent = "Thử lại";
+                btn.addEventListener("click", refreshNow);
+                box.appendChild(btn);
+            }
+            appGrid.appendChild(box);
         }
 
-        function applyThreeSheetsState(state, { forceRender = false } = {}) {
+        function renderApps(apps) {
+            const q = query.trim().toLowerCase();
+            const list = q ? apps.filter((a) => a.name.toLowerCase().includes(q)) : apps;
+            appCountText.textContent = q ? `${list.length}/${apps.length}` : `${apps.length}`;
+
+            if (!list.length) {
+                showEmpty(q ? `Không có mục nào khớp "${query.trim()}".` : "Chưa có ứng dụng được cấp quyền.");
+            } else {
+                const frag = document.createDocumentFragment();
+                list.forEach((app, i) => {
+                    const row = document.createElement("div");
+                    row.className = "row-item" + (activeUrl === app.url ? " current" : "");
+
+                    const idx = document.createElement("span");
+                    idx.className = "row-idx";
+                    idx.textContent = String(i + 1).padStart(2, "0");
+
+                    const name = document.createElement("span");
+                    name.className = "row-name";
+                    name.textContent = app.name;
+
+                    const go = document.createElement("span");
+                    go.className = "row-go";
+                    go.textContent = "↗";
+
+                    row.append(idx, name, go);
+                    row.addEventListener("click", () => openApp(app));
+                    frag.appendChild(row);
+                });
+                appGrid.replaceChildren(frag);
+            }
+
+            const navFrag = document.createDocumentFragment();
+            apps.forEach((app) => {
+                const li = document.createElement("li");
+                if (activeUrl === app.url) li.className = "active";
+                li.textContent = app.name;
+                li.addEventListener("click", () => {
+                    setDrawer(false);
+                    openApp(app);
+                });
+                navFrag.appendChild(li);
+            });
+            webList.replaceChildren(navFrag);
+        }
+
+        function applyState(state) {
             if (!state) return;
 
-            if (Array.isArray(state.taiKhoan) && userSession?.email) {
-                const me = state.taiKhoan.find(
-                    r => String(r.C || "").trim().toLowerCase() === String(userSession.email || "").trim().toLowerCase()
+            const accounts = Array.isArray(state.taiKhoan)
+                ? state.taiKhoan
+                : (Array.isArray(state.tai_khoan) ? state.tai_khoan : null);
+
+            if (accounts && userSession?.email) {
+                const me = accounts.find(
+                    (r) => String(r?.C || "").trim().toLowerCase() === String(userSession.email).trim().toLowerCase()
                 );
                 if (me) {
-                    const newBalance = parseNum(me.G);
-                    const nextRole = me.F || userSession.role || "user";
-                    const nextName = me.E || userSession.hoTen;
-                    const nextId = me.A || userSession.id;
-
-                    if (
-                        newBalance !== userSession.soDu ||
-                        nextRole !== userSession.role ||
-                        nextName !== userSession.hoTen ||
-                        nextId !== userSession.id
-                    ) {
-                        userSession = {
-                            ...userSession,
-                            row: me.row ?? me._row ?? userSession.row ?? null,
-                            id: nextId,
-                            soDu: newBalance,
-                            role: nextRole,
-                            hoTen: nextName
-                        };
-                        localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
-                        syncProfileHeader(userSession);
-                    }
+                    userSession = {
+                        ...userSession,
+                        row: me.row ?? me._row ?? userSession.row ?? null,
+                        id: me.A || userSession.id,
+                        soDu: parseNum(me.G),
+                        role: me.F || userSession.role || "user",
+                        hoTen: me.E || userSession.hoTen
+                    };
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(userSession));
+                    syncHeader(userSession);
                 }
             }
 
-            if (Array.isArray(state.home)) {
-                const freshApps = [];
-                for (let i = 0; i < state.home.length; i++) {
-                    const rowItem = state.home[i] || {};
-                    const name = (rowItem.A || "").toString().trim();
-                    const url = (rowItem.B || "").toString().trim();
-                    const role = (rowItem.C || "").toString().trim();
-                    const rowNum = Number(rowItem.row ?? rowItem._row ?? (i + 2));
+            const homeRows = Array.isArray(state.home)
+                ? state.home
+                : (Array.isArray(state.Home) ? state.Home : null);
+
+            if (homeRows) {
+                allApps = homeRows.reduce((acc, item, i) => {
+                    const name = String(item?.A || "").trim();
+                    const url = String(item?.B || "").trim();
+                    const role = String(item?.C || "").trim();
+                    const rowNum = Number(item?.row ?? item?._row ?? (i + 2));
                     const finalRow = Number.isFinite(rowNum) ? rowNum : (i + 2);
 
-                    if (!name || !url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./"))) continue;
-                    if (!hasPermission(role)) continue;
+                    if (!name || !url) return acc;
+                    if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./")) return acc;
+                    if (!hasPermission(role)) return acc;
 
-                    const record = {
-                        row: finalRow,
-                        A: name,
-                        B: url,
-                        C: role || "user"
-                    };
-                    Object.keys(rowItem).forEach((k) => {
-                        if (k !== "row" && k !== "_row" && !(k in record)) {
-                            record[k] = rowItem[k];
-                        }
-                    });
+                    const record = { ...item, row: finalRow, A: name, B: url, C: role || "user" };
+                    acc.push({ name, url, role: role || "user", row: finalRow, record });
+                    return acc;
+                }, []);
 
-                    freshApps.push({
-                        name,
-                        url,
-                        role: role || "user",
-                        row: finalRow,
-                        record
-                    });
-                }
-
-                allApps = freshApps;
-                renderApps(allApps, { force: forceRender });
+                renderApps(allApps);
 
                 const queryRow = new URLSearchParams(window.location.search).get("row");
                 if (queryRow && !activeUrl) {
-                    const matched = allApps.find(a => String(a.row) === String(queryRow));
-                    if (matched) {
-                        openApp(matched, { keepHomeScreen: false });
-                    }
+                    const matched = allApps.find((a) => String(a.row) === String(queryRow));
+                    if (matched) openApp(matched);
                 }
             }
         }
 
-        async function handleInstantUpdate() {
-            setLoadingState(true);
-            if (!allApps.length) showSkeleton();
+        function setSpin(on) {
+            refreshHomeBtn.classList.toggle("spinning", on);
+            refreshSidebarBtn.classList.toggle("spinning", on);
+        }
 
+        async function refreshNow() {
+            setSpin(true);
             const cached = window.dongbo?.getCachedData?.();
-            if (cached) applyThreeSheetsState(cached, { forceRender: true });
-
+            if (cached) applyState(cached);
             try {
                 if (typeof window.dongbo?.forceSyncNow === "function") {
                     await window.dongbo.forceSyncNow();
@@ -1466,36 +878,19 @@
                     await window.dongbo?.syncImmediate?.();
                 }
             } catch (err) {
-                if (!allApps.length) {
-                    appGrid.innerHTML = `
-                        <div class="status-card">
-                            <div style="color:#fb7185;font-weight:700;margin-bottom:4px;">Không thể cập nhật dữ liệu</div>
-                            <div>${err.message || "Kiểm tra lại kết nối mạng và bấm cập nhật lại."}</div>
-                            <button type="button" class="retry-btn" id="retryLoadBtn">Cập nhật ngay</button>
-                        </div>
-                    `;
-                    document.getElementById("retryLoadBtn")?.addEventListener("click", handleInstantUpdate);
-                }
+                if (!allApps.length) showEmpty(err?.message || "Không cập nhật được dữ liệu.", true);
             } finally {
-                setLoadingState(false);
+                setSpin(false);
             }
         }
 
-        refreshHomeBtn.addEventListener("click", handleInstantUpdate);
-        refreshSidebarBtn.addEventListener("click", handleInstantUpdate);
+        refreshHomeBtn.addEventListener("click", refreshNow);
+        refreshSidebarBtn.addEventListener("click", refreshNow);
 
         if (userSession && (userSession.email || userSession.id)) {
             const cached = window.dongbo?.getCachedData?.();
-            if (cached) {
-                applyThreeSheetsState(cached, { forceRender: true });
-            } else {
-                showSkeleton();
-            }
-
-            window.dongbo?.subscribe?.((bundle) => {
-                applyThreeSheetsState(bundle, { forceRender: false });
-            });
-
+            if (cached) applyState(cached);
+            window.dongbo?.subscribe?.(applyState);
             window.dongbo?.start?.({ sheets: SHEET_NAMES, immediate: true });
         }
     </script>
