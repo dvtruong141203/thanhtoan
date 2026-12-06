@@ -21,7 +21,7 @@
             --bg: #07090f;
             --surface: #0e1320;
             --surface-2: #151c30;
-            --surface-glass: rgba(14, 19, 32, 0.88);
+            --surface-glass: rgba(14, 19, 32, 0.9);
             --ink: #f4f7fb;
             --muted: #8b95ad;
             --line: rgba(148, 163, 184, 0.16);
@@ -288,9 +288,7 @@
             -ms-flex-negative: 0;
             flex-shrink: 0;
         }
-        .list-row.current .list-dot {
-            background-color: #38bdf8;
-        }
+        .list-row.current .list-dot { background-color: #38bdf8; }
 
         .list-title {
             font-size: 14px;
@@ -634,8 +632,8 @@
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        const APP_CONFIG = Object.freeze({
-            sessionKey: window.dongbo?.sessionKey || "user_session",
+        var APP_CONFIG = {
+            sessionKey: (window.dongbo && window.dongbo.sessionKey) || "user_session",
             sheets: ["TaiKhoan", "Thanh toán", "Home"],
             selectedItemKey: "selected_home_item",
             selectedRowKey: "home_selected_row",
@@ -644,24 +642,38 @@
             fabSize: 42,
             fabMargin: 12,
             fabIdleMs: 2200
-        });
+        };
 
-        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+        function formatVND(n) {
+            var num = Number(n);
+            return (isFinite(num) ? num : 0).toLocaleString("vi-VN") + " đ";
+        }
+
+        function parseNum(v) {
+            var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+            return isFinite(num) ? num : 0;
+        }
 
         function readSession() {
             try {
-                return JSON.parse(localStorage.getItem(APP_CONFIG.sessionKey) || "null");
-            } catch {
+                var raw = localStorage.getItem(APP_CONFIG.sessionKey);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
                 return null;
             }
         }
 
+        function writeSession(val) {
+            try {
+                localStorage.setItem(APP_CONFIG.sessionKey, JSON.stringify(val));
+            } catch (e) {}
+        }
+
         function syncHeader(sess) {
-            const ok = Boolean(sess && (sess.email || sess.id));
-            const name = sess?.hoTen || "Người dùng";
-            const role = String(sess?.role || "user").trim().toLowerCase();
-            const bal = formatVND(sess?.soDu || 0);
+            var ok = Boolean(sess && (sess.email || sess.id));
+            var name = (sess && sess.hoTen) || "Người dùng";
+            var role = String((sess && sess.role) || "user").trim().toLowerCase();
+            var bal = formatVND((sess && sess.soDu) || 0);
 
             document.getElementById("headerName").textContent = name;
             document.getElementById("headerBalance").textContent = bal;
@@ -674,59 +686,72 @@
             document.getElementById("sidebarAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
         }
 
-        let userSession = readSession();
+        var userSession = readSession();
         if (!userSession || (!userSession.email && !userSession.id)) {
-            window.dongbo?.stop?.();
-            window.location.replace(APP_CONFIG.loginUrl);
+            if (window.dongbo && typeof window.dongbo.stop === "function") window.dongbo.stop();
+            try { window.location.replace(APP_CONFIG.loginUrl); } catch (e) { window.location.href = APP_CONFIG.loginUrl; }
         } else {
             syncHeader(userSession);
         }
 
-        const logoutModal = document.getElementById("logoutModal");
-        document.getElementById("logoutBtn").addEventListener("click", () => logoutModal.classList.add("open"));
-        document.getElementById("cancelLogoutBtn").addEventListener("click", () => logoutModal.classList.remove("open"));
-        logoutModal.addEventListener("click", (e) => {
+        var logoutModal = document.getElementById("logoutModal");
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+            logoutModal.classList.add("open");
+        });
+        document.getElementById("cancelLogoutBtn").addEventListener("click", function () {
+            logoutModal.classList.remove("open");
+        });
+        logoutModal.addEventListener("click", function (e) {
             if (e.target === logoutModal) logoutModal.classList.remove("open");
         });
-        document.getElementById("confirmLogoutBtn").addEventListener("click", () => {
-            window.dongbo?.forceLogoutAndClear?.(APP_CONFIG.loginUrl);
+        document.getElementById("confirmLogoutBtn").addEventListener("click", function () {
+            if (window.dongbo && typeof window.dongbo.forceLogoutAndClear === "function") {
+                window.dongbo.forceLogoutAndClear(APP_CONFIG.loginUrl);
+            } else {
+                try { localStorage.removeItem(APP_CONFIG.sessionKey); } catch (e) {}
+                try { window.location.replace(APP_CONFIG.loginUrl); } catch (e) { window.location.href = APP_CONFIG.loginUrl; }
+            }
         });
 
         if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(() => {});
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(function () {});
             });
         }
 
-        const fabBtn = document.getElementById("fabBtn");
-        const sidebar = document.getElementById("sidebar");
-        const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-        const { fabSize, fabMargin, fabIdleMs } = APP_CONFIG;
-        let dragging = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, idleTimer = null;
-        let posX = window.innerWidth - fabSize - fabMargin;
-        let posY = Math.round(window.innerHeight * 0.78);
+        var fabBtn = document.getElementById("fabBtn");
+        var sidebar = document.getElementById("sidebar");
+        var sidebarBackdrop = document.getElementById("sidebarBackdrop");
+        var fabSize = APP_CONFIG.fabSize;
+        var fabMargin = APP_CONFIG.fabMargin;
+        var fabIdleMs = APP_CONFIG.fabIdleMs;
+        var dragging = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, idleTimer = null;
+        var posX = Math.max(fabMargin, window.innerWidth - fabSize - fabMargin);
+        var posY = Math.round(window.innerHeight * 0.78);
 
-        function placeFab(x, y, snap = false) {
-            fabBtn.classList.toggle("snapping", snap);
+        function placeFab(x, y, snap) {
+            fabBtn.classList.toggle("snapping", Boolean(snap));
             posX = Math.min(Math.max(fabMargin, x), Math.max(fabMargin, window.innerWidth - fabSize - fabMargin));
             posY = Math.min(Math.max(fabMargin, y), Math.max(fabMargin, window.innerHeight - fabSize - fabMargin));
-            fabBtn.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
+            fabBtn.style.transform = "translate3d(" + posX + "px, " + posY + "px, 0)";
         }
 
         function bumpIdle() {
             fabBtn.classList.remove("idle");
             clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => {
+            idleTimer = setTimeout(function () {
                 if (!sidebar.classList.contains("open") && !dragging) fabBtn.classList.add("idle");
             }, fabIdleMs);
         }
 
-        placeFab(posX, posY);
+        placeFab(posX, posY, false);
         bumpIdle();
 
-        const ptOf = (e) => (e.touches && e.touches[0] ? e.touches[0] : e);
-        const dragStart = (e) => {
-            const p = ptOf(e);
+        function ptOf(e) {
+            return e.touches && e.touches[0] ? e.touches[0] : e;
+        }
+        function dragStart(e) {
+            var p = ptOf(e);
             dragging = true;
             moved = false;
             sx = p.clientX;
@@ -735,24 +760,24 @@
             py0 = posY;
             fabBtn.classList.remove("snapping");
             bumpIdle();
-        };
-        const dragMove = (e) => {
+        }
+        function dragMove(e) {
             if (!dragging) return;
             if (e.cancelable) e.preventDefault();
-            const p = ptOf(e);
-            const dx = p.clientX - sx, dy = p.clientY - sy;
+            var p = ptOf(e);
+            var dx = p.clientX - sx, dy = p.clientY - sy;
             if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-            placeFab(px0 + dx, py0 + dy);
-        };
-        const dragEnd = () => {
+            placeFab(px0 + dx, py0 + dy, false);
+        }
+        function dragEnd() {
             if (!dragging) return;
             dragging = false;
-            const edgeX = posX + fabSize / 2 < window.innerWidth / 2
+            var edgeX = posX + fabSize / 2 < window.innerWidth / 2
                 ? fabMargin
                 : window.innerWidth - fabSize - fabMargin;
             placeFab(edgeX, posY, true);
             bumpIdle();
-        };
+        }
 
         fabBtn.addEventListener("touchstart", dragStart, { passive: true });
         fabBtn.addEventListener("touchmove", dragMove, { passive: false });
@@ -760,26 +785,26 @@
         fabBtn.addEventListener("mousedown", dragStart);
         document.addEventListener("mousemove", dragMove);
         document.addEventListener("mouseup", dragEnd);
-        window.addEventListener("resize", () => {
-            const edgeX = posX + fabSize / 2 < window.innerWidth / 2
+        window.addEventListener("resize", function () {
+            var edgeX = posX + fabSize / 2 < window.innerWidth / 2
                 ? fabMargin
                 : window.innerWidth - fabSize - fabMargin;
-            placeFab(edgeX, posY);
+            placeFab(edgeX, posY, false);
         });
 
-        const homeScreen = document.getElementById("homeScreen");
-        const iframe = document.getElementById("webFrame");
-        const topProgress = document.getElementById("topProgress");
-        const btnReload = document.getElementById("btnReload");
-        const resumePill = document.getElementById("resumePill");
-        const appGrid = document.getElementById("appGrid");
-        const webList = document.getElementById("webList");
-        const refreshHomeBtn = document.getElementById("refreshHomeBtn");
-        const refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
+        var homeScreen = document.getElementById("homeScreen");
+        var iframe = document.getElementById("webFrame");
+        var topProgress = document.getElementById("topProgress");
+        var btnReload = document.getElementById("btnReload");
+        var resumePill = document.getElementById("resumePill");
+        var appGrid = document.getElementById("appGrid");
+        var webList = document.getElementById("webList");
+        var refreshHomeBtn = document.getElementById("refreshHomeBtn");
+        var refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
 
-        let allApps = [];
-        let activeUrl = null;
-        let activeName = APP_CONFIG.homeTitle;
+        var allApps = [];
+        var activeUrl = null;
+        var activeName = APP_CONFIG.homeTitle;
 
         function setDrawer(open) {
             sidebar.classList.toggle("open", open);
@@ -789,63 +814,76 @@
             bumpIdle();
         }
 
-        fabBtn.addEventListener("click", () => {
+        fabBtn.addEventListener("click", function () {
             if (moved) { moved = false; return; }
             setDrawer(!sidebar.classList.contains("open"));
         });
-        sidebarBackdrop.addEventListener("click", () => setDrawer(false));
+        sidebarBackdrop.addEventListener("click", function () {
+            setDrawer(false);
+        });
 
-        document.getElementById("btnHome").addEventListener("click", () => {
+        document.getElementById("btnHome").addEventListener("click", function () {
             homeScreen.classList.remove("hidden");
             document.title = APP_CONFIG.homeTitle;
             if (activeUrl) {
-                resumePill.textContent = `Quay lại · ${activeName}`;
+                resumePill.textContent = "Quay lại · " + activeName;
                 resumePill.classList.add("show");
             }
             setDrawer(false);
             refreshNow();
         });
 
-        resumePill.addEventListener("click", () => {
+        resumePill.addEventListener("click", function () {
             if (!activeUrl) return;
             homeScreen.classList.add("hidden");
             document.title = activeName;
         });
 
-        btnReload.addEventListener("click", () => {
+        btnReload.addEventListener("click", function () {
             if (!activeUrl) return;
             setDrawer(false);
             topProgress.className = "progress loading";
             homeScreen.classList.add("hidden");
             iframe.src = "about:blank";
-            requestAnimationFrame(() => { iframe.src = activeUrl; });
+            setTimeout(function () { iframe.src = activeUrl; }, 0);
         });
 
         function hasPermission(colC) {
-            const role = String(userSession?.role || "user").trim().toLowerCase();
+            var role = String((userSession && userSession.role) || "user").trim().toLowerCase();
             if (role === "admin") return true;
-            const raw = String(colC || "").trim().toLowerCase();
+            var raw = String(colC || "").trim().toLowerCase();
             if (!raw || raw === "all") return true;
-            return raw.split(",").map((r) => r.trim()).includes(role);
+            var parts = raw.split(",");
+            for (var i = 0; i < parts.length; i++) {
+                if (parts[i].trim() === role) return true;
+            }
+            return false;
+        }
+
+        function isSafeUrl(u) {
+            return u.indexOf("http://") === 0 || u.indexOf("https://") === 0 || u.indexOf("./") === 0;
         }
 
         function setRowParam(rowVal) {
             try {
-                const u = new URL(window.location.href);
+                if (typeof window.history.replaceState !== "function") return;
+                var u = new URL(window.location.href);
                 if (rowVal !== undefined && rowVal !== null && String(rowVal).trim() !== "") {
                     u.searchParams.set("row", String(rowVal).trim());
                 } else {
                     u.searchParams.delete("row");
                 }
                 window.history.replaceState({}, "", u.toString());
-            } catch {}
+            } catch (e) {}
         }
 
         function openApp(app) {
-            const url = String(app.url || "").trim();
-            if (!url) return;
-            localStorage.setItem(APP_CONFIG.selectedItemKey, JSON.stringify(app.record));
-            localStorage.setItem(APP_CONFIG.selectedRowKey, String(app.row ?? ""));
+            var url = String((app && app.url) || "").trim();
+            if (!url || !isSafeUrl(url)) return;
+            try {
+                localStorage.setItem(APP_CONFIG.selectedItemKey, JSON.stringify(app.record || {}));
+                localStorage.setItem(APP_CONFIG.selectedRowKey, String(app.row != null ? app.row : ""));
+            } catch (e) {}
             setRowParam(app.row);
 
             activeUrl = url;
@@ -859,22 +897,22 @@
             renderApps(allApps);
         }
 
-        iframe.addEventListener("load", () => {
+        iframe.addEventListener("load", function () {
             if (iframe.src && iframe.src !== "about:blank") {
                 topProgress.className = "progress done";
-                setTimeout(() => { topProgress.className = "progress"; }, 280);
+                setTimeout(function () { topProgress.className = "progress"; }, 280);
             }
         });
 
-        function showEmpty(text, retry = false) {
+        function showEmpty(text, retry) {
             appGrid.innerHTML = "";
-            const box = document.createElement("li");
+            var box = document.createElement("li");
             box.className = "empty";
-            const msg = document.createElement("div");
+            var msg = document.createElement("div");
             msg.textContent = text;
             box.appendChild(msg);
             if (retry) {
-                const btn = document.createElement("button");
+                var btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "btn primary";
                 btn.textContent = "Thử lại";
@@ -885,137 +923,186 @@
         }
 
         function renderApps(apps) {
-            if (!apps.length) {
-                showEmpty("Chưa có ứng dụng được cấp quyền.");
+            var list = Array.isArray(apps) ? apps : [];
+            if (!list.length) {
+                showEmpty("Chưa có ứng dụng được cấp quyền.", false);
             } else {
-                const frag = document.createDocumentFragment();
-                apps.forEach((app) => {
-                    const row = document.createElement("li");
-                    row.className = "list-row" + (activeUrl === app.url ? " current" : "");
+                var frag = document.createDocumentFragment();
+                for (var i = 0; i < list.length; i++) {
+                    (function (app) {
+                        var row = document.createElement("li");
+                        row.className = "list-row" + (activeUrl === app.url ? " current" : "");
 
-                    const left = document.createElement("div");
-                    left.className = "list-left";
+                        var left = document.createElement("div");
+                        left.className = "list-left";
 
-                    const dot = document.createElement("span");
-                    dot.className = "list-dot";
+                        var dot = document.createElement("span");
+                        dot.className = "list-dot";
 
-                    const title = document.createElement("span");
-                    title.className = "list-title";
-                    title.textContent = app.name;
+                        var title = document.createElement("span");
+                        title.className = "list-title";
+                        title.textContent = app.name;
 
-                    left.append(dot, title);
+                        left.appendChild(dot);
+                        left.appendChild(title);
 
-                    const arrow = document.createElement("span");
-                    arrow.className = "list-arrow";
-                    arrow.textContent = "↗";
+                        var arrow = document.createElement("span");
+                        arrow.className = "list-arrow";
+                        arrow.textContent = "↗";
 
-                    row.append(left, arrow);
-                    row.addEventListener("click", () => openApp(app));
-                    frag.appendChild(row);
-                });
-                appGrid.replaceChildren(frag);
+                        row.appendChild(left);
+                        row.appendChild(arrow);
+                        row.addEventListener("click", function () { openApp(app); });
+                        frag.appendChild(row);
+                    })(list[i]);
+                }
+                appGrid.innerHTML = "";
+                appGrid.appendChild(frag);
             }
 
-            const navFrag = document.createDocumentFragment();
-            apps.forEach((app) => {
-                const li = document.createElement("li");
-                if (activeUrl === app.url) li.classList.add("active");
-                li.textContent = app.name;
-                li.addEventListener("click", () => {
-                    setDrawer(false);
-                    openApp(app);
-                });
-                navFrag.appendChild(li);
-            });
-            webList.replaceChildren(navFrag);
+            var navFrag = document.createDocumentFragment();
+            for (var j = 0; j < list.length; j++) {
+                (function (app) {
+                    var li = document.createElement("li");
+                    if (activeUrl === app.url) li.className = "active";
+                    li.textContent = app.name;
+                    li.addEventListener("click", function () {
+                        setDrawer(false);
+                        openApp(app);
+                    });
+                    navFrag.appendChild(li);
+                })(list[j]);
+            }
+            webList.innerHTML = "";
+            webList.appendChild(navFrag);
         }
 
         function applyState(state) {
-            if (!state) return;
+            if (!state || typeof state !== "object") return;
 
-            const accounts = Array.isArray(state.taiKhoan)
+            var accounts = Array.isArray(state.taiKhoan)
                 ? state.taiKhoan
                 : (Array.isArray(state.tai_khoan) ? state.tai_khoan : null);
 
-            if (accounts && userSession?.email) {
-                const me = accounts.find(
-                    (r) => String(r?.C || "").trim().toLowerCase() === String(userSession.email).trim().toLowerCase()
-                );
+            if (accounts && userSession && userSession.email) {
+                var targetEmail = String(userSession.email).trim().toLowerCase();
+                var me = null;
+                for (var a = 0; a < accounts.length; a++) {
+                    var r = accounts[a];
+                    if (r && String(r.C || "").trim().toLowerCase() === targetEmail) {
+                        me = r;
+                        break;
+                    }
+                }
                 if (me) {
-                    userSession = {
-                        ...userSession,
-                        row: me.row ?? me._row ?? userSession.row ?? null,
-                        id: me.A || userSession.id,
-                        soDu: parseNum(me.G),
-                        role: me.F || userSession.role || "user",
-                        hoTen: me.E || userSession.hoTen
-                    };
-                    localStorage.setItem(APP_CONFIG.sessionKey, JSON.stringify(userSession));
+                    var nextSess = {};
+                    var sks = Object.keys(userSession);
+                    for (var k = 0; k < sks.length; k++) nextSess[sks[k]] = userSession[sks[k]];
+                    nextSess.row = me.row != null ? me.row : (me._row != null ? me._row : (userSession.row != null ? userSession.row : null));
+                    nextSess.id = me.A || userSession.id;
+                    nextSess.soDu = parseNum(me.G);
+                    nextSess.role = me.F || userSession.role || "user";
+                    nextSess.hoTen = me.E || userSession.hoTen;
+
+                    userSession = nextSess;
+                    writeSession(userSession);
                     syncHeader(userSession);
                 }
             }
 
-            const homeRows = Array.isArray(state.home)
+            var homeRows = Array.isArray(state.home)
                 ? state.home
                 : (Array.isArray(state.Home) ? state.Home : null);
 
             if (homeRows) {
-                allApps = homeRows.reduce((acc, item, i) => {
-                    const name = String(item?.A || "").trim();
-                    const url = String(item?.B || "").trim();
-                    const role = String(item?.C || "").trim();
-                    const rowNum = Number(item?.row ?? item?._row ?? (i + 2));
-                    const finalRow = Number.isFinite(rowNum) ? rowNum : (i + 2);
+                var fresh = [];
+                for (var i = 0; i < homeRows.length; i++) {
+                    var item = homeRows[i] || {};
+                    var name = String(item.A || "").trim();
+                    var url = String(item.B || "").trim();
+                    var role = String(item.C || "").trim();
+                    var rawRow = item.row != null ? item.row : item._row;
+                    var rowNum = Number(rawRow != null ? rawRow : (i + 2));
+                    var finalRow = isFinite(rowNum) ? rowNum : (i + 2);
 
-                    if (!name || !url) return acc;
-                    if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("./")) return acc;
-                    if (!hasPermission(role)) return acc;
+                    if (!name || !url || !isSafeUrl(url)) continue;
+                    if (!hasPermission(role)) continue;
 
-                    const record = { ...item, row: finalRow, A: name, B: url, C: role || "user" };
-                    acc.push({ name, url, role: role || "user", row: finalRow, record });
-                    return acc;
-                }, []);
+                    var record = { row: finalRow, A: name, B: url, C: role || "user" };
+                    var iks = Object.keys(item);
+                    for (var m = 0; m < iks.length; m++) {
+                        if (!(iks[m] in record)) record[iks[m]] = item[iks[m]];
+                    }
 
+                    fresh.push({
+                        name: name,
+                        url: url,
+                        role: role || "user",
+                        row: finalRow,
+                        record: record
+                    });
+                }
+
+                allApps = fresh;
                 renderApps(allApps);
 
-                const queryRow = new URLSearchParams(window.location.search).get("row");
+                var queryRow = "";
+                try { queryRow = new URLSearchParams(window.location.search).get("row") || ""; } catch (e) {}
                 if (queryRow && !activeUrl) {
-                    const matched = allApps.find((a) => String(a.row) === String(queryRow));
-                    if (matched) openApp(matched);
+                    for (var q = 0; q < allApps.length; q++) {
+                        if (String(allApps[q].row) === String(queryRow)) {
+                            openApp(allApps[q]);
+                            break;
+                        }
+                    }
                 }
             }
         }
 
         function setSpin(on) {
-            refreshHomeBtn.classList.toggle("spinning", on);
-            refreshSidebarBtn.classList.toggle("spinning", on);
+            refreshHomeBtn.classList.toggle("spinning", Boolean(on));
+            refreshSidebarBtn.classList.toggle("spinning", Boolean(on));
         }
 
-        async function refreshNow() {
+        function refreshNow() {
             setSpin(true);
-            const cached = window.dongbo?.getCachedData?.();
+            var cached = window.dongbo && typeof window.dongbo.getCachedData === "function"
+                ? window.dongbo.getCachedData()
+                : null;
             if (cached) applyState(cached);
-            try {
-                if (typeof window.dongbo?.forceSyncNow === "function") {
-                    await window.dongbo.forceSyncNow();
-                } else {
-                    await window.dongbo?.syncImmediate?.();
-                }
-            } catch (err) {
-                if (!allApps.length) showEmpty(err?.message || "Không cập nhật được dữ liệu.", true);
-            } finally {
+
+            var syncFn = window.dongbo && typeof window.dongbo.forceSyncNow === "function"
+                ? window.dongbo.forceSyncNow
+                : (window.dongbo && typeof window.dongbo.syncImmediate === "function" ? window.dongbo.syncImmediate : null);
+
+            if (!syncFn) {
                 setSpin(false);
+                return;
             }
+
+            syncFn().catch(function (err) {
+                if (!allApps.length) {
+                    showEmpty((err && err.message) || "Không cập nhật được dữ liệu.", true);
+                }
+            }).then(function () {
+                setSpin(false);
+            });
         }
 
         refreshHomeBtn.addEventListener("click", refreshNow);
         refreshSidebarBtn.addEventListener("click", refreshNow);
 
         if (userSession && (userSession.email || userSession.id)) {
-            const cached = window.dongbo?.getCachedData?.();
-            if (cached) applyState(cached);
-            window.dongbo?.subscribe?.(applyState);
-            window.dongbo?.start?.({ sheets: APP_CONFIG.sheets, immediate: true });
+            var initCached = window.dongbo && typeof window.dongbo.getCachedData === "function"
+                ? window.dongbo.getCachedData()
+                : null;
+            if (initCached) applyState(initCached);
+            if (window.dongbo && typeof window.dongbo.subscribe === "function") {
+                window.dongbo.subscribe(applyState);
+            }
+            if (window.dongbo && typeof window.dongbo.start === "function") {
+                window.dongbo.start({ sheets: APP_CONFIG.sheets, immediate: true });
+            }
         }
     </script>
 </body>
