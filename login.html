@@ -7,20 +7,20 @@
     <link rel="manifest" href="./Bot/manifest.json">
     <link rel="icon" type="image/png" href="./Bot/icon-192.png">
     <link rel="apple-touch-icon" href="./Bot/icon-192.png">
-    <meta name="theme-color" content="#07090f">
+    <meta name="theme-color" content="#05070d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #07090f;
-            --surface: #0e1320;
-            --surface-2: #151c30;
-            --surface-glass: rgba(14, 19, 32, 0.9);
-            --ink: #f4f7fb;
-            --muted: #8b95ad;
+            --bg: #05070d;
+            --surface: #0b101b;
+            --surface-2: #121929;
+            --surface-glass: rgba(11, 16, 27, 0.9);
+            --ink: #f5f8fc;
+            --muted: #8a95ae;
             --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(56, 189, 248, 0.55);
+            --line-hi: rgba(34, 211, 238, 0.58);
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
             --ok: #34d399;
             --err: #fb7185;
@@ -34,8 +34,8 @@
             font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             background-image:
-                radial-gradient(ellipse 68% 48% at 15% 6%, rgba(34, 211, 238, 0.15), transparent 70%),
-                radial-gradient(ellipse 64% 52% at 88% 92%, rgba(168, 85, 247, 0.15), transparent 70%);
+                radial-gradient(ellipse 70% 46% at 14% 8%, rgba(34, 211, 238, 0.16), transparent 72%),
+                radial-gradient(ellipse 66% 52% at 88% 90%, rgba(192, 132, 252, 0.16), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
             display: -webkit-box;
@@ -52,16 +52,22 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        .frame {
+            width: 100%;
+            max-width: 404px;
+            border-radius: 22px;
+            padding: 1px;
+            background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.34), rgba(148, 163, 184, 0.12) 48%, rgba(192, 132, 252, 0.34));
+            box-shadow: 0 26px 64px rgba(0, 0, 0, 0.58);
+        }
+
         .card {
             width: 100%;
-            max-width: 400px;
             padding: 26px 22px 22px;
-            border-radius: 20px;
+            border-radius: 21px;
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(20px);
             backdrop-filter: blur(20px);
-            border: 1px solid var(--line);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -71,12 +77,25 @@
             gap: 20px;
         }
 
+        .head-top {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
         .badge {
             display: inline-block;
             padding: 4px 10px;
             border-radius: 999px;
             background-color: rgba(99, 102, 241, 0.14);
-            border: 1px solid rgba(99, 102, 241, 0.32);
+            border: 1px solid rgba(99, 102, 241, 0.34);
             font-family: "JetBrains Mono", monospace;
             font-size: 10.5px;
             font-weight: 700;
@@ -88,9 +107,17 @@
             color: transparent;
         }
 
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22d3ee;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+        }
+
         .title {
-            margin-top: 10px;
-            font-size: 24px;
+            margin-top: 12px;
+            font-size: 25px;
             font-weight: 800;
             letter-spacing: -0.025em;
             line-height: 1.15;
@@ -100,7 +127,7 @@
             margin-top: 6px;
             font-size: 13px;
             color: var(--muted);
-            line-height: 1.45;
+            line-height: 1.48;
         }
 
         .form {
@@ -194,7 +221,7 @@
             border: 0;
             border-radius: 12px;
             background-image: var(--ai-grad);
-            color: #060913;
+            color: #05070d;
             font-family: inherit;
             font-size: 14px;
             font-weight: 700;
@@ -235,43 +262,48 @@
             -webkit-transition: color 0.15s ease;
             transition: color 0.15s ease;
         }
-        .foot a:hover { color: #38bdf8; }
+        .foot a:hover { color: #22d3ee; }
     </style>
 </head>
 <body>
-    <main class="card">
-        <div>
-            <span class="badge">AI WORKSPACE</span>
-            <h1 class="title">Đăng nhập</h1>
-            <p class="sub">Đọc nhanh dữ liệu lưu trên trình duyệt và đồng bộ tài khoản</p>
-        </div>
-
-        <form id="loginForm" class="form" novalidate>
+    <div class="frame">
+        <main class="card">
             <div>
-                <label for="emailInput" class="label">Email</label>
-                <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
-            </div>
-            <div>
-                <label for="passwordInput" class="label">Mật khẩu</label>
-                <div class="input-wrap">
-                    <input id="passwordInput" type="password" class="input has-toggle" placeholder="••••••••" required autocomplete="current-password">
-                    <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
-                        <svg id="eyeIcon" viewBox="0 0 24 24">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
+                <div class="head-top">
+                    <span class="badge">NEURAL STUDIO AI</span>
+                    <span class="pulse-dot" aria-hidden="true"></span>
                 </div>
+                <h1 class="title">Đăng nhập</h1>
+                <p class="sub">Đọc nhanh dữ liệu lưu trên trình duyệt và đồng bộ tài khoản</p>
             </div>
-            <div id="statusMsg" class="msg"></div>
-            <button id="loginBtn" type="submit" class="btn-primary">Đăng nhập</button>
-        </form>
 
-        <div class="foot">
-            <a href="./register.html">Đăng ký tài khoản</a>
-            <a href="./password.html">Đổi mật khẩu</a>
-        </div>
-    </main>
+            <form id="loginForm" class="form" novalidate>
+                <div>
+                    <label for="emailInput" class="label">Email</label>
+                    <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
+                </div>
+                <div>
+                    <label for="passwordInput" class="label">Mật khẩu</label>
+                    <div class="input-wrap">
+                        <input id="passwordInput" type="password" class="input has-toggle" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                            <svg id="eyeIcon" viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="statusMsg" class="msg"></div>
+                <button id="loginBtn" type="submit" class="btn-primary">Đăng nhập</button>
+            </form>
+
+            <div class="foot">
+                <a href="./register.html">Đăng ký tài khoản</a>
+                <a href="./password.html">Đổi mật khẩu</a>
+            </div>
+        </main>
+    </div>
 
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
@@ -307,8 +339,8 @@
 
         function extractRows(res) {
             if (Array.isArray(res)) return res;
-            if (res && Array.isArray(res.data)) return res.data;
             if (res && Array.isArray(res.matched_data)) return res.matched_data;
+            if (res && Array.isArray(res.data)) return res.data;
             if (res && res.data && typeof res.data === "object") return [res.data];
             return [];
         }
