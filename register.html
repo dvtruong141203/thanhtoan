@@ -7,33 +7,58 @@
     <link rel="manifest" href="./Bot/manifest.json">
     <link rel="icon" type="image/png" href="./Bot/icon-192.png">
     <link rel="apple-touch-icon" href="./Bot/icon-192.png">
-    <meta name="theme-color" content="#07090f">
+    <meta name="theme-color" content="#060811">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #07090f;
-            --surface: #0e1320;
-            --surface-2: #151c30;
-            --surface-glass: rgba(14, 19, 32, 0.9);
-            --ink: #f4f7fb;
-            --muted: #8b95ad;
+        :root,
+        [data-theme="dark"] {
+            --bg: #060811;
+            --surface: #0d1220;
+            --surface-2: #141c30;
+            --surface-glass: rgba(13, 18, 32, 0.92);
+            --ink: #f5f8fc;
+            --muted: #8b96b0;
             --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(56, 189, 248, 0.55);
+            --line-hi: rgba(34, 211, 238, 0.58);
+            --glow-a: rgba(34, 211, 238, 0.18);
+            --glow-b: rgba(192, 132, 252, 0.18);
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
+            --btn-ink: #05070d;
             --ok: #34d399;
             --err: #fb7185;
+            --shadow: 0 26px 64px rgba(0, 0, 0, 0.56);
         }
+
+        [data-theme="light"] {
+            --bg: #f6f8fc;
+            --surface: #ffffff;
+            --surface-2: #eef2f9;
+            --surface-glass: rgba(255, 255, 255, 0.94);
+            --ink: #0f172a;
+            --muted: #5a6782;
+            --line: rgba(15, 23, 42, 0.12);
+            --line-hi: rgba(79, 70, 229, 0.48);
+            --glow-a: rgba(14, 165, 233, 0.14);
+            --glow-b: rgba(139, 92, 246, 0.14);
+            --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 52%, #9333ea 100%);
+            --btn-ink: #ffffff;
+            --ok: #0f766e;
+            --err: #be123c;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
         html, body {
             min-height: 100vh;
             min-height: 100dvh;
             font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             background-image:
-                radial-gradient(ellipse 68% 48% at 15% 6%, rgba(34, 211, 238, 0.15), transparent 70%),
-                radial-gradient(ellipse 64% 52% at 88% 92%, rgba(168, 85, 247, 0.15), transparent 70%);
+                radial-gradient(ellipse 70% 46% at 14% 8%, var(--glow-a), transparent 72%),
+                radial-gradient(ellipse 66% 52% at 88% 90%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
             display: -webkit-box;
@@ -47,16 +72,25 @@
             justify-content: center;
             padding: 20px 16px 26px;
             padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+            -webkit-font-smoothing: antialiased;
         }
+
+        .frame {
+            width: 100%;
+            max-width: 412px;
+            border-radius: 22px;
+            padding: 1px;
+            background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.36), var(--line) 50%, rgba(192, 132, 252, 0.36));
+            box-shadow: var(--shadow);
+        }
+
         .card {
             width: 100%;
-            max-width: 406px;
-            padding: 24px 20px;
-            border-radius: 20px;
+            padding: 24px 22px 20px;
+            border-radius: 21px;
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(20px);
             backdrop-filter: blur(20px);
-            border: 1px solid var(--line);
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -65,15 +99,118 @@
             flex-direction: column;
             gap: 16px;
         }
-        .title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
-        .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-        .form { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-orient: vertical; -ms-flex-direction: column; flex-direction: column; gap: 12px; }
+
+        .head-top {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: rgba(99, 102, 241, 0.12);
+            border: 1px solid var(--line);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background-image: var(--ai-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .theme-btn {
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background-color: var(--surface-2);
+            color: var(--ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .theme-btn:hover { border-color: var(--line-hi); }
+        .theme-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+        }
+        .tab {
+            height: 34px;
+            border-radius: 9px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .tab.active {
+            background-image: var(--ai-grad);
+            color: var(--btn-ink);
+        }
+
+        .title { font-size: 23px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+        .sub { margin-top: 5px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+        .form {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 12px;
+        }
         .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .input-wrap { position: relative; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; }
+
         .input {
             width: 100%;
             height: 42px;
-            padding: 0 12px;
-            border-radius: 11px;
+            padding: 0 13px;
+            border-radius: 12px;
             border: 1px solid var(--line);
             background-color: var(--surface);
             color: var(--ink);
@@ -81,20 +218,47 @@
             font-size: 14px;
             outline: none;
         }
+        .input.has-toggle { padding-right: 42px; }
         .input:focus { border-color: var(--line-hi); background-color: var(--surface-2); }
         .code-input { font-family: "JetBrains Mono", monospace; letter-spacing: 0.24em; text-align: center; font-size: 16px; }
+
+        .eye-btn {
+            position: absolute;
+            right: 6px;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background-color: transparent;
+            color: var(--muted);
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .eye-btn:hover { color: var(--ink); background-color: var(--surface-2); }
+        .eye-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
         .btn-primary {
             height: 44px;
             border: 0;
-            border-radius: 11px;
+            border-radius: 12px;
             background-image: var(--ai-grad);
-            color: #060913;
+            color: var(--btn-ink);
             font-family: inherit;
             font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
         }
+        .btn-primary:hover { filter: brightness(1.06); }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
         .btn-ghost {
             height: 38px;
             padding: 0 12px;
@@ -107,6 +271,7 @@
             font-weight: 600;
             cursor: pointer;
         }
+
         .verify-box {
             display: none;
             -webkit-box-orient: vertical;
@@ -121,8 +286,10 @@
         .verify-box.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
         .verify-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
         .verify-note strong { color: var(--ink); }
+
         .msg { font-size: 12.5px; min-height: 18px; color: var(--err); line-height: 1.4; }
         .msg.ok { color: var(--ok); }
+
         .foot {
             padding-top: 12px;
             border-top: 1px solid var(--line);
@@ -131,58 +298,138 @@
             text-align: center;
         }
         .foot a { color: var(--ink); text-decoration: none; font-weight: 600; }
-        .foot a:hover { color: #38bdf8; }
+        .foot a:hover { color: #22d3ee; }
+        [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
 </head>
 <body>
-    <main class="card">
-        <div>
-            <h1 class="title">Đăng ký tài khoản</h1>
-            <p class="sub">Xác nhận mật khẩu và xác thực email trước khi tạo tài khoản</p>
-        </div>
-
-        <form id="registerForm" class="form">
-            <div>
-                <label for="nameInput" class="label">Họ và tên</label>
-                <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required>
-            </div>
-            <div>
-                <label for="emailInput" class="label">Email</label>
-                <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
-            </div>
-            <div>
-                <label for="passwordInput" class="label">Mật khẩu</label>
-                <input id="passwordInput" type="password" class="input" placeholder="Ít nhất 6 ký tự" required minlength="6" autocomplete="new-password">
-            </div>
-            <div>
-                <label for="confirmPasswordInput" class="label">Xác nhận mật khẩu</label>
-                <input id="confirmPasswordInput" type="password" class="input" placeholder="Nhập lại mật khẩu" required minlength="6" autocomplete="new-password">
+    <div class="frame">
+        <main class="card">
+            <div class="head-top">
+                <span class="badge">AURORA AI</span>
+                <button type="button" id="themeBtn" class="theme-btn" aria-label="Đổi chủ đề">
+                    <svg id="themeIcon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                    <span id="themeLabel">Sáng</span>
+                </button>
             </div>
 
-            <div id="verifyBox" class="verify-box">
-                <div class="verify-note">Mã xác thực đã gửi tới <strong id="sentEmailText"></strong>.</div>
+            <nav class="tabs" aria-label="Tài khoản">
+                <a href="./login.html" class="tab">Đăng nhập</a>
+                <span class="tab active">Đăng ký</span>
+            </nav>
+
+            <div>
+                <h1 class="title">Tạo tài khoản mới</h1>
+                <p class="sub">Xác nhận mật khẩu và xác thực email trước khi lưu.</p>
+            </div>
+
+            <form id="registerForm" class="form">
                 <div>
-                    <label for="otpInput" class="label">Mã xác thực (6 số)</label>
-                    <input id="otpInput" type="text" maxlength="6" inputmode="numeric" class="input code-input" placeholder="000000">
+                    <label for="nameInput" class="label">Họ và tên</label>
+                    <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required>
                 </div>
-                <div style="display:flex;gap:8px;">
-                    <button type="button" id="confirmOtpBtn" class="btn-primary" style="flex:1;height:38px;">Xác nhận & Tạo</button>
-                    <button type="button" id="resendOtpBtn" class="btn-ghost">Gửi lại</button>
+                <div>
+                    <label for="emailInput" class="label">Email</label>
+                    <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
                 </div>
+                <div>
+                    <label for="passwordInput" class="label">Mật khẩu</label>
+                    <div class="input-wrap">
+                        <input id="passwordInput" type="password" class="input has-toggle" placeholder="Ít nhất 6 ký tự" required minlength="6" autocomplete="new-password">
+                        <button type="button" class="eye-btn" data-target="passwordInput" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="confirmPasswordInput" class="label">Xác nhận mật khẩu</label>
+                    <div class="input-wrap">
+                        <input id="confirmPasswordInput" type="password" class="input has-toggle" placeholder="Nhập lại mật khẩu" required minlength="6" autocomplete="new-password">
+                        <button type="button" class="eye-btn" data-target="confirmPasswordInput" aria-label="Hiện mật khẩu xác nhận" title="Hiện mật khẩu xác nhận">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="verifyBox" class="verify-box">
+                    <div class="verify-note">Mã xác thực đã gửi tới <strong id="sentEmailText"></strong>.</div>
+                    <div>
+                        <label for="otpInput" class="label">Mã xác thực (6 số)</label>
+                        <input id="otpInput" type="text" maxlength="6" inputmode="numeric" class="input code-input" placeholder="000000">
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="confirmOtpBtn" class="btn-primary" style="flex:1;height:38px;">Xác nhận & Tạo</button>
+                        <button type="button" id="resendOtpBtn" class="btn-ghost">Gửi lại</button>
+                    </div>
+                </div>
+
+                <div id="statusMsg" class="msg"></div>
+                <button id="sendOtpBtn" type="submit" class="btn-primary">Gửi mã xác thực</button>
+            </form>
+
+            <div class="foot">
+                Đã có tài khoản? <a href="./login.html">Đăng nhập</a>
             </div>
-
-            <div id="statusMsg" class="msg"></div>
-            <button id="sendOtpBtn" type="submit" class="btn-primary">Gửi mã xác thực</button>
-        </form>
-
-        <div class="foot">
-            Đã có tài khoản? <a href="./login.html">Đăng nhập</a>
-        </div>
-    </main>
+        </main>
+    </div>
 
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
+        var THEME_KEY = "ui_theme";
+        var themeBtn = document.getElementById("themeBtn");
+        var themeIcon = document.getElementById("themeIcon");
+        var themeLabel = document.getElementById("themeLabel");
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+
+        function applyTheme(theme) {
+            var next = theme === "light" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f6f8fc" : "#060811");
+            if (next === "light") {
+                themeLabel.textContent = "Tối";
+                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+            } else {
+                themeLabel.textContent = "Sáng";
+                themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+            }
+        }
+
+        var savedTheme = "dark";
+        try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+        applyTheme(savedTheme);
+        themeBtn.addEventListener("click", function () {
+            applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+        });
+
+        var eyeButtons = Array.prototype.slice.call(document.querySelectorAll(".eye-btn"));
+        for (var eIdx = 0; eIdx < eyeButtons.length; eIdx++) {
+            (function (btn) {
+                btn.addEventListener("click", function () {
+                    var input = document.getElementById(btn.getAttribute("data-target"));
+                    if (!input) return;
+                    var show = input.type === "password";
+                    input.type = show ? "text" : "password";
+                    var svg = btn.querySelector("svg");
+                    if (svg) {
+                        svg.innerHTML = show
+                            ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+                            : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+                    }
+                });
+            })(eyeButtons[eIdx]);
+        }
+
         var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
         var EMAIL_VERIFY_WEBHOOK_URL = "";
         var pendingAccount = null;
@@ -211,9 +458,7 @@
             }
         }
 
-        function generateOtp() {
-            return String(Math.floor(100000 + Math.random() * 900000));
-        }
+        function generateOtp() { return String(Math.floor(100000 + Math.random() * 900000)); }
 
         function dispatchOtp(toEmail, hoTen, otp) {
             if (!EMAIL_VERIFY_WEBHOOK_URL) return Promise.resolve({ viaWebhook: false });
@@ -227,30 +472,22 @@
             });
         }
 
-        function goHome() {
-            try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
-        }
+        function goHome() { try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; } }
 
         var sendOtpBtn = document.getElementById("sendOtpBtn");
         var verifyBox = document.getElementById("verifyBox");
         var msgEl = document.getElementById("statusMsg");
 
-        function checkEmailNotExists(emailLower) {
+        function checkEmailExists(emailLower) {
             for (var i = 0; i < getCachedAccounts().length; i++) {
                 var r = getCachedAccounts()[i];
-                if (r && String(r.C || "").trim().toLowerCase() === emailLower) {
-                    return Promise.resolve(true);
-                }
+                if (r && String(r.C || "").trim().toLowerCase() === emailLower) return Promise.resolve(true);
             }
-            if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
-                return Promise.resolve(false);
-            }
+            if (!window.thanhtoan || typeof window.thanhtoan !== "function") return Promise.resolve(false);
             return window.thanhtoan("TaiKhoan").check({ C: emailLower }).then(function (res) {
                 var rows = extractRows(res);
                 for (var j = 0; j < rows.length; j++) {
-                    if (rows[j] && String(rows[j].C || "").trim().toLowerCase() === emailLower) {
-                        return true;
-                    }
+                    if (rows[j] && String(rows[j].C || "").trim().toLowerCase() === emailLower) return true;
                 }
                 return false;
             }).catch(function (err) {
@@ -266,7 +503,7 @@
             sendOtpBtn.disabled = true;
 
             var emailLower = String(email || "").trim().toLowerCase();
-            checkEmailNotExists(emailLower).then(function (duplicated) {
+            checkEmailExists(emailLower).then(function (duplicated) {
                 if (duplicated) {
                     msgEl.textContent = "Email này đã được sử dụng.";
                     sendOtpBtn.disabled = false;
@@ -282,9 +519,7 @@
                 verifyBox.classList.add("show");
                 sendOtpBtn.style.display = "none";
                 msgEl.className = "msg ok";
-                msgEl.textContent = mailRes.viaWebhook
-                    ? "Đã gửi mã xác thực (hiệu lực 5 phút)."
-                    : "Mã thử nghiệm (5 phút): " + currentOtp;
+                msgEl.textContent = mailRes.viaWebhook ? "Đã gửi mã xác thực (hiệu lực 5 phút)." : "Mã thử nghiệm (5 phút): " + currentOtp;
             }).catch(function (err) {
                 msgEl.textContent = (err && err.message) || "Không thể gửi mã xác thực.";
                 sendOtpBtn.disabled = false;
@@ -297,12 +532,7 @@
             var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
             var pw = String(document.getElementById("passwordInput").value || "").trim();
             var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
-
-            if (pw !== confirmPw) {
-                msgEl.className = "msg";
-                msgEl.textContent = "Mật khẩu xác nhận không khớp.";
-                return;
-            }
+            if (pw !== confirmPw) { msgEl.className = "msg"; msgEl.textContent = "Mật khẩu xác nhận không khớp."; return; }
             startOtpFlow(hoTen, email, pw);
         });
 
@@ -312,29 +542,16 @@
             var pw = String(document.getElementById("passwordInput").value || (pendingAccount && pendingAccount.pw) || "").trim();
             var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
             if (!hoTen || !email || !pw) return;
-            if (confirmPw && pw !== confirmPw) {
-                msgEl.className = "msg";
-                msgEl.textContent = "Mật khẩu xác nhận không khớp.";
-                return;
-            }
+            if (confirmPw && pw !== confirmPw) { msgEl.className = "msg"; msgEl.textContent = "Mật khẩu xác nhận không khớp."; return; }
             startOtpFlow(hoTen, email, pw);
         });
 
         document.getElementById("confirmOtpBtn").addEventListener("click", function () {
             var otpVal = String(document.getElementById("otpInput").value || "").trim();
             var confirmBtn = document.getElementById("confirmOtpBtn");
-
             if (!pendingAccount) return;
-            if (Date.now() > otpExpiresAt) {
-                msgEl.className = "msg";
-                msgEl.textContent = "Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại.";
-                return;
-            }
-            if (!otpVal || otpVal !== currentOtp) {
-                msgEl.className = "msg";
-                msgEl.textContent = "Mã xác thực không chính xác.";
-                return;
-            }
+            if (Date.now() > otpExpiresAt) { msgEl.className = "msg"; msgEl.textContent = "Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại."; return; }
+            if (!otpVal || otpVal !== currentOtp) { msgEl.className = "msg"; msgEl.textContent = "Mã xác thực không chính xác."; return; }
 
             confirmBtn.disabled = true;
             msgEl.className = "msg";
@@ -344,23 +561,14 @@
             var email = pendingAccount.email;
             var pw = pendingAccount.pw;
 
-            window.thanhtoan("TaiKhoan").addId({
-                C: email,
-                D: pw,
-                E: hoTen,
-                F: "user",
-                G: "0"
-            }).then(function (addRes) {
-                var rows = (addRes && addRes.all_data && Array.isArray(addRes.all_data.TaiKhoan))
-                    ? addRes.all_data.TaiKhoan
-                    : [];
+            window.thanhtoan("TaiKhoan").addId({ C: email, D: pw, E: hoTen, F: "user", G: "0" }).then(function (addRes) {
+                var rows = (addRes && addRes.all_data && Array.isArray(addRes.all_data.TaiKhoan)) ? addRes.all_data.TaiKhoan : [];
                 var createdId = String((addRes && addRes.id) || "").trim();
                 var createdRow = null;
                 for (var i = rows.length - 1; i >= 0; i--) {
                     var r = rows[i];
                     if (!r) continue;
-                    if ((createdId && String(r.A || "").trim() === createdId) ||
-                        (!createdId && String(r.C || "").trim().toLowerCase() === email)) {
+                    if ((createdId && String(r.A || "").trim() === createdId) || (!createdId && String(r.C || "").trim().toLowerCase() === email)) {
                         createdRow = r;
                         break;
                     }
@@ -375,9 +583,7 @@
                     row: createdRow && createdRow.row != null ? createdRow.row : null
                 };
 
-                try {
-                    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-                } catch (e) {}
+                try { localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData)); } catch (e) {}
 
                 var ingestFn = window.dongbo && typeof window.dongbo.ingestAfterAdd === "function"
                     ? window.dongbo.ingestAfterAdd("TaiKhoan", addRes, {
