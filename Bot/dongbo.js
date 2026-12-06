@@ -2,6 +2,7 @@
     var SESSION_KEY = "user_session";
     var LEADER_KEY = "sync_leader_state";
     var CHANNEL_NAME = "dinh_truong_dongbo_channel";
+    var LOGIN_URL = "./login.html";
     var SHEET_KEYS = {
         thanh_toan: "sheet_thanh_toan",
         tai_khoan: "sheet_tai_khoan",
@@ -57,6 +58,73 @@
         } catch (e) {}
     }
 
+    function hasValidSession() {
+        var sess = readJson(SESSION_KEY, null);
+        if (!sess || typeof sess !== "object") return false;
+        var email = String(sess.email || "").trim();
+        var id = String(sess.id || "").trim();
+        return Boolean(email || id);
+    }
+
+    function clearOwnedStorage() {
+        try {
+            for (var i = 0; i < OWNED_KEYS.length; i++) {
+                global.localStorage.removeItem(OWNED_KEYS[i]);
+            }
+        } catch (e) {}
+    }
+
+    function clearSyncTimers() {
+        if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+        }
+        if (stallTimer) {
+            clearTimeout(stallTimer);
+            stallTimer = null;
+        }
+    }
+
+    function releaseLeader(forceExpire) {
+        clearSyncTimers();
+        var cur = readLeader();
+        if (cur.tabId === TAB_ID) {
+            writeLeader("", 0, forceExpire ? 0 : cur.lastFetchAt);
+        }
+    }
+
+    function stopInternal() {
+        isRunning = false;
+        isSyncing = false;
+        syncStartedAt = 0;
+        if (tickTimer) {
+            clearInterval(tickTimer);
+            tickTimer = null;
+        }
+        releaseLeader(false);
+    }
+
+    function redirectToLogin(targetUrl) {
+        var target = targetUrl === undefined ? LOGIN_URL : targetUrl;
+        if (!target) return;
+        var curPath = String((global.location && global.location.pathname) || "").toLowerCase();
+        if (curPath.indexOf("/login.html") !== -1) return;
+        try { global.location.replace(target); } catch (e) { global.location.href = target; }
+    }
+
+    function forceLogoutAndClear(redirectUrl) {
+        stopInternal();
+        clearOwnedStorage();
+        emitChannel({ type: "logout", sender: TAB_ID });
+        redirectToLogin(redirectUrl);
+    }
+
+    function ensureAuthenticated(redirectUrl) {
+        if (hasValidSession()) return true;
+        forceLogoutAndClear(redirectUrl === undefined ? LOGIN_URL : redirectUrl);
+        return false;
+    }
+
     function pickArray(obj, names, fallbackKey) {
         if (obj && typeof obj === "object") {
             for (var i = 0; i < names.length; i++) {
@@ -108,13 +176,18 @@
                 var data = ev && ev.data;
                 if (!data || typeof data !== "object" || data.sender === TAB_ID) return;
 
-                if (data.type === "logout" && isRunning) {
-                    stop();
-                    try { global.location.replace("./login.html"); } catch (e) {}
+                if (data.type === "logout") {
+                    stopInternal();
+                    clearOwnedStorage();
+                    redirectToLogin(LOGIN_URL);
                     return;
                 }
 
                 if (data.type === "bundle_updated") {
+                    if (!hasValidSession()) {
+                        forceLogoutAndClear(LOGIN_URL);
+                        return;
+                    }
                     if (data.bundle && typeof data.bundle === "object") {
                         notify(data.bundle);
                     } else {
@@ -147,25 +220,6 @@
         });
     }
 
-    function clearSyncTimers() {
-        if (heartbeatTimer) {
-            clearInterval(heartbeatTimer);
-            heartbeatTimer = null;
-        }
-        if (stallTimer) {
-            clearTimeout(stallTimer);
-            stallTimer = null;
-        }
-    }
-
-    function releaseLeader(forceExpire) {
-        clearSyncTimers();
-        var cur = readLeader();
-        if (cur.tabId === TAB_ID) {
-            writeLeader("", 0, forceExpire ? 0 : cur.lastFetchAt);
-        }
-    }
-
     function resetStalledSyncIfNeeded(now) {
         if (!isSyncing) return;
         if (!syncStartedAt || now - syncStartedAt >= SYNC_STALL_TIMEOUT_MS) {
@@ -177,6 +231,10 @@
 
     function renewLeaseIfLeader() {
         if (!isRunning || !isSyncing) return;
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return;
+        }
         var now = Date.now();
         if (syncStartedAt && now - syncStartedAt >= SYNC_STALL_TIMEOUT_MS) {
             resetStalledSyncIfNeeded(now);
@@ -213,6 +271,10 @@
     }
 
     function saveBundle(allData) {
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return getCachedData();
+        }
         var src = allData && typeof allData === "object" ? allData : {};
         var acc = pickArray(src, ["TaiKhoan", "taiKhoan", "tai_khoan"], SHEET_KEYS.tai_khoan);
         var pay = pickArray(src, ["Thanh toán", "ThanhToan", "thanhToan", "thanh_toan"], SHEET_KEYS.thanh_toan);
@@ -235,6 +297,10 @@
     }
 
     function runFetch(force) {
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return Promise.resolve(getCachedData());
+        }
         if (!global.thanhtoan || typeof global.thanhtoan.getMultiple !== "function") {
             return Promise.resolve(getCachedData());
         }
@@ -260,6 +326,10 @@
                 isSyncing = false;
                 syncStartedAt = 0;
                 clearSyncTimers();
+                if (!hasValidSession()) {
+                    forceLogoutAndClear(LOGIN_URL);
+                    return getCachedData();
+                }
                 var afterCur = readLeader();
                 if (afterCur.tabId === TAB_ID) {
                     writeLeader(TAB_ID, Date.now() + LEASE_TTL_MS, Date.now());
@@ -285,6 +355,10 @@
 
     function tick() {
         if (!isRunning) return;
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return;
+        }
         var now = Date.now();
         resetStalledSyncIfNeeded(now);
         if (!tryAcquireLeader(now)) return;
@@ -296,6 +370,10 @@
     }
 
     function ingestAfterAdd(sheetName, addRes, opts) {
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return Promise.resolve(getCachedData());
+        }
         var options = opts || {};
         var fallbackRow = options.fallbackRow || null;
         var refreshFromServer = Boolean(options.refreshFromServer);
@@ -345,6 +423,10 @@
     }
 
     function start(opts) {
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return;
+        }
         var options = opts || {};
         if (Array.isArray(options.sheets) && options.sheets.length) {
             activeSheets = options.sheets;
@@ -363,14 +445,7 @@
     }
 
     function stop() {
-        isRunning = false;
-        isSyncing = false;
-        syncStartedAt = 0;
-        if (tickTimer) {
-            clearInterval(tickTimer);
-            tickTimer = null;
-        }
-        releaseLeader(false);
+        stopInternal();
     }
 
     function subscribe(cb) {
@@ -382,32 +457,17 @@
         };
     }
 
-    function clearOwnedStorage() {
-        try {
-            for (var i = 0; i < OWNED_KEYS.length; i++) {
-                global.localStorage.removeItem(OWNED_KEYS[i]);
-            }
-        } catch (e) {}
-    }
-
-    function forceLogoutAndClear(redirectUrl) {
-        var target = redirectUrl === undefined ? "./login.html" : redirectUrl;
-        stop();
-        clearOwnedStorage();
-        emitChannel({ type: "logout", sender: TAB_ID });
-        if (target) {
-            try { global.location.replace(target); } catch (e) { global.location.href = target; }
-        }
-    }
-
     initChannel();
 
     if (typeof global.addEventListener === "function") {
         global.addEventListener("storage", function (e) {
             if (!e) return;
-            if (e.key === SESSION_KEY && !e.newValue && isRunning) {
-                stop();
-                try { global.location.replace("./login.html"); } catch (e2) {}
+            if (e.key === SESSION_KEY && !e.newValue) {
+                forceLogoutAndClear(LOGIN_URL);
+                return;
+            }
+            if (!hasValidSession()) {
+                forceLogoutAndClear(LOGIN_URL);
                 return;
             }
             if (
@@ -435,6 +495,8 @@
         sessionKey: SESSION_KEY,
         ownedKeys: OWNED_KEYS.slice(),
         syncIntervalMs: SYNC_INTERVAL_MS,
+        hasValidSession: hasValidSession,
+        ensureAuthenticated: ensureAuthenticated,
         getCachedData: getCachedData,
         getSheet: getSheet,
         syncImmediate: syncImmediate,
