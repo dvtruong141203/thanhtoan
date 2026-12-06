@@ -29,6 +29,7 @@
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
             --ai-tint: rgba(99, 102, 241, 0.15);
             --ok: #34d399;
+            --warn: #fbbf24;
             --danger: #fb7185;
         }
 
@@ -134,6 +135,15 @@
         }
 
         .identity { min-width: 0; -webkit-box-flex: 1; -ms-flex: 1; flex: 1; }
+        .status-row {
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 6px;
+        }
         .ai-tag {
             display: inline-block;
             font-family: "JetBrains Mono", monospace;
@@ -146,6 +156,19 @@
             background-clip: text;
             color: transparent;
         }
+        .net-pill {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 1px 7px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        .net-pill.syncing { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+        .net-pill.offline { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); }
+
         .user-name {
             margin-top: 2px;
             font-size: 19px;
@@ -590,7 +613,10 @@
             <div class="wrap">
                 <header class="bar">
                     <div class="identity">
-                        <span class="ai-tag">AI WORKSPACE</span>
+                        <div class="status-row">
+                            <span class="ai-tag">AI WORKSPACE</span>
+                            <span id="netStatus" class="net-pill">Cache</span>
+                        </div>
                         <h1 class="user-name" id="headerName">Người dùng</h1>
                         <div class="balance" id="headerBalance">0 đ</div>
                     </div>
@@ -643,6 +669,13 @@
             fabMargin: 12,
             fabIdleMs: 2200
         };
+
+        var netStatusEl = document.getElementById("netStatus");
+        function setNetStatus(mode, label) {
+            if (!netStatusEl) return;
+            netStatusEl.className = "net-pill" + (mode ? " " + mode : "");
+            netStatusEl.textContent = label;
+        }
 
         function formatVND(n) {
             var num = Number(n);
@@ -830,7 +863,7 @@
                 resumePill.classList.add("show");
             }
             setDrawer(false);
-            refreshNow();
+            refreshNow(false);
         });
 
         resumePill.addEventListener("click", function () {
@@ -916,7 +949,7 @@
                 btn.type = "button";
                 btn.className = "btn primary";
                 btn.textContent = "Thử lại";
-                btn.addEventListener("click", refreshNow);
+                btn.addEventListener("click", function () { refreshNow(true); });
                 box.appendChild(btn);
             }
             appGrid.appendChild(box);
@@ -1064,23 +1097,31 @@
             refreshSidebarBtn.classList.toggle("spinning", Boolean(on));
         }
 
-        function refreshNow() {
+        function refreshNow(force) {
             setSpin(true);
+            setNetStatus("syncing", "Đang đồng bộ");
+
             var cached = window.dongbo && typeof window.dongbo.getCachedData === "function"
                 ? window.dongbo.getCachedData()
                 : null;
             if (cached) applyState(cached);
 
-            var syncFn = window.dongbo && typeof window.dongbo.forceSyncNow === "function"
+            var syncFn = force && window.dongbo && typeof window.dongbo.forceSyncNow === "function"
                 ? window.dongbo.forceSyncNow
                 : (window.dongbo && typeof window.dongbo.syncImmediate === "function" ? window.dongbo.syncImmediate : null);
 
             if (!syncFn) {
                 setSpin(false);
+                setNetStatus("", "Cache");
                 return;
             }
 
-            syncFn().catch(function (err) {
+            syncFn().then(function (bundle) {
+                if (bundle) applyState(bundle);
+                setNetStatus("", "Đã đồng bộ");
+            }, function (err) {
+                var isOff = navigator.onLine === false;
+                setNetStatus("offline", isOff ? "Mất mạng" : "Dùng cache");
                 if (!allApps.length) {
                     showEmpty((err && err.message) || "Không cập nhật được dữ liệu.", true);
                 }
@@ -1089,16 +1130,27 @@
             });
         }
 
-        refreshHomeBtn.addEventListener("click", refreshNow);
-        refreshSidebarBtn.addEventListener("click", refreshNow);
+        refreshHomeBtn.addEventListener("click", function () { refreshNow(true); });
+        refreshSidebarBtn.addEventListener("click", function () { refreshNow(true); });
+
+        window.addEventListener("online", function () { refreshNow(false); });
+        window.addEventListener("offline", function () { setNetStatus("offline", "Mất mạng"); });
 
         if (userSession && (userSession.email || userSession.id)) {
             var initCached = window.dongbo && typeof window.dongbo.getCachedData === "function"
                 ? window.dongbo.getCachedData()
                 : null;
-            if (initCached) applyState(initCached);
+            if (initCached) {
+                applyState(initCached);
+                setNetStatus("", "Cache");
+            } else {
+                setNetStatus("syncing", "Đang tải");
+            }
             if (window.dongbo && typeof window.dongbo.subscribe === "function") {
-                window.dongbo.subscribe(applyState);
+                window.dongbo.subscribe(function (bundle) {
+                    applyState(bundle);
+                    setNetStatus("", "Đã đồng bộ");
+                });
             }
             if (window.dongbo && typeof window.dongbo.start === "function") {
                 window.dongbo.start({ sheets: APP_CONFIG.sheets, immediate: true });
