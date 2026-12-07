@@ -172,49 +172,11 @@
             stroke-linejoin: round;
         }
 
-        .switcher {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px;
-            padding: 4px;
-            border-radius: 13px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-        }
-
-        .switch-item {
-            height: 35px;
-            border-radius: 10px;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
-            justify-content: center;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            color: var(--muted);
-        }
-        .switch-item.active {
-            background-image: var(--accent-grad);
-            color: var(--btn-ink);
-        }
-
         .heading h1 {
             font-size: 24px;
             font-weight: 800;
             letter-spacing: -0.025em;
             line-height: 1.15;
-        }
-        .heading p {
-            margin-top: 6px;
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.45;
         }
 
         .form {
@@ -323,12 +285,66 @@
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .msg {
-            font-size: 12.5px;
-            min-height: 18px;
+            display: none;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            background-color: rgba(251, 113, 133, 0.12);
             color: var(--err);
+            font-size: 12.5px;
+            font-weight: 600;
             line-height: 1.4;
         }
-        .msg.ok { color: var(--ok); }
+        .msg.show {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+        }
+        .msg::before {
+            content: "!";
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: var(--err);
+            color: var(--btn-ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            font-weight: 800;
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
+        }
+        .msg.ok {
+            border-color: rgba(52, 211, 153, 0.36);
+            background-color: rgba(52, 211, 153, 0.12);
+            color: var(--ok);
+        }
+        .msg.ok::before {
+            content: "✓";
+            background-color: var(--ok);
+        }
+        .msg.info {
+            border-color: var(--line);
+            background-color: var(--surface);
+            color: var(--muted);
+        }
+        .msg.info::before {
+            content: "…";
+            background-color: var(--surface-2);
+            color: var(--ink);
+        }
 
         .foot {
             padding-top: 12px;
@@ -360,14 +376,8 @@
                 </button>
             </div>
 
-            <nav class="switcher" aria-label="Chuyển đổi đăng nhập hoặc đăng ký">
-                <span class="switch-item active">Đăng nhập</span>
-                <a href="./register.html" class="switch-item">Đăng ký</a>
-            </nav>
-
             <div class="heading">
                 <h1>Đăng nhập</h1>
-                <p>Đọc nhanh cache trình duyệt trước khi gọi máy chủ.</p>
             </div>
 
             <form id="loginForm" class="form" novalidate>
@@ -425,6 +435,31 @@
         applyTheme(savedTheme);
         themeBtn.addEventListener("click", function () {
             applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+        });
+
+        var statusTimer = null;
+        function clearStatus() {
+            clearTimeout(statusTimer);
+            statusTimer = null;
+            var el = document.getElementById("statusMsg");
+            if (!el) return;
+            el.textContent = "";
+            el.className = "msg";
+        }
+        function showStatus(text, type, autoHideMs) {
+            var el = document.getElementById("statusMsg");
+            if (!el) return;
+            clearTimeout(statusTimer);
+            statusTimer = null;
+            if (!text) { clearStatus(); return; }
+            var kind = type || "err";
+            el.textContent = text;
+            el.className = "msg show" + (kind === "err" ? "" : " " + kind);
+            var delay = autoHideMs !== undefined ? autoHideMs : (kind === "info" ? 0 : 2000);
+            if (delay > 0) statusTimer = setTimeout(clearStatus, delay);
+        }
+        document.addEventListener("input", function (ev) {
+            if (ev.target && ev.target.classList.contains("input")) clearStatus();
         });
 
         var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
@@ -486,12 +521,11 @@
             e.preventDefault();
             var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
             var pw = String(pwInput.value || "").trim();
-            var msgEl = document.getElementById("statusMsg");
             var btn = document.getElementById("loginBtn");
 
-            msgEl.className = "msg";
+            clearStatus();
             if (!email || !pw) {
-                msgEl.textContent = "Vui lòng nhập đầy đủ email và mật khẩu.";
+                showStatus("Vui lòng nhập đầy đủ email và mật khẩu.", "err");
                 return;
             }
 
@@ -516,8 +550,7 @@
                 };
                 try { localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData)); } catch (err) {}
 
-                msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng nhập thành công.";
+                showStatus("Đăng nhập thành công.", "ok");
 
                 if (window.dongbo && typeof window.dongbo.syncImmediate === "function") {
                     window.dongbo.syncImmediate().catch(function () {}).then(goHome);
@@ -534,12 +567,12 @@
             if (cachedMatch) { finishLogin(cachedMatch); return; }
 
             if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
-                msgEl.textContent = "Không tìm thấy dịch vụ xác thực.";
+                showStatus("Không tìm thấy dịch vụ xác thực.", "err");
                 btn.disabled = false;
                 return;
             }
 
-            msgEl.textContent = "Đang xác thực...";
+            showStatus("Đang xác thực...", "info");
             var api = window.thanhtoan("TaiKhoan");
 
             api.check({ C: email, D: pw })
@@ -551,14 +584,14 @@
                         if (matchRow(rows[j])) { found = rows[j]; break; }
                     }
                     if (!found) {
-                        msgEl.textContent = "Email hoặc mật khẩu không chính xác.";
+                        showStatus("Email hoặc mật khẩu không chính xác.", "err");
                         btn.disabled = false;
                         return;
                     }
                     finishLogin(found);
                 })
                 .catch(function (err) {
-                    msgEl.textContent = (err && err.message) || "Email hoặc mật khẩu không chính xác.";
+                    showStatus((err && err.message) || "Email hoặc mật khẩu không chính xác.", "err");
                     btn.disabled = false;
                 });
         });
