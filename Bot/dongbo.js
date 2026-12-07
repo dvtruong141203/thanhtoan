@@ -119,10 +119,89 @@
         redirectToLogin(redirectUrl);
     }
 
+    function verifySessionAgainstBundle(bundle, strictEmptyAccounts) {
+        if (!hasValidSession()) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+
+        var sess = readJson(SESSION_KEY, null);
+        var src = bundle && typeof bundle === "object" ? bundle : getCachedData();
+        var accounts = Array.isArray(src.taiKhoan)
+            ? src.taiKhoan
+            : (Array.isArray(src.tai_khoan) ? src.tai_khoan : null);
+
+        if (!Array.isArray(accounts)) {
+            return true;
+        }
+
+        if (accounts.length === 0) {
+            var prevAccounts = readJson(SHEET_KEYS.tai_khoan, []);
+            if (strictEmptyAccounts || (Array.isArray(prevAccounts) && prevAccounts.length > 0)) {
+                forceLogoutAndClear(LOGIN_URL);
+                return false;
+            }
+            return true;
+        }
+
+        var sessId = String((sess && sess.id) || "").trim();
+        var sessEmail = String((sess && sess.email) || "").trim().toLowerCase();
+        var matched = null;
+
+        for (var i = 0; i < accounts.length; i++) {
+            var r = accounts[i];
+            if (!r || typeof r !== "object") continue;
+            var rId = String(r.A || "").trim();
+            var rEmail = String(r.C || "").trim().toLowerCase();
+
+            if ((sessId && rId && rId === sessId) || (sessEmail && rEmail && rEmail === sessEmail)) {
+                matched = r;
+                break;
+            }
+        }
+
+        if (!matched) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+
+        if (sessId) {
+            var matchedId = String(matched.A || "").trim();
+            if (matchedId && matchedId !== sessId) {
+                forceLogoutAndClear(LOGIN_URL);
+                return false;
+            }
+        }
+
+        var sheetEmail = String(matched.C || "").trim().toLowerCase();
+        if (sessEmail && sheetEmail && sheetEmail !== sessEmail) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+
+        var sheetRole = String(matched.F || "user").trim().toLowerCase();
+        var sessRole = String((sess && sess.role) || "user").trim().toLowerCase();
+        if (sessRole && sheetRole && sheetRole !== sessRole) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+
+        var sessPw = sess && sess.password !== undefined && sess.password !== null ? String(sess.password).trim() : "";
+        var sheetPw = matched.D !== undefined && matched.D !== null ? String(matched.D).trim() : "";
+        if (sessPw && sheetPw !== sessPw) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+
+        return true;
+    }
+
     function ensureAuthenticated(redirectUrl) {
-        if (hasValidSession()) return true;
-        forceLogoutAndClear(redirectUrl === undefined ? LOGIN_URL : redirectUrl);
-        return false;
+        if (!hasValidSession()) {
+            forceLogoutAndClear(redirectUrl === undefined ? LOGIN_URL : redirectUrl);
+            return false;
+        }
+        return verifySessionAgainstBundle(getCachedData(), false);
     }
 
     function pickArray(obj, names, fallbackKey) {
@@ -184,15 +263,9 @@
                 }
 
                 if (data.type === "bundle_updated") {
-                    if (!hasValidSession()) {
-                        forceLogoutAndClear(LOGIN_URL);
-                        return;
-                    }
-                    if (data.bundle && typeof data.bundle === "object") {
-                        notify(data.bundle);
-                    } else {
-                        notify(getCachedData());
-                    }
+                    var nextBundle = (data.bundle && typeof data.bundle === "object") ? data.bundle : getCachedData();
+                    if (!verifySessionAgainstBundle(nextBundle, false)) return;
+                    notify(nextBundle);
                 }
             };
         } catch (e) {
@@ -270,19 +343,11 @@
         return check.tabId === TAB_ID;
     }
 
-    function saveBundle(allData) {
-        if (!hasValidSession()) {
-            forceLogoutAndClear(LOGIN_URL);
-            return getCachedData();
-        }
+    function saveBundle(allData, fromServer) {
         var src = allData && typeof allData === "object" ? allData : {};
         var acc = pickArray(src, ["TaiKhoan", "taiKhoan", "tai_khoan"], SHEET_KEYS.tai_khoan);
         var pay = pickArray(src, ["Thanh toán", "ThanhToan", "thanhToan", "thanh_toan"], SHEET_KEYS.thanh_toan);
         var home = pickArray(src, ["Home", "home"], SHEET_KEYS.home);
-
-        writeJson(SHEET_KEYS.tai_khoan, acc);
-        writeJson(SHEET_KEYS.thanh_toan, pay);
-        writeJson(SHEET_KEYS.home, home);
 
         var bundle = {
             taiKhoan: acc,
@@ -291,6 +356,15 @@
             tai_khoan: acc,
             thanh_toan: pay
         };
+
+        if (!verifySessionAgainstBundle(bundle, Boolean(fromServer))) {
+            return getCachedData();
+        }
+
+        writeJson(SHEET_KEYS.tai_khoan, acc);
+        writeJson(SHEET_KEYS.thanh_toan, pay);
+        writeJson(SHEET_KEYS.home, home);
+
         notify(bundle);
         emitChannel({ type: "bundle_updated", sender: TAB_ID, bundle: bundle });
         return bundle;
@@ -335,7 +409,7 @@
                     writeLeader(TAB_ID, Date.now() + LEASE_TTL_MS, Date.now());
                 }
                 var raw = (res && res.all_data) || (res && typeof res === "object" ? res : {});
-                return saveBundle(raw);
+                return saveBundle(raw, true);
             })
             .catch(function (err) {
                 isSyncing = false;
@@ -383,7 +457,7 @@
             : (norm === "thanhToan" ? SHEET_KEYS.thanh_toan : SHEET_KEYS.home);
 
         if (addRes && addRes.all_data && typeof addRes.all_data === "object") {
-            saveBundle(addRes.all_data);
+            saveBundle(addRes.all_data, true);
             var st = readLeader();
             writeLeader(st.tabId || TAB_ID, Math.max(st.expiresAt, Date.now() + LEASE_TTL_MS), Date.now());
             return Promise.resolve(getCachedData());
@@ -423,10 +497,7 @@
     }
 
     function start(opts) {
-        if (!hasValidSession()) {
-            forceLogoutAndClear(LOGIN_URL);
-            return;
-        }
+        if (!ensureAuthenticated(LOGIN_URL)) return;
         var options = opts || {};
         if (Array.isArray(options.sheets) && options.sheets.length) {
             activeSheets = options.sheets;
@@ -466,10 +537,7 @@
                 forceLogoutAndClear(LOGIN_URL);
                 return;
             }
-            if (!hasValidSession()) {
-                forceLogoutAndClear(LOGIN_URL);
-                return;
-            }
+            if (!verifySessionAgainstBundle(getCachedData(), false)) return;
             if (
                 e.key === SHEET_KEYS.tai_khoan ||
                 e.key === SHEET_KEYS.thanh_toan ||
@@ -496,6 +564,7 @@
         ownedKeys: OWNED_KEYS.slice(),
         syncIntervalMs: SYNC_INTERVAL_MS,
         hasValidSession: hasValidSession,
+        verifySessionAgainstBundle: verifySessionAgainstBundle,
         ensureAuthenticated: ensureAuthenticated,
         getCachedData: getCachedData,
         getSheet: getSheet,
