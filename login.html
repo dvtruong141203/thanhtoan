@@ -17,7 +17,7 @@
             --bg: #070a12;
             --surface: #0e1424;
             --surface-2: #161f36;
-            --surface-glass: rgba(14, 20, 36, 0.92);
+            --surface-glass: rgba(14, 20, 36, 0.94);
             --ink: #f6f8fc;
             --muted: #8c97b3;
             --line: rgba(148, 163, 184, 0.16);
@@ -35,7 +35,7 @@
             --bg: #f4f7fb;
             --surface: #ffffff;
             --surface-2: #edf2f8;
-            --surface-glass: rgba(255, 255, 255, 0.94);
+            --surface-glass: rgba(255, 255, 255, 0.96);
             --ink: #0f172a;
             --muted: #596784;
             --line: rgba(15, 23, 42, 0.12);
@@ -70,15 +70,15 @@
             -webkit-box-pack: center;
             -ms-flex-pack: center;
             justify-content: center;
-            padding: 20px 16px 26px;
-            padding: calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+            padding: 24px 16px 76px;
+            padding: calc(24px + env(safe-area-inset-top)) 16px calc(76px + env(safe-area-inset-bottom));
             -webkit-font-smoothing: antialiased;
         }
 
         .frame {
             width: 100%;
-            max-width: 416px;
-            border-radius: 24px;
+            max-width: 456px;
+            border-radius: 26px;
             padding: 1px;
             background-image: linear-gradient(140deg, rgba(56, 189, 248, 0.42), var(--line) 50%, rgba(217, 70, 239, 0.42));
             box-shadow: var(--shadow);
@@ -86,8 +86,8 @@
 
         .card {
             width: 100%;
-            padding: 24px 22px 20px;
-            border-radius: 23px;
+            padding: 28px 24px 24px;
+            border-radius: 25px;
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(22px);
             backdrop-filter: blur(22px);
@@ -97,7 +97,7 @@
             -webkit-box-orient: vertical;
             -ms-flex-direction: column;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
         }
 
         .top-row {
@@ -120,35 +120,41 @@
             -webkit-box-align: center;
             -ms-flex-align: center;
             align-items: center;
-            gap: 7px;
-            height: 30px;
-            padding: 0 12px;
+            gap: 8px;
+            height: 32px;
+            padding: 0 13px;
             border-radius: 999px;
             background-color: var(--surface);
             border: 1px solid var(--line);
             font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
             letter-spacing: 0.05em;
             color: var(--ink);
+            white-space: nowrap;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
         }
 
         .brand-dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background-image: var(--accent-grad);
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
         }
 
         .theme-btn {
-            height: 30px;
-            padding: 0 11px;
+            width: 78px;
+            height: 32px;
+            padding: 0 12px;
             border-radius: 999px;
             border: 1px solid var(--line);
             background-color: var(--surface-2);
             color: var(--ink);
             font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
             display: -webkit-inline-box;
             display: -ms-inline-flexbox;
@@ -156,27 +162,35 @@
             -webkit-box-align: center;
             -ms-flex-align: center;
             align-items: center;
-            gap: 5px;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            gap: 6px;
             cursor: pointer;
+            white-space: nowrap;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
             -webkit-transition: border-color 0.15s ease;
             transition: border-color 0.15s ease;
         }
         .theme-btn:hover { border-color: var(--line-hi); }
         .theme-btn svg {
-            width: 13px;
-            height: 13px;
+            width: 14px;
+            height: 14px;
             stroke: currentColor;
             fill: none;
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
         }
 
         .heading h1 {
-            font-size: 24px;
+            font-size: 27px;
             font-weight: 800;
             letter-spacing: -0.025em;
-            line-height: 1.15;
+            line-height: 1.2;
         }
 
         .form {
@@ -186,12 +200,12 @@
             -webkit-box-orient: vertical;
             -ms-flex-direction: column;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .field-box {
-            padding: 10px 12px 11px;
-            border-radius: 14px;
+            padding: 12px 15px 13px;
+            border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
             -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -204,10 +218,11 @@
 
         .label {
             display: block;
-            font-size: 11.5px;
+            font-size: 12.5px;
             font-weight: 700;
             color: var(--muted);
-            margin-bottom: 5px;
+            line-height: 1.3;
+            margin-bottom: 6px;
         }
 
         .input-wrap {
@@ -222,27 +237,28 @@
 
         .input {
             width: 100%;
-            height: 28px;
+            height: 32px;
             padding: 0;
             border: 0;
             background-color: transparent;
             color: var(--ink);
             font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 500;
+            line-height: 32px;
             outline: none;
         }
-        .input.has-toggle { padding-right: 34px; }
+        .input.has-toggle { padding-right: 38px; }
         .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.65; }
         .input::placeholder { color: var(--muted); opacity: 0.65; }
 
         .eye-btn {
             position: absolute;
             right: -2px;
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border: 0;
-            border-radius: 8px;
+            border-radius: 9px;
             background-color: transparent;
             color: var(--muted);
             display: -webkit-inline-box;
@@ -255,11 +271,13 @@
             -ms-flex-pack: center;
             justify-content: center;
             cursor: pointer;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
         }
         .eye-btn:hover { color: var(--ink); }
         .eye-btn svg {
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
             stroke: currentColor;
             fill: none;
             stroke-width: 1.9;
@@ -268,51 +286,70 @@
         }
 
         .btn-primary {
-            height: 46px;
+            height: 48px;
             border: 0;
-            border-radius: 13px;
+            border-radius: 14px;
             background-image: var(--accent-grad);
             color: var(--btn-ink);
             font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            margin-top: 2px;
+            margin-top: 4px;
             -webkit-transition: filter 0.15s ease, opacity 0.15s ease;
             transition: filter 0.15s ease, opacity 0.15s ease;
         }
         .btn-primary:hover { filter: brightness(1.06); }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .msg {
+        .toast-msg {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            z-index: 9999;
+            width: calc(100% - 32px);
+            max-width: 420px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(251, 113, 133, 0.42);
+            background-color: var(--surface-glass);
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+            color: var(--err);
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.4;
             display: none;
             -webkit-box-align: center;
             -ms-flex-align: center;
             align-items: center;
-            gap: 9px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid rgba(251, 113, 133, 0.35);
-            background-color: rgba(251, 113, 133, 0.12);
-            color: var(--err);
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1.4;
+            gap: 10px;
+            -webkit-transform: translateX(-50%) translateY(12px);
+            transform: translateX(-50%) translateY(12px);
+            opacity: 0;
+            pointer-events: none;
+            -webkit-transition: opacity 0.18s ease, -webkit-transform 0.2s ease;
+            transition: opacity 0.18s ease, transform 0.2s ease;
         }
-        .msg.show {
+        .toast-msg.show {
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
+            opacity: 1;
+            -webkit-transform: translateX(-50%) translateY(0);
+            transform: translateX(-50%) translateY(0);
         }
-        .msg::before {
+        .toast-msg::before {
             content: "!";
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background-color: var(--err);
             color: var(--btn-ink);
             font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             display: -webkit-inline-box;
             display: -ms-inline-flexbox;
@@ -326,30 +363,28 @@
             -ms-flex-negative: 0;
             flex-shrink: 0;
         }
-        .msg.ok {
-            border-color: rgba(52, 211, 153, 0.36);
-            background-color: rgba(52, 211, 153, 0.12);
+        .toast-msg.ok {
+            border-color: rgba(52, 211, 153, 0.42);
             color: var(--ok);
         }
-        .msg.ok::before {
+        .toast-msg.ok::before {
             content: "✓";
             background-color: var(--ok);
         }
-        .msg.info {
-            border-color: var(--line);
-            background-color: var(--surface);
-            color: var(--muted);
+        .toast-msg.info {
+            border-color: var(--line-hi);
+            color: var(--ink);
         }
-        .msg.info::before {
+        .toast-msg.info::before {
             content: "…";
             background-color: var(--surface-2);
             color: var(--ink);
         }
 
         .foot {
-            padding-top: 12px;
+            padding-top: 14px;
             border-top: 1px solid var(--line);
-            font-size: 12.5px;
+            font-size: 13.5px;
             color: var(--muted);
             text-align: center;
         }
@@ -397,7 +432,6 @@
                         </button>
                     </div>
                 </div>
-                <div id="statusMsg" class="msg"></div>
                 <button id="loginBtn" type="submit" class="btn-primary">Đăng nhập</button>
             </form>
 
@@ -406,6 +440,8 @@
             </div>
         </main>
     </div>
+
+    <div id="statusMsg" class="toast-msg" role="alert" aria-live="polite"></div>
 
     <script src="./Bot/thanhtoan.js"></script>
     <script src="./Bot/dongbo.js"></script>
@@ -444,7 +480,7 @@
             var el = document.getElementById("statusMsg");
             if (!el) return;
             el.textContent = "";
-            el.className = "msg";
+            el.className = "toast-msg";
         }
         function showStatus(text, type, autoHideMs) {
             var el = document.getElementById("statusMsg");
@@ -454,13 +490,10 @@
             if (!text) { clearStatus(); return; }
             var kind = type || "err";
             el.textContent = text;
-            el.className = "msg show" + (kind === "err" ? "" : " " + kind);
+            el.className = "toast-msg show" + (kind === "err" ? "" : " " + kind);
             var delay = autoHideMs !== undefined ? autoHideMs : (kind === "info" ? 0 : 2000);
             if (delay > 0) statusTimer = setTimeout(clearStatus, delay);
         }
-        document.addEventListener("input", function (ev) {
-            if (ev.target && ev.target.classList.contains("input")) clearStatus();
-        });
 
         var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
 
