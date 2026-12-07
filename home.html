@@ -910,8 +910,8 @@
                 purgeAllAppData();
                 return;
             }
-            if (window.dongbo && typeof window.dongbo.verifySessionAgainstBundle === "function") {
-                if (!window.dongbo.verifySessionAgainstBundle(state)) return;
+            if (window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
+                if (!window.dongbo.reconcileAuthWithResponse(freshSess, state, false)) return;
             }
             userSession = readSession() || freshSess;
             if (!state || typeof state !== "object") return;
