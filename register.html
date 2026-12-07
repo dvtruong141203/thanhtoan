@@ -7,46 +7,46 @@
     <link rel="manifest" href="./Bot/manifest.json">
     <link rel="icon" type="image/png" href="./Bot/icon-192.png">
     <link rel="apple-touch-icon" href="./Bot/icon-192.png">
-    <meta name="theme-color" content="#060811">
+    <meta name="theme-color" content="#070a12">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root,
         [data-theme="dark"] {
-            --bg: #060811;
-            --surface: #0d1220;
-            --surface-2: #141c30;
-            --surface-glass: rgba(13, 18, 32, 0.92);
-            --ink: #f5f8fc;
-            --muted: #8b96b0;
+            --bg: #070a12;
+            --surface: #0e1424;
+            --surface-2: #161f36;
+            --surface-glass: rgba(14, 20, 36, 0.92);
+            --ink: #f6f8fc;
+            --muted: #8c97b3;
             --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(34, 211, 238, 0.58);
-            --glow-a: rgba(34, 211, 238, 0.18);
-            --glow-b: rgba(192, 132, 252, 0.18);
-            --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
-            --btn-ink: #05070d;
+            --line-hi: rgba(56, 189, 248, 0.62);
+            --glow-a: rgba(56, 189, 248, 0.18);
+            --glow-b: rgba(168, 85, 247, 0.18);
+            --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #d946ef 100%);
+            --btn-ink: #060911;
             --ok: #34d399;
             --err: #fb7185;
-            --shadow: 0 26px 64px rgba(0, 0, 0, 0.56);
+            --shadow: 0 28px 68px rgba(0, 0, 0, 0.58);
         }
 
         [data-theme="light"] {
-            --bg: #f6f8fc;
+            --bg: #f4f7fb;
             --surface: #ffffff;
-            --surface-2: #eef2f9;
+            --surface-2: #edf2f8;
             --surface-glass: rgba(255, 255, 255, 0.94);
             --ink: #0f172a;
-            --muted: #5a6782;
+            --muted: #596784;
             --line: rgba(15, 23, 42, 0.12);
-            --line-hi: rgba(79, 70, 229, 0.48);
-            --glow-a: rgba(14, 165, 233, 0.14);
-            --glow-b: rgba(139, 92, 246, 0.14);
-            --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 52%, #9333ea 100%);
+            --line-hi: rgba(37, 99, 235, 0.52);
+            --glow-a: rgba(56, 189, 248, 0.16);
+            --glow-b: rgba(168, 85, 247, 0.13);
+            --accent-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #c026d3 100%);
             --btn-ink: #ffffff;
             --ok: #0f766e;
             --err: #be123c;
-            --shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+            --shadow: 0 22px 54px rgba(15, 23, 42, 0.09);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -57,8 +57,8 @@
             font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             background-image:
-                radial-gradient(ellipse 70% 46% at 14% 8%, var(--glow-a), transparent 72%),
-                radial-gradient(ellipse 66% 52% at 88% 90%, var(--glow-b), transparent 72%);
+                radial-gradient(ellipse 72% 48% at 12% 8%, var(--glow-a), transparent 72%),
+                radial-gradient(ellipse 68% 52% at 90% 92%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
             display: -webkit-box;
@@ -77,20 +77,20 @@
 
         .frame {
             width: 100%;
-            max-width: 412px;
-            border-radius: 22px;
+            max-width: 416px;
+            border-radius: 24px;
             padding: 1px;
-            background-image: linear-gradient(145deg, rgba(34, 211, 238, 0.36), var(--line) 50%, rgba(192, 132, 252, 0.36));
+            background-image: linear-gradient(140deg, rgba(56, 189, 248, 0.42), var(--line) 50%, rgba(217, 70, 239, 0.42));
             box-shadow: var(--shadow);
         }
 
         .card {
             width: 100%;
             padding: 24px 22px 20px;
-            border-radius: 21px;
+            border-radius: 23px;
             background-color: var(--surface-glass);
-            -webkit-backdrop-filter: blur(20px);
-            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(22px);
+            backdrop-filter: blur(22px);
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -100,7 +100,7 @@
             gap: 16px;
         }
 
-        .head-top {
+        .top-row {
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -110,29 +110,39 @@
             -webkit-box-pack: justify;
             -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
+        .brand-pill {
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 7px;
+            height: 30px;
+            padding: 0 12px;
             border-radius: 999px;
-            background-color: rgba(99, 102, 241, 0.12);
+            background-color: var(--surface);
             border: 1px solid var(--line);
             font-family: "JetBrains Mono", monospace;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            background-image: var(--ai-grad);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            letter-spacing: 0.05em;
+            color: var(--ink);
+        }
+
+        .brand-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-image: var(--accent-grad);
         }
 
         .theme-btn {
             height: 30px;
-            padding: 0 10px;
+            padding: 0 11px;
             border-radius: 999px;
             border: 1px solid var(--line);
             background-color: var(--surface-2);
@@ -160,18 +170,19 @@
             stroke-linejoin: round;
         }
 
-        .tabs {
+        .switcher {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 4px;
             padding: 4px;
-            border-radius: 12px;
+            border-radius: 13px;
             background-color: var(--surface);
             border: 1px solid var(--line);
         }
-        .tab {
-            height: 34px;
-            border-radius: 9px;
+
+        .switch-item {
+            height: 35px;
+            border-radius: 10px;
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -186,13 +197,23 @@
             text-decoration: none;
             color: var(--muted);
         }
-        .tab.active {
-            background-image: var(--ai-grad);
+        .switch-item.active {
+            background-image: var(--accent-grad);
             color: var(--btn-ink);
         }
 
-        .title { font-size: 23px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
-        .sub { margin-top: 5px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+        .heading h1 {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+        .heading p {
+            margin-top: 5px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
 
         .form {
             display: -webkit-box;
@@ -201,32 +222,74 @@
             -webkit-box-orient: vertical;
             -ms-flex-direction: column;
             flex-direction: column;
-            gap: 12px;
+            gap: 11px;
         }
-        .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-        .input-wrap { position: relative; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; }
+
+        .field-box {
+            padding: 9px 12px 10px;
+            border-radius: 14px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .field-box:focus-within {
+            border-color: var(--line-hi);
+            background-color: var(--surface-2);
+        }
+
+        .label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+        }
 
         .input {
             width: 100%;
-            height: 42px;
-            padding: 0 13px;
-            border-radius: 12px;
-            border: 1px solid var(--line);
-            background-color: var(--surface);
+            height: 26px;
+            padding: 0;
+            border: 0;
+            background-color: transparent;
             color: var(--ink);
             font-family: inherit;
             font-size: 14px;
+            font-weight: 500;
             outline: none;
         }
-        .input.has-toggle { padding-right: 42px; }
-        .input:focus { border-color: var(--line-hi); background-color: var(--surface-2); }
-        .code-input { font-family: "JetBrains Mono", monospace; letter-spacing: 0.24em; text-align: center; font-size: 16px; }
+        .input.has-toggle { padding-right: 34px; }
+        .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.65; }
+        .input::placeholder { color: var(--muted); opacity: 0.65; }
+
+        .code-input {
+            height: 40px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background-color: var(--surface-2);
+            font-family: "JetBrains Mono", monospace;
+            letter-spacing: 0.24em;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
 
         .eye-btn {
             position: absolute;
-            right: 6px;
-            width: 32px;
-            height: 32px;
+            right: -2px;
+            width: 30px;
+            height: 30px;
             border: 0;
             border-radius: 8px;
             background-color: transparent;
@@ -242,14 +305,22 @@
             justify-content: center;
             cursor: pointer;
         }
-        .eye-btn:hover { color: var(--ink); background-color: var(--surface-2); }
-        .eye-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .eye-btn:hover { color: var(--ink); }
+        .eye-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
 
         .btn-primary {
             height: 44px;
             border: 0;
-            border-radius: 12px;
-            background-image: var(--ai-grad);
+            border-radius: 13px;
+            background-image: var(--accent-grad);
             color: var(--btn-ink);
             font-family: inherit;
             font-size: 13.5px;
@@ -279,7 +350,7 @@
             flex-direction: column;
             gap: 10px;
             padding: 12px;
-            border-radius: 12px;
+            border-radius: 14px;
             background-color: var(--surface);
             border: 1px solid var(--line);
         }
@@ -287,7 +358,12 @@
         .verify-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
         .verify-note strong { color: var(--ink); }
 
-        .msg { font-size: 12.5px; min-height: 18px; color: var(--err); line-height: 1.4; }
+        .msg {
+            font-size: 12.5px;
+            min-height: 18px;
+            color: var(--err);
+            line-height: 1.4;
+        }
         .msg.ok { color: var(--ok); }
 
         .foot {
@@ -297,16 +373,20 @@
             color: var(--muted);
             text-align: center;
         }
-        .foot a { color: var(--ink); text-decoration: none; font-weight: 600; }
-        .foot a:hover { color: #22d3ee; }
+        .foot a {
+            color: var(--ink);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .foot a:hover { color: #38bdf8; }
         [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
 </head>
 <body>
     <div class="frame">
         <main class="card">
-            <div class="head-top">
-                <span class="badge">AURORA AI</span>
+            <div class="top-row">
+                <span class="brand-pill"><span class="brand-dot"></span>PRISM STUDIO</span>
                 <button type="button" id="themeBtn" class="theme-btn" aria-label="Đổi chủ đề">
                     <svg id="themeIcon" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="4"/>
@@ -316,26 +396,26 @@
                 </button>
             </div>
 
-            <nav class="tabs" aria-label="Tài khoản">
-                <a href="./login.html" class="tab">Đăng nhập</a>
-                <span class="tab active">Đăng ký</span>
+            <nav class="switcher" aria-label="Chuyển đổi đăng nhập hoặc đăng ký">
+                <a href="./login.html" class="switch-item">Đăng nhập</a>
+                <span class="switch-item active">Đăng ký</span>
             </nav>
 
-            <div>
-                <h1 class="title">Tạo tài khoản mới</h1>
-                <p class="sub">Xác nhận mật khẩu và xác thực email trước khi lưu.</p>
+            <div class="heading">
+                <h1>Đăng ký tài khoản</h1>
+                <p>Xác nhận mật khẩu và xác thực email trước khi tạo tài khoản.</p>
             </div>
 
             <form id="registerForm" class="form">
-                <div>
+                <div class="field-box">
                     <label for="nameInput" class="label">Họ và tên</label>
                     <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required>
                 </div>
-                <div>
+                <div class="field-box">
                     <label for="emailInput" class="label">Email</label>
                     <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
                 </div>
-                <div>
+                <div class="field-box">
                     <label for="passwordInput" class="label">Mật khẩu</label>
                     <div class="input-wrap">
                         <input id="passwordInput" type="password" class="input has-toggle" placeholder="Ít nhất 6 ký tự" required minlength="6" autocomplete="new-password">
@@ -347,7 +427,7 @@
                         </button>
                     </div>
                 </div>
-                <div>
+                <div class="field-box">
                     <label for="confirmPasswordInput" class="label">Xác nhận mật khẩu</label>
                     <div class="input-wrap">
                         <input id="confirmPasswordInput" type="password" class="input has-toggle" placeholder="Nhập lại mật khẩu" required minlength="6" autocomplete="new-password">
@@ -395,7 +475,7 @@
             var next = theme === "light" ? "light" : "dark";
             document.documentElement.setAttribute("data-theme", next);
             try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f6f8fc" : "#060811");
+            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f4f7fb" : "#070a12");
             if (next === "light") {
                 themeLabel.textContent = "Tối";
                 themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
@@ -577,6 +657,7 @@
                 var sessionData = {
                     id: finalId,
                     email: email,
+                    password: pw,
                     hoTen: (createdRow && String(createdRow.E || "").trim()) || hoTen,
                     role: (createdRow && String(createdRow.F || "").trim()) || "user",
                     soDu: Number(String((createdRow && createdRow.G) || "0").replace(/[^\d.-]/g, "")) || 0,
