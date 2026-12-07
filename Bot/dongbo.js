@@ -8,6 +8,11 @@
         tai_khoan: "sheet_tai_khoan",
         home: "sheet_home"
     };
+    var THREE_SHEET_KEYS = [
+        SHEET_KEYS.tai_khoan,
+        SHEET_KEYS.thanh_toan,
+        SHEET_KEYS.home
+    ];
     var OWNED_KEYS = [
         SESSION_KEY,
         LEADER_KEY,
@@ -58,20 +63,20 @@
         } catch (e) {}
     }
 
-    function hasValidSession() {
-        var sess = readJson(SESSION_KEY, null);
-        if (!sess || typeof sess !== "object") return false;
-        var email = String(sess.email || "").trim();
-        var id = String(sess.id || "").trim();
-        return Boolean(email || id);
+    function removeStorageKey(key) {
+        try {
+            global.localStorage.removeItem(key);
+        } catch (e) {}
     }
 
     function clearOwnedStorage() {
-        try {
-            for (var i = 0; i < OWNED_KEYS.length; i++) {
-                global.localStorage.removeItem(OWNED_KEYS[i]);
-            }
-        } catch (e) {}
+        for (var i = 0; i < OWNED_KEYS.length; i++) {
+            removeStorageKey(OWNED_KEYS[i]);
+        }
+        for (var j = 0; j < THREE_SHEET_KEYS.length; j++) {
+            removeStorageKey(THREE_SHEET_KEYS[j]);
+        }
+        removeStorageKey(SESSION_KEY);
     }
 
     function clearSyncTimers() {
@@ -119,81 +124,102 @@
         redirectToLogin(redirectUrl);
     }
 
-    function verifySessionAgainstBundle(bundle, strictEmptyAccounts) {
-        if (!hasValidSession()) {
+    function hasValidSession() {
+        var sess = readJson(SESSION_KEY, null);
+        if (!sess || typeof sess !== "object") return false;
+        var email = String(sess.email || "").trim();
+        var id = String(sess.id || "").trim();
+        return Boolean(email || id);
+    }
+
+    function extractAccountsFromResponse(resOrBundle) {
+        if (!resOrBundle || typeof resOrBundle !== "object") return null;
+        var src = (resOrBundle.all_data && typeof resOrBundle.all_data === "object")
+            ? resOrBundle.all_data
+            : resOrBundle;
+        if (Array.isArray(src.taiKhoan)) return src.taiKhoan;
+        if (Array.isArray(src.tai_khoan)) return src.tai_khoan;
+        if (Array.isArray(src.TaiKhoan)) return src.TaiKhoan;
+        return null;
+    }
+
+    function reconcileAuthWithResponse(sessionOverride, resOrBundle, strictEmpty) {
+        var sess = sessionOverride !== undefined ? sessionOverride : readJson(SESSION_KEY, null);
+        if (!sess || typeof sess !== "object") {
             forceLogoutAndClear(LOGIN_URL);
             return false;
         }
 
-        var sess = readJson(SESSION_KEY, null);
-        var src = bundle && typeof bundle === "object" ? bundle : getCachedData();
-        var accounts = Array.isArray(src.taiKhoan)
-            ? src.taiKhoan
-            : (Array.isArray(src.tai_khoan) ? src.tai_khoan : null);
-
-        if (!Array.isArray(accounts)) {
-            return true;
+        var sessId = String(sess.id || "").trim();
+        var sessEmail = String(sess.email || "").trim().toLowerCase();
+        if (!sessId && !sessEmail) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
         }
 
+        var accounts = extractAccountsFromResponse(resOrBundle);
+        if (!Array.isArray(accounts)) {
+            var cached = getCachedData();
+            accounts = Array.isArray(cached.taiKhoan) ? cached.taiKhoan : null;
+        }
+        if (!Array.isArray(accounts)) return true;
+
         if (accounts.length === 0) {
-            var prevAccounts = readJson(SHEET_KEYS.tai_khoan, []);
-            if (strictEmptyAccounts || (Array.isArray(prevAccounts) && prevAccounts.length > 0)) {
+            var prevAcc = readJson(SHEET_KEYS.tai_khoan, []);
+            if (strictEmpty || (Array.isArray(prevAcc) && prevAcc.length > 0)) {
                 forceLogoutAndClear(LOGIN_URL);
                 return false;
             }
             return true;
         }
 
-        var sessId = String((sess && sess.id) || "").trim();
-        var sessEmail = String((sess && sess.email) || "").trim().toLowerCase();
-        var matched = null;
-
+        var found = null;
         for (var i = 0; i < accounts.length; i++) {
             var r = accounts[i];
             if (!r || typeof r !== "object") continue;
             var rId = String(r.A || "").trim();
             var rEmail = String(r.C || "").trim().toLowerCase();
-
             if ((sessId && rId && rId === sessId) || (sessEmail && rEmail && rEmail === sessEmail)) {
-                matched = r;
+                found = r;
                 break;
             }
         }
 
-        if (!matched) {
+        if (!found) {
             forceLogoutAndClear(LOGIN_URL);
             return false;
         }
 
-        if (sessId) {
-            var matchedId = String(matched.A || "").trim();
-            if (matchedId && matchedId !== sessId) {
-                forceLogoutAndClear(LOGIN_URL);
-                return false;
-            }
-        }
+        var rowId = String(found.A || "").trim();
+        var rowEmail = String(found.C || "").trim().toLowerCase();
+        var rowRole = String(found.F || "user").trim().toLowerCase();
+        var sessRole = String(sess.role || "user").trim().toLowerCase();
 
-        var sheetEmail = String(matched.C || "").trim().toLowerCase();
-        if (sessEmail && sheetEmail && sheetEmail !== sessEmail) {
+        if (sessId && rowId && rowId !== sessId) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+        if (sessEmail && rowEmail && rowEmail !== sessEmail) {
+            forceLogoutAndClear(LOGIN_URL);
+            return false;
+        }
+        if (sessRole && rowRole && rowRole !== sessRole) {
             forceLogoutAndClear(LOGIN_URL);
             return false;
         }
 
-        var sheetRole = String(matched.F || "user").trim().toLowerCase();
-        var sessRole = String((sess && sess.role) || "user").trim().toLowerCase();
-        if (sessRole && sheetRole && sheetRole !== sessRole) {
-            forceLogoutAndClear(LOGIN_URL);
-            return false;
-        }
-
-        var sessPw = sess && sess.password !== undefined && sess.password !== null ? String(sess.password).trim() : "";
-        var sheetPw = matched.D !== undefined && matched.D !== null ? String(matched.D).trim() : "";
-        if (sessPw && sheetPw !== sessPw) {
+        var sessPw = sess.password !== undefined && sess.password !== null ? String(sess.password).trim() : "";
+        var rowPw = found.D !== undefined && found.D !== null ? String(found.D).trim() : "";
+        if (sessPw && rowPw !== sessPw) {
             forceLogoutAndClear(LOGIN_URL);
             return false;
         }
 
         return true;
+    }
+
+    function verifySessionAgainstBundle(bundle, strictEmptyAccounts) {
+        return reconcileAuthWithResponse(readJson(SESSION_KEY, null), bundle, strictEmptyAccounts);
     }
 
     function ensureAuthenticated(redirectUrl) {
@@ -357,7 +383,7 @@
             thanh_toan: pay
         };
 
-        if (!verifySessionAgainstBundle(bundle, Boolean(fromServer))) {
+        if (!reconcileAuthWithResponse(readJson(SESSION_KEY, null), bundle, Boolean(fromServer))) {
             return getCachedData();
         }
 
@@ -400,8 +426,7 @@
                 isSyncing = false;
                 syncStartedAt = 0;
                 clearSyncTimers();
-                if (!hasValidSession()) {
-                    forceLogoutAndClear(LOGIN_URL);
+                if (!reconcileAuthWithResponse(readJson(SESSION_KEY, null), res, true)) {
                     return getCachedData();
                 }
                 var afterCur = readLeader();
@@ -564,6 +589,7 @@
         ownedKeys: OWNED_KEYS.slice(),
         syncIntervalMs: SYNC_INTERVAL_MS,
         hasValidSession: hasValidSession,
+        reconcileAuthWithResponse: reconcileAuthWithResponse,
         verifySessionAgainstBundle: verifySessionAgainstBundle,
         ensureAuthenticated: ensureAuthenticated,
         getCachedData: getCachedData,
