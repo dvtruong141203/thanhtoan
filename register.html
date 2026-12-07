@@ -27,6 +27,7 @@
             --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #d946ef 100%);
             --btn-ink: #060911;
             --ok: #34d399;
+            --warn: #fbbf24;
             --err: #fb7185;
             --shadow: 0 28px 68px rgba(0, 0, 0, 0.58);
         }
@@ -45,6 +46,7 @@
             --accent-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #c026d3 100%);
             --btn-ink: #ffffff;
             --ok: #0f766e;
+            --warn: #b45309;
             --err: #be123c;
             --shadow: 0 22px 54px rgba(15, 23, 42, 0.09);
         }
@@ -252,6 +254,63 @@
         .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.65; }
         .input::placeholder { color: var(--muted); opacity: 0.65; }
 
+        .meter-wrap {
+            margin-top: 8px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .meter-bar {
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background-color: var(--surface-2);
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background-color: var(--err);
+            -webkit-transition: width 0.2s ease, background-color 0.2s ease;
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        .meter-meta {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            color: var(--muted);
+            -ms-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .req-list {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            gap: 10px;
+            -ms-flex-wrap: wrap;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+        .req-item.met { color: var(--ok); font-weight: 600; }
+
         .code-input {
             height: 44px;
             padding: 0 12px;
@@ -315,17 +374,18 @@
 
         .btn-ghost {
             height: 40px;
-            padding: 0 14px;
+            padding: 0 13px;
             border-radius: 11px;
             border: 1px solid var(--line);
             background-color: var(--surface-2);
             color: var(--ink);
             font-family: inherit;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
+        .btn-ghost:disabled { opacity: 0.48; cursor: not-allowed; }
 
         .verify-box {
             display: none;
@@ -341,6 +401,7 @@
         .verify-box.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
         .verify-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
         .verify-note strong { color: var(--ink); }
+        .verify-actions { display: flex; gap: 8px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
 
         .toast-msg {
             position: fixed;
@@ -458,7 +519,7 @@
             <form id="registerForm" class="form">
                 <div class="field-box">
                     <label for="nameInput" class="label">Họ và tên</label>
-                    <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required>
+                    <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required autocomplete="name">
                 </div>
                 <div class="field-box">
                     <label for="emailInput" class="label">Email</label>
@@ -474,6 +535,17 @@
                                 <circle cx="12" cy="12" r="3"/>
                             </svg>
                         </button>
+                    </div>
+                    <div class="meter-wrap">
+                        <div class="meter-bar"><div id="pwMeterFill" class="meter-fill"></div></div>
+                        <div class="meter-meta">
+                            <span id="pwStrengthText">Độ mạnh: Yếu</span>
+                            <div class="req-list">
+                                <span id="reqLen" class="req-item">6+ ký tự</span>
+                                <span id="reqMix" class="req-item">Chữ & số</span>
+                                <span id="reqMatch" class="req-item">Khớp mật khẩu</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="field-box">
@@ -493,11 +565,12 @@
                     <div class="verify-note">Mã xác thực đã gửi tới <strong id="sentEmailText"></strong>.</div>
                     <div>
                         <label for="otpInput" class="label">Mã xác thực (6 số)</label>
-                        <input id="otpInput" type="text" maxlength="6" inputmode="numeric" class="input code-input" placeholder="000000">
+                        <input id="otpInput" type="text" maxlength="6" inputmode="numeric" class="input code-input" placeholder="000000" autocomplete="one-time-code">
                     </div>
-                    <div style="display:flex;gap:8px;">
+                    <div class="verify-actions">
                         <button type="button" id="confirmOtpBtn" class="btn-primary" style="flex:1;height:40px;">Xác nhận & Tạo</button>
                         <button type="button" id="resendOtpBtn" class="btn-ghost">Gửi lại</button>
+                        <button type="button" id="editInfoBtn" class="btn-ghost">Đổi thông tin</button>
                     </div>
                 </div>
 
@@ -517,6 +590,7 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         var THEME_KEY = "ui_theme";
+        var DRAFT_KEY = "register_draft_meta";
         var themeBtn = document.getElementById("themeBtn");
         var themeIcon = document.getElementById("themeIcon");
         var themeLabel = document.getElementById("themeLabel");
@@ -565,6 +639,78 @@
             if (delay > 0) statusTimer = setTimeout(clearStatus, delay);
         }
 
+        var nameInput = document.getElementById("nameInput");
+        var emailInput = document.getElementById("emailInput");
+        var passwordInput = document.getElementById("passwordInput");
+        var confirmPasswordInput = document.getElementById("confirmPasswordInput");
+        var otpInput = document.getElementById("otpInput");
+        var pwMeterFill = document.getElementById("pwMeterFill");
+        var pwStrengthText = document.getElementById("pwStrengthText");
+        var reqLen = document.getElementById("reqLen");
+        var reqMix = document.getElementById("reqMix");
+        var reqMatch = document.getElementById("reqMatch");
+
+        function updatePasswordHelper() {
+            var pw = String(passwordInput.value || "");
+            var cpw = String(confirmPasswordInput.value || "");
+            var hasLen = pw.length >= 6;
+            var hasLetter = /[A-Za-z]/.test(pw);
+            var hasDigit = /\d/.test(pw);
+            var hasSpecial = /[^A-Za-z0-9]/.test(pw);
+            var hasMix = hasLetter && hasDigit;
+            var isMatch = pw.length > 0 && pw === cpw;
+
+            reqLen.classList.toggle("met", hasLen);
+            reqMix.classList.toggle("met", hasMix);
+            reqMatch.classList.toggle("met", isMatch);
+
+            var score = 0;
+            if (pw.length > 0) score = 20;
+            if (hasLen) score = 45;
+            if (hasMix) score = 75;
+            if (hasMix && (pw.length >= 8 || hasSpecial)) score = 100;
+
+            pwMeterFill.style.width = score + "%";
+            if (score >= 85) {
+                pwMeterFill.style.backgroundColor = "var(--ok)";
+                pwStrengthText.textContent = "Độ mạnh: Mạnh";
+            } else if (score >= 50) {
+                pwMeterFill.style.backgroundColor = "var(--warn)";
+                pwStrengthText.textContent = "Độ mạnh: Trung bình";
+            } else {
+                pwMeterFill.style.backgroundColor = "var(--err)";
+                pwStrengthText.textContent = "Độ mạnh: Yếu";
+            }
+        }
+
+        function saveDraft() {
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                    hoTen: String(nameInput.value || "").trim(),
+                    email: String(emailInput.value || "").trim().toLowerCase()
+                }));
+            } catch (e) {}
+        }
+
+        function clearDraft() {
+            try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        }
+
+        try {
+            var rawDraft = localStorage.getItem(DRAFT_KEY);
+            if (rawDraft) {
+                var parsedDraft = JSON.parse(rawDraft);
+                if (parsedDraft && parsedDraft.hoTen) nameInput.value = parsedDraft.hoTen;
+                if (parsedDraft && parsedDraft.email) emailInput.value = parsedDraft.email;
+            }
+        } catch (e) {}
+
+        nameInput.addEventListener("input", saveDraft);
+        emailInput.addEventListener("input", saveDraft);
+        passwordInput.addEventListener("input", updatePasswordHelper);
+        confirmPasswordInput.addEventListener("input", updatePasswordHelper);
+        updatePasswordHelper();
+
         var eyeButtons = Array.prototype.slice.call(document.querySelectorAll(".eye-btn"));
         for (var eIdx = 0; eIdx < eyeButtons.length; eIdx++) {
             (function (btn) {
@@ -587,6 +733,39 @@
         var pendingAccount = null;
         var currentOtp = "";
         var otpExpiresAt = 0;
+        var resendCountdownTimer = null;
+        var isSubmittingOtp = false;
+
+        var sendOtpBtn = document.getElementById("sendOtpBtn");
+        var confirmOtpBtn = document.getElementById("confirmOtpBtn");
+        var resendOtpBtn = document.getElementById("resendOtpBtn");
+        var editInfoBtn = document.getElementById("editInfoBtn");
+        var verifyBox = document.getElementById("verifyBox");
+
+        function startResendCooldown(seconds) {
+            var left = seconds || 30;
+            clearInterval(resendCountdownTimer);
+            resendOtpBtn.disabled = true;
+            resendOtpBtn.textContent = "Gửi lại (" + left + "s)";
+            resendCountdownTimer = setInterval(function () {
+                left -= 1;
+                if (left <= 0) {
+                    clearInterval(resendCountdownTimer);
+                    resendCountdownTimer = null;
+                    resendOtpBtn.disabled = false;
+                    resendOtpBtn.textContent = "Gửi lại";
+                } else {
+                    resendOtpBtn.textContent = "Gửi lại (" + left + "s)";
+                }
+            }, 1000);
+        }
+
+        function setFormLocked(locked) {
+            nameInput.readOnly = locked;
+            emailInput.readOnly = locked;
+            passwordInput.readOnly = locked;
+            confirmPasswordInput.readOnly = locked;
+        }
 
         function extractRows(res) {
             if (Array.isArray(res)) return res;
@@ -634,10 +813,10 @@
             return Promise.reject(new Error("Không tìm thấy dịch vụ gửi email (Bot/email.js)."));
         }
 
-        function goHome() { try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; } }
-
-        var sendOtpBtn = document.getElementById("sendOtpBtn");
-        var verifyBox = document.getElementById("verifyBox");
+        function goHome() {
+            clearDraft();
+            try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
+        }
 
         function checkEmailExists(emailLower) {
             for (var i = 0; i < getCachedAccounts().length; i++) {
@@ -658,7 +837,12 @@
             });
         }
 
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+        }
+
         function startOtpFlow(hoTen, email, pw) {
+            saveDraft();
             showStatus("Đang kiểm tra và gửi mã...", "info");
             sendOtpBtn.disabled = true;
 
@@ -679,6 +863,10 @@
                 verifyBox.classList.add("show");
                 sendOtpBtn.style.display = "none";
                 sendOtpBtn.disabled = false;
+                setFormLocked(true);
+                startResendCooldown(30);
+                otpInput.value = "";
+                try { otpInput.focus(); } catch (e) {}
                 showStatus("Đã gửi mã xác thực tới email (hiệu lực 5 phút).", "ok");
             }).catch(function (err) {
                 showStatus((err && err.message) || "Không thể gửi mã xác thực.", "err");
@@ -688,33 +876,57 @@
 
         document.getElementById("registerForm").addEventListener("submit", function (e) {
             e.preventDefault();
-            var hoTen = String(document.getElementById("nameInput").value || "").trim();
-            var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
-            var pw = String(document.getElementById("passwordInput").value || "").trim();
-            var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
+            var hoTen = String(nameInput.value || "").trim();
+            var email = String(emailInput.value || "").trim().toLowerCase();
+            var pw = String(passwordInput.value || "").trim();
+            var confirmPw = String(confirmPasswordInput.value || "").trim();
+
             if (!hoTen || !email || !pw) { showStatus("Vui lòng nhập đầy đủ thông tin.", "err"); return; }
+            if (!isValidEmail(email)) { showStatus("Email không hợp lệ.", "err"); return; }
+            if (pw.length < 6) { showStatus("Mật khẩu cần ít nhất 6 ký tự.", "err"); return; }
             if (pw !== confirmPw) { showStatus("Mật khẩu xác nhận không khớp.", "err"); return; }
             startOtpFlow(hoTen, email, pw);
         });
 
-        document.getElementById("resendOtpBtn").addEventListener("click", function () {
-            var hoTen = String(document.getElementById("nameInput").value || (pendingAccount && pendingAccount.hoTen) || "").trim();
-            var email = String(document.getElementById("emailInput").value || (pendingAccount && pendingAccount.email) || "").trim().toLowerCase();
-            var pw = String(document.getElementById("passwordInput").value || (pendingAccount && pendingAccount.pw) || "").trim();
-            var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
+        resendOtpBtn.addEventListener("click", function () {
+            if (resendOtpBtn.disabled) return;
+            var hoTen = String(nameInput.value || (pendingAccount && pendingAccount.hoTen) || "").trim();
+            var email = String(emailInput.value || (pendingAccount && pendingAccount.email) || "").trim().toLowerCase();
+            var pw = String(passwordInput.value || (pendingAccount && pendingAccount.pw) || "").trim();
+            var confirmPw = String(confirmPasswordInput.value || "").trim();
             if (!hoTen || !email || !pw) { showStatus("Vui lòng nhập đầy đủ thông tin.", "err"); return; }
             if (confirmPw && pw !== confirmPw) { showStatus("Mật khẩu xác nhận không khớp.", "err"); return; }
             startOtpFlow(hoTen, email, pw);
         });
 
-        document.getElementById("confirmOtpBtn").addEventListener("click", function () {
-            var otpVal = String(document.getElementById("otpInput").value || "").trim();
-            var confirmBtn = document.getElementById("confirmOtpBtn");
+        editInfoBtn.addEventListener("click", function () {
+            pendingAccount = null;
+            currentOtp = "";
+            otpExpiresAt = 0;
+            isSubmittingOtp = false;
+            clearInterval(resendCountdownTimer);
+            resendCountdownTimer = null;
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Gửi lại";
+            confirmOtpBtn.disabled = false;
+            otpInput.value = "";
+            verifyBox.classList.remove("show");
+            sendOtpBtn.style.display = "block";
+            sendOtpBtn.disabled = false;
+            setFormLocked(false);
+        });
+
+        function submitOtpVerification() {
+            if (isSubmittingOtp) return;
+            var otpVal = String(otpInput.value || "").replace(/\D/g, "").trim();
             if (!pendingAccount) return;
             if (Date.now() > otpExpiresAt) { showStatus("Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại.", "err"); return; }
             if (!otpVal || otpVal !== currentOtp) { showStatus("Mã xác thực không chính xác.", "err"); return; }
 
-            confirmBtn.disabled = true;
+            isSubmittingOtp = true;
+            confirmOtpBtn.disabled = true;
+            resendOtpBtn.disabled = true;
+            editInfoBtn.disabled = true;
             showStatus("Đang tạo tài khoản...", "info");
 
             var hoTen = pendingAccount.hoTen;
@@ -758,10 +970,42 @@
                 showStatus("Đăng ký thành công.", "ok");
                 goHome();
             }).catch(function (err) {
+                isSubmittingOtp = false;
                 showStatus((err && err.message) || "Không thể tạo tài khoản.", "err");
-                confirmBtn.disabled = false;
+                confirmOtpBtn.disabled = false;
+                editInfoBtn.disabled = false;
             });
+        }
+
+        otpInput.addEventListener("input", function () {
+            var digits = String(otpInput.value || "").replace(/\D/g, "").slice(0, 6);
+            if (otpInput.value !== digits) otpInput.value = digits;
+            if (digits.length === 6 && pendingAccount) {
+                submitOtpVerification();
+            }
         });
+
+        otpInput.addEventListener("paste", function (e) {
+            var text = "";
+            try {
+                text = (e.clipboardData || window.clipboardData).getData("text") || "";
+            } catch (err) {}
+            var digits = String(text).replace(/\D/g, "").slice(0, 6);
+            if (digits) {
+                e.preventDefault();
+                otpInput.value = digits;
+                if (digits.length === 6 && pendingAccount) submitOtpVerification();
+            }
+        });
+
+        otpInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                submitOtpVerification();
+            }
+        });
+
+        confirmOtpBtn.addEventListener("click", submitOtpVerification);
     </script>
 </body>
 </html>
