@@ -170,49 +170,11 @@
             stroke-linejoin: round;
         }
 
-        .switcher {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px;
-            padding: 4px;
-            border-radius: 13px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-        }
-
-        .switch-item {
-            height: 35px;
-            border-radius: 10px;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
-            justify-content: center;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            color: var(--muted);
-        }
-        .switch-item.active {
-            background-image: var(--accent-grad);
-            color: var(--btn-ink);
-        }
-
         .heading h1 {
             font-size: 23px;
             font-weight: 800;
             letter-spacing: -0.025em;
             line-height: 1.15;
-        }
-        .heading p {
-            margin-top: 5px;
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.45;
         }
 
         .form {
@@ -359,12 +321,66 @@
         .verify-note strong { color: var(--ink); }
 
         .msg {
-            font-size: 12.5px;
-            min-height: 18px;
+            display: none;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            background-color: rgba(251, 113, 133, 0.12);
             color: var(--err);
+            font-size: 12.5px;
+            font-weight: 600;
             line-height: 1.4;
         }
-        .msg.ok { color: var(--ok); }
+        .msg.show {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+        }
+        .msg::before {
+            content: "!";
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: var(--err);
+            color: var(--btn-ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            font-weight: 800;
+            display: -webkit-inline-box;
+            display: -ms-inline-flexbox;
+            display: inline-flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
+        }
+        .msg.ok {
+            border-color: rgba(52, 211, 153, 0.36);
+            background-color: rgba(52, 211, 153, 0.12);
+            color: var(--ok);
+        }
+        .msg.ok::before {
+            content: "✓";
+            background-color: var(--ok);
+        }
+        .msg.info {
+            border-color: var(--line);
+            background-color: var(--surface);
+            color: var(--muted);
+        }
+        .msg.info::before {
+            content: "…";
+            background-color: var(--surface-2);
+            color: var(--ink);
+        }
 
         .foot {
             padding-top: 12px;
@@ -396,14 +412,8 @@
                 </button>
             </div>
 
-            <nav class="switcher" aria-label="Chuyển đổi đăng nhập hoặc đăng ký">
-                <a href="./login.html" class="switch-item">Đăng nhập</a>
-                <span class="switch-item active">Đăng ký</span>
-            </nav>
-
             <div class="heading">
                 <h1>Đăng ký tài khoản</h1>
-                <p>Xác nhận mật khẩu và xác thực email trước khi tạo tài khoản.</p>
             </div>
 
             <form id="registerForm" class="form">
@@ -492,6 +502,31 @@
             applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
         });
 
+        var statusTimer = null;
+        function clearStatus() {
+            clearTimeout(statusTimer);
+            statusTimer = null;
+            var el = document.getElementById("statusMsg");
+            if (!el) return;
+            el.textContent = "";
+            el.className = "msg";
+        }
+        function showStatus(text, type, autoHideMs) {
+            var el = document.getElementById("statusMsg");
+            if (!el) return;
+            clearTimeout(statusTimer);
+            statusTimer = null;
+            if (!text) { clearStatus(); return; }
+            var kind = type || "err";
+            el.textContent = text;
+            el.className = "msg show" + (kind === "err" ? "" : " " + kind);
+            var delay = autoHideMs !== undefined ? autoHideMs : (kind === "info" ? 0 : 2000);
+            if (delay > 0) statusTimer = setTimeout(clearStatus, delay);
+        }
+        document.addEventListener("input", function (ev) {
+            if (ev.target && ev.target.classList.contains("input")) clearStatus();
+        });
+
         var eyeButtons = Array.prototype.slice.call(document.querySelectorAll(".eye-btn"));
         for (var eIdx = 0; eIdx < eyeButtons.length; eIdx++) {
             (function (btn) {
@@ -556,7 +591,6 @@
 
         var sendOtpBtn = document.getElementById("sendOtpBtn");
         var verifyBox = document.getElementById("verifyBox");
-        var msgEl = document.getElementById("statusMsg");
 
         function checkEmailExists(emailLower) {
             for (var i = 0; i < getCachedAccounts().length; i++) {
@@ -578,14 +612,13 @@
         }
 
         function startOtpFlow(hoTen, email, pw) {
-            msgEl.className = "msg";
-            msgEl.textContent = "Đang kiểm tra email...";
+            showStatus("Đang kiểm tra email...", "info");
             sendOtpBtn.disabled = true;
 
             var emailLower = String(email || "").trim().toLowerCase();
             checkEmailExists(emailLower).then(function (duplicated) {
                 if (duplicated) {
-                    msgEl.textContent = "Email này đã được sử dụng.";
+                    showStatus("Email này đã được sử dụng.", "err");
                     sendOtpBtn.disabled = false;
                     return null;
                 }
@@ -598,10 +631,13 @@
                 if (!mailRes) return;
                 verifyBox.classList.add("show");
                 sendOtpBtn.style.display = "none";
-                msgEl.className = "msg ok";
-                msgEl.textContent = mailRes.viaWebhook ? "Đã gửi mã xác thực (hiệu lực 5 phút)." : "Mã thử nghiệm (5 phút): " + currentOtp;
+                if (mailRes.viaWebhook) {
+                    showStatus("Đã gửi mã xác thực (hiệu lực 5 phút).", "ok");
+                } else {
+                    showStatus("Mã thử nghiệm (5 phút): " + currentOtp, "ok", 0);
+                }
             }).catch(function (err) {
-                msgEl.textContent = (err && err.message) || "Không thể gửi mã xác thực.";
+                showStatus((err && err.message) || "Không thể gửi mã xác thực.", "err");
                 sendOtpBtn.disabled = false;
             });
         }
@@ -612,7 +648,7 @@
             var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
             var pw = String(document.getElementById("passwordInput").value || "").trim();
             var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
-            if (pw !== confirmPw) { msgEl.className = "msg"; msgEl.textContent = "Mật khẩu xác nhận không khớp."; return; }
+            if (pw !== confirmPw) { showStatus("Mật khẩu xác nhận không khớp.", "err"); return; }
             startOtpFlow(hoTen, email, pw);
         });
 
@@ -622,7 +658,7 @@
             var pw = String(document.getElementById("passwordInput").value || (pendingAccount && pendingAccount.pw) || "").trim();
             var confirmPw = String(document.getElementById("confirmPasswordInput").value || "").trim();
             if (!hoTen || !email || !pw) return;
-            if (confirmPw && pw !== confirmPw) { msgEl.className = "msg"; msgEl.textContent = "Mật khẩu xác nhận không khớp."; return; }
+            if (confirmPw && pw !== confirmPw) { showStatus("Mật khẩu xác nhận không khớp.", "err"); return; }
             startOtpFlow(hoTen, email, pw);
         });
 
@@ -630,12 +666,11 @@
             var otpVal = String(document.getElementById("otpInput").value || "").trim();
             var confirmBtn = document.getElementById("confirmOtpBtn");
             if (!pendingAccount) return;
-            if (Date.now() > otpExpiresAt) { msgEl.className = "msg"; msgEl.textContent = "Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại."; return; }
-            if (!otpVal || otpVal !== currentOtp) { msgEl.className = "msg"; msgEl.textContent = "Mã xác thực không chính xác."; return; }
+            if (Date.now() > otpExpiresAt) { showStatus("Mã xác thực đã hết hạn. Vui lòng bấm Gửi lại.", "err"); return; }
+            if (!otpVal || otpVal !== currentOtp) { showStatus("Mã xác thực không chính xác.", "err"); return; }
 
             confirmBtn.disabled = true;
-            msgEl.className = "msg";
-            msgEl.textContent = "Đang tạo tài khoản...";
+            showStatus("Đang tạo tài khoản...", "info");
 
             var hoTen = pendingAccount.hoTen;
             var email = pendingAccount.email;
@@ -675,11 +710,10 @@
 
                 return Promise.resolve(ingestFn);
             }).then(function () {
-                msgEl.className = "msg ok";
-                msgEl.textContent = "Đăng ký thành công.";
+                showStatus("Đăng ký thành công.", "ok");
                 goHome();
             }).catch(function (err) {
-                msgEl.textContent = (err && err.message) || "Không thể tạo tài khoản.";
+                showStatus((err && err.message) || "Không thể tạo tài khoản.", "err");
                 confirmBtn.disabled = false;
             });
         });
