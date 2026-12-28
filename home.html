@@ -449,6 +449,52 @@
         .drawer-meta span { font-family: "JetBrains Mono", monospace; color: var(--ok); font-weight: 700; -ms-flex-negative: 0; flex-shrink: 0; }
         .drawer-links { display: flex; gap: 6px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
 
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 10050;
+            background-color: rgba(3, 5, 10, 0.68);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            display: none;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .modal-backdrop.open {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            padding: 20px 18px 18px;
+            border-radius: 20px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+        .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .modal-actions { display: flex; -webkit-box-pack: end; -ms-flex-pack: end; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
         .fab {
             position: fixed;
             top: 0;
@@ -523,6 +569,17 @@
                 </div>
             </div>
         </aside>
+
+        <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+            <div class="modal-card">
+                <h2 id="logoutModalTitle" class="modal-title">Xác nhận đăng xuất</h2>
+                <p class="modal-desc">Bạn có chắc muốn thoát phiên làm việc và xóa dữ liệu đồng bộ trên thiết bị này không?</p>
+                <div class="modal-actions">
+                    <button type="button" id="cancelLogoutBtn" class="btn">Hủy</button>
+                    <button type="button" id="confirmLogoutBtn" class="btn danger">Xác nhận thoát</button>
+                </div>
+            </div>
+        </div>
 
         <button type="button" id="fabBtn" class="fab" aria-label="Ngăn danh mục" title="Ngăn danh mục">≡</button>
 
@@ -746,7 +803,32 @@
             syncHeader(userSession);
         }
 
-        document.getElementById("logoutBtn").addEventListener("click", purgeAllAppData);
+        var logoutModal = document.getElementById("logoutModal");
+        var cancelLogoutBtn = document.getElementById("cancelLogoutBtn");
+        var confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
+
+        function setLogoutModal(open) {
+            if (!logoutModal) return;
+            logoutModal.classList.toggle("open", Boolean(open));
+        }
+
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+            setDrawer(false);
+            setLogoutModal(true);
+        });
+        cancelLogoutBtn.addEventListener("click", function () { setLogoutModal(false); });
+        logoutModal.addEventListener("click", function (ev) {
+            if (ev.target === logoutModal) setLogoutModal(false);
+        });
+        confirmLogoutBtn.addEventListener("click", function () {
+            setLogoutModal(false);
+            purgeAllAppData();
+        });
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && logoutModal && logoutModal.classList.contains("open")) {
+                setLogoutModal(false);
+            }
+        });
 
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", function () {
@@ -980,6 +1062,9 @@
         }
 
         function applyState(state, strictEmpty) {
+            if (state && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
+                window.dongbo.ingestResponseAllData(state, { fromServer: Boolean(strictEmpty) });
+            }
             if (!guardCurrentSessionOnPage(state, Boolean(strictEmpty))) return;
             userSession = readSession();
             if (!state || typeof state !== "object") return;
