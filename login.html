@@ -61,14 +61,8 @@
                 radial-gradient(ellipse 68% 52% at 90% 92%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             padding: 24px 16px 76px;
             padding: calc(24px + env(safe-area-inset-top)) 16px calc(76px + env(safe-area-inset-bottom));
@@ -91,34 +85,20 @@
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(22px);
             backdrop-filter: blur(22px);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
             flex-direction: column;
             gap: 20px;
         }
 
         .top-row {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
             justify-content: space-between;
             gap: 10px;
         }
 
         .brand-pill {
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
             gap: 8px;
             height: 32px;
@@ -132,7 +112,6 @@
             letter-spacing: 0.05em;
             color: var(--ink);
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -141,7 +120,6 @@
             height: 8px;
             border-radius: 50%;
             background-image: var(--accent-grad);
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -156,22 +134,13 @@
             font-family: "JetBrains Mono", monospace;
             font-size: 11.5px;
             font-weight: 600;
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             gap: 6px;
             cursor: pointer;
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
-            -webkit-transition: border-color 0.15s ease;
-            transition: border-color 0.15s ease;
         }
         .theme-btn:hover { border-color: var(--line-hi); }
         .theme-btn svg {
@@ -182,7 +151,6 @@
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -193,23 +161,13 @@
             line-height: 1.2;
         }
 
-        .form {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 16px;
-        }
+        .form { display: flex; flex-direction: column; gap: 16px; }
 
         .field-box {
             padding: 12px 15px 13px;
             border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
         .field-box:focus-within {
             border-color: var(--line-hi);
@@ -225,15 +183,7 @@
             margin-bottom: 6px;
         }
 
-        .input-wrap {
-            position: relative;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-        }
+        .input-wrap { position: relative; display: flex; align-items: center; }
 
         .input {
             width: 100%;
@@ -249,7 +199,6 @@
             outline: none;
         }
         .input.has-toggle { padding-right: 38px; }
-        .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.65; }
         .input::placeholder { color: var(--muted); opacity: 0.65; }
 
         .eye-btn {
@@ -261,17 +210,10 @@
             border-radius: 9px;
             background-color: transparent;
             color: var(--muted);
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             cursor: pointer;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
         .eye-btn:hover { color: var(--ink); }
@@ -296,8 +238,6 @@
             font-weight: 700;
             cursor: pointer;
             margin-top: 4px;
-            -webkit-transition: filter 0.15s ease, opacity 0.15s ease;
-            transition: filter 0.15s ease, opacity 0.15s ease;
         }
         .btn-primary:hover { filter: brightness(1.06); }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -322,23 +262,16 @@
             font-weight: 600;
             line-height: 1.4;
             display: none;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
             gap: 10px;
-            -webkit-transform: translateX(-50%) translateY(12px);
             transform: translateX(-50%) translateY(12px);
             opacity: 0;
             pointer-events: none;
-            -webkit-transition: opacity 0.18s ease, -webkit-transform 0.2s ease;
             transition: opacity 0.18s ease, transform 0.2s ease;
         }
         .toast-msg.show {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
             opacity: 1;
-            -webkit-transform: translateX(-50%) translateY(0);
             transform: translateX(-50%) translateY(0);
         }
         .toast-msg::before {
@@ -351,35 +284,15 @@
             font-family: "JetBrains Mono", monospace;
             font-size: 12px;
             font-weight: 800;
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
-        .toast-msg.ok {
-            border-color: rgba(52, 211, 153, 0.42);
-            color: var(--ok);
-        }
-        .toast-msg.ok::before {
-            content: "✓";
-            background-color: var(--ok);
-        }
-        .toast-msg.info {
-            border-color: var(--line-hi);
-            color: var(--ink);
-        }
-        .toast-msg.info::before {
-            content: "…";
-            background-color: var(--surface-2);
-            color: var(--ink);
-        }
+        .toast-msg.ok { border-color: rgba(52, 211, 153, 0.42); color: var(--ok); }
+        .toast-msg.ok::before { content: "✓"; background-color: var(--ok); }
+        .toast-msg.info { border-color: var(--line-hi); color: var(--ink); }
+        .toast-msg.info::before { content: "…"; background-color: var(--surface-2); color: var(--ink); }
 
         .foot {
             padding-top: 14px;
@@ -388,11 +301,7 @@
             color: var(--muted);
             text-align: center;
         }
-        .foot a {
-            color: var(--ink);
-            text-decoration: none;
-            font-weight: 700;
-        }
+        .foot a { color: var(--ink); text-decoration: none; font-weight: 700; }
         .foot a:hover { color: #38bdf8; }
         [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
@@ -415,7 +324,7 @@
                 <h1>Đăng nhập</h1>
             </div>
 
-            <form id="loginForm" class="form" novalidate>
+            <form id="loginForm" class="form" novalidate autocomplete="off">
                 <div class="field-box">
                     <label for="emailInput" class="label">Email</label>
                     <input id="emailInput" type="email" class="input" placeholder="name@example.com" required autocomplete="email">
@@ -505,9 +414,11 @@
             }
         } catch (e) {}
 
+        var emailInput = document.getElementById("emailInput");
         var pwInput = document.getElementById("passwordInput");
         var togglePwBtn = document.getElementById("togglePwBtn");
         var eyeIcon = document.getElementById("eyeIcon");
+        var isNavigatingToHome = false;
 
         togglePwBtn.addEventListener("click", function () {
             var show = pwInput.type === "password";
@@ -519,6 +430,25 @@
                 : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
         });
 
+        function resetLoginFormOnLeave() {
+            if (isNavigatingToHome) return;
+            var btn = document.getElementById("loginBtn");
+            if (emailInput) emailInput.value = "";
+            if (pwInput) {
+                pwInput.value = "";
+                pwInput.type = "password";
+            }
+            if (togglePwBtn) {
+                togglePwBtn.setAttribute("aria-label", "Hiện mật khẩu");
+                togglePwBtn.setAttribute("title", "Hiện mật khẩu");
+            }
+            if (eyeIcon) {
+                eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+            if (btn) btn.disabled = false;
+            clearStatus();
+        }
+
         function parseNum(v) {
             var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
             return isFinite(num) ? num : 0;
@@ -529,30 +459,50 @@
             if (res && Array.isArray(res.matched_data)) return res.matched_data;
             if (res && Array.isArray(res.data)) return res.data;
             if (res && res.data && typeof res.data === "object") return [res.data];
+            if (res && res.all_data && typeof res.all_data === "object") {
+                if (Array.isArray(res.all_data.TaiKhoan)) return res.all_data.TaiKhoan;
+                if (Array.isArray(res.all_data.taiKhoan)) return res.all_data.taiKhoan;
+                if (Array.isArray(res.all_data.tai_khoan)) return res.all_data.tai_khoan;
+            }
             return [];
         }
 
-        function getCachedAccounts() {
+        function readLocalAccountsFast() {
+            var list = [];
             if (window.dongbo && typeof window.dongbo.getCachedData === "function") {
                 var cached = window.dongbo.getCachedData();
-                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) return cached.taiKhoan;
+                if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) {
+                    return cached.taiKhoan;
+                }
             }
-            try {
-                var raw = localStorage.getItem("sheet_tai_khoan");
-                var arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr : [];
-            } catch (e) {
-                return [];
+            var candidateKeys = ["sheet_tai_khoan", "all_data", "app_all_data", "dongbo_all_data"];
+            for (var k = 0; k < candidateKeys.length; k++) {
+                try {
+                    var raw = localStorage.getItem(candidateKeys[k]);
+                    if (!raw) continue;
+                    var parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        list = parsed;
+                    } else if (parsed && typeof parsed === "object") {
+                        var bag = parsed.all_data && typeof parsed.all_data === "object" ? parsed.all_data : parsed;
+                        if (Array.isArray(bag.TaiKhoan)) list = bag.TaiKhoan;
+                        else if (Array.isArray(bag.taiKhoan)) list = bag.taiKhoan;
+                        else if (Array.isArray(bag.tai_khoan)) list = bag.tai_khoan;
+                    }
+                    if (list.length) return list;
+                } catch (e) {}
             }
+            return [];
         }
 
         function goHome() {
+            isNavigatingToHome = true;
             try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
         }
 
         document.getElementById("loginForm").addEventListener("submit", function (e) {
             e.preventDefault();
-            var email = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
+            var email = String(emailInput.value || "").trim().toLowerCase();
             var pw = String(pwInput.value || "").trim();
             var btn = document.getElementById("loginBtn");
 
@@ -570,7 +520,7 @@
                     String(r.D != null ? r.D : "").trim() === pw;
             }
 
-            function finishLogin(found) {
+            function finishLogin(found, fromLocalCache) {
                 var sheetPw = found.D !== undefined && found.D !== null ? String(found.D).trim() : pw;
                 var sessionData = {
                     id: String(found.A || "").trim(),
@@ -585,6 +535,14 @@
 
                 showStatus("Đăng nhập thành công.", "ok");
 
+                if (fromLocalCache) {
+                    if (window.dongbo && typeof window.dongbo.syncImmediate === "function") {
+                        window.dongbo.syncImmediate().catch(function () {});
+                    }
+                    goHome();
+                    return;
+                }
+
                 if (window.dongbo && typeof window.dongbo.syncImmediate === "function") {
                     window.dongbo.syncImmediate().catch(function () {}).then(goHome);
                 } else {
@@ -592,12 +550,12 @@
                 }
             }
 
-            var cachedAccounts = getCachedAccounts();
+            var cachedAccounts = readLocalAccountsFast();
             var cachedMatch = null;
             for (var i = 0; i < cachedAccounts.length; i++) {
                 if (matchRow(cachedAccounts[i])) { cachedMatch = cachedAccounts[i]; break; }
             }
-            if (cachedMatch) { finishLogin(cachedMatch); return; }
+            if (cachedMatch) { finishLogin(cachedMatch, true); return; }
 
             if (!window.thanhtoan || typeof window.thanhtoan !== "function") {
                 showStatus("Không tìm thấy dịch vụ xác thực.", "err");
@@ -611,22 +569,40 @@
             api.check({ C: email, D: pw })
                 .catch(function () { return api.get(); })
                 .then(function (res) {
+                    if (res && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
+                        window.dongbo.ingestResponseAllData(res, { fromServer: true });
+                    }
                     var rows = extractRows(res);
                     var found = null;
                     for (var j = 0; j < rows.length; j++) {
                         if (matchRow(rows[j])) { found = rows[j]; break; }
                     }
                     if (!found) {
+                        var freshLocal = readLocalAccountsFast();
+                        for (var k = 0; k < freshLocal.length; k++) {
+                            if (matchRow(freshLocal[k])) { found = freshLocal[k]; break; }
+                        }
+                    }
+                    if (!found) {
                         showStatus("Email hoặc mật khẩu không chính xác.", "err");
                         btn.disabled = false;
                         return;
                     }
-                    finishLogin(found);
+                    finishLogin(found, false);
                 })
                 .catch(function (err) {
                     showStatus((err && err.message) || "Email hoặc mật khẩu không chính xác.", "err");
                     btn.disabled = false;
                 });
+        });
+
+        var registerLink = document.querySelector('.foot a[href="./register.html"]');
+        if (registerLink) registerLink.addEventListener("click", resetLoginFormOnLeave);
+
+        window.addEventListener("pagehide", resetLoginFormOnLeave);
+        window.addEventListener("beforeunload", resetLoginFormOnLeave);
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) resetLoginFormOnLeave();
         });
     </script>
 </body>
