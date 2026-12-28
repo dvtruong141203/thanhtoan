@@ -63,14 +63,8 @@
                 radial-gradient(ellipse 68% 52% at 90% 92%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             padding: 24px 16px 76px;
             padding: calc(24px + env(safe-area-inset-top)) 16px calc(76px + env(safe-area-inset-bottom));
@@ -93,34 +87,20 @@
             background-color: var(--surface-glass);
             -webkit-backdrop-filter: blur(22px);
             backdrop-filter: blur(22px);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
             flex-direction: column;
             gap: 18px;
         }
 
         .top-row {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
             justify-content: space-between;
             gap: 10px;
         }
 
         .brand-pill {
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
             gap: 8px;
             height: 32px;
@@ -134,7 +114,6 @@
             letter-spacing: 0.05em;
             color: var(--ink);
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -143,7 +122,6 @@
             height: 8px;
             border-radius: 50%;
             background-image: var(--accent-grad);
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -158,22 +136,13 @@
             font-family: "JetBrains Mono", monospace;
             font-size: 11.5px;
             font-weight: 600;
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             gap: 6px;
             cursor: pointer;
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
-            -webkit-transition: border-color 0.15s ease;
-            transition: border-color 0.15s ease;
         }
         .theme-btn:hover { border-color: var(--line-hi); }
         .theme-btn svg {
@@ -184,7 +153,6 @@
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -195,23 +163,13 @@
             line-height: 1.2;
         }
 
-        .form {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 13px;
-        }
+        .form { display: flex; flex-direction: column; gap: 13px; }
 
         .field-box {
             padding: 11px 15px 12px;
             border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
         .field-box:focus-within {
             border-color: var(--line-hi);
@@ -227,15 +185,7 @@
             margin-bottom: 5px;
         }
 
-        .input-wrap {
-            position: relative;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-        }
+        .input-wrap { position: relative; display: flex; align-items: center; }
 
         .input {
             width: 100%;
@@ -251,64 +201,13 @@
             outline: none;
         }
         .input.has-toggle { padding-right: 38px; }
-        .input::-webkit-input-placeholder { color: var(--muted); opacity: 0.65; }
         .input::placeholder { color: var(--muted); opacity: 0.65; }
 
-        .meter-wrap {
-            margin-top: 8px;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .meter-bar {
-            width: 100%;
-            height: 4px;
-            border-radius: 999px;
-            background-color: var(--surface-2);
-            overflow: hidden;
-        }
-
-        .meter-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 999px;
-            background-color: var(--err);
-            -webkit-transition: width 0.2s ease, background-color 0.2s ease;
-            transition: width 0.2s ease, background-color 0.2s ease;
-        }
-
-        .meter-meta {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 11.5px;
-            color: var(--muted);
-            -ms-flex-wrap: wrap;
-            flex-wrap: wrap;
-        }
-
-        .req-list {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            gap: 10px;
-            -ms-flex-wrap: wrap;
-            flex-wrap: wrap;
-            font-size: 11.5px;
-            color: var(--muted);
-        }
+        .meter-wrap { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+        .meter-bar { width: 100%; height: 4px; border-radius: 999px; background-color: var(--surface-2); overflow: hidden; }
+        .meter-fill { height: 100%; width: 0%; border-radius: 999px; background-color: var(--err); transition: width 0.2s ease, background-color 0.2s ease; }
+        .meter-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+        .req-list { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
         .req-item.met { color: var(--ok); font-weight: 600; }
 
         .code-input {
@@ -334,17 +233,10 @@
             border-radius: 9px;
             background-color: transparent;
             color: var(--muted);
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             cursor: pointer;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
         .eye-btn:hover { color: var(--ink); }
@@ -389,8 +281,6 @@
 
         .verify-box {
             display: none;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
             flex-direction: column;
             gap: 11px;
             padding: 14px;
@@ -398,10 +288,10 @@
             background-color: var(--surface);
             border: 1px solid var(--line);
         }
-        .verify-box.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
+        .verify-box.show { display: flex; }
         .verify-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
         .verify-note strong { color: var(--ink); }
-        .verify-actions { display: flex; gap: 8px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+        .verify-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
         .toast-msg {
             position: fixed;
@@ -423,23 +313,16 @@
             font-weight: 600;
             line-height: 1.4;
             display: none;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
             gap: 10px;
-            -webkit-transform: translateX(-50%) translateY(12px);
             transform: translateX(-50%) translateY(12px);
             opacity: 0;
             pointer-events: none;
-            -webkit-transition: opacity 0.18s ease, -webkit-transform 0.2s ease;
             transition: opacity 0.18s ease, transform 0.2s ease;
         }
         .toast-msg.show {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
             opacity: 1;
-            -webkit-transform: translateX(-50%) translateY(0);
             transform: translateX(-50%) translateY(0);
         }
         .toast-msg::before {
@@ -452,35 +335,15 @@
             font-family: "JetBrains Mono", monospace;
             font-size: 12px;
             font-weight: 800;
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
-        .toast-msg.ok {
-            border-color: rgba(52, 211, 153, 0.42);
-            color: var(--ok);
-        }
-        .toast-msg.ok::before {
-            content: "✓";
-            background-color: var(--ok);
-        }
-        .toast-msg.info {
-            border-color: var(--line-hi);
-            color: var(--ink);
-        }
-        .toast-msg.info::before {
-            content: "…";
-            background-color: var(--surface-2);
-            color: var(--ink);
-        }
+        .toast-msg.ok { border-color: rgba(52, 211, 153, 0.42); color: var(--ok); }
+        .toast-msg.ok::before { content: "✓"; background-color: var(--ok); }
+        .toast-msg.info { border-color: var(--line-hi); color: var(--ink); }
+        .toast-msg.info::before { content: "…"; background-color: var(--surface-2); color: var(--ink); }
 
         .foot {
             padding-top: 14px;
@@ -489,11 +352,7 @@
             color: var(--muted);
             text-align: center;
         }
-        .foot a {
-            color: var(--ink);
-            text-decoration: none;
-            font-weight: 700;
-        }
+        .foot a { color: var(--ink); text-decoration: none; font-weight: 700; }
         .foot a:hover { color: #38bdf8; }
         [data-theme="light"] .foot a:hover { color: #4f46e5; }
     </style>
@@ -516,7 +375,7 @@
                 <h1>Đăng ký tài khoản</h1>
             </div>
 
-            <form id="registerForm" class="form">
+            <form id="registerForm" class="form" autocomplete="off">
                 <div class="field-box">
                     <label for="nameInput" class="label">Họ và tên</label>
                     <input id="nameInput" type="text" class="input" placeholder="Nguyễn Văn A" required autocomplete="name">
@@ -691,19 +550,9 @@
                 }));
             } catch (e) {}
         }
-
         function clearDraft() {
             try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
         }
-
-        try {
-            var rawDraft = localStorage.getItem(DRAFT_KEY);
-            if (rawDraft) {
-                var parsedDraft = JSON.parse(rawDraft);
-                if (parsedDraft && parsedDraft.hoTen) nameInput.value = parsedDraft.hoTen;
-                if (parsedDraft && parsedDraft.email) emailInput.value = parsedDraft.email;
-            }
-        } catch (e) {}
 
         nameInput.addEventListener("input", saveDraft);
         emailInput.addEventListener("input", saveDraft);
@@ -735,6 +584,7 @@
         var otpExpiresAt = 0;
         var resendCountdownTimer = null;
         var isSubmittingOtp = false;
+        var isNavigatingToHome = false;
 
         var sendOtpBtn = document.getElementById("sendOtpBtn");
         var confirmOtpBtn = document.getElementById("confirmOtpBtn");
@@ -765,6 +615,38 @@
             emailInput.readOnly = locked;
             passwordInput.readOnly = locked;
             confirmPasswordInput.readOnly = locked;
+        }
+
+        function resetRegisterStateOnLeave() {
+            if (isNavigatingToHome) return;
+            clearDraft();
+            pendingAccount = null;
+            currentOtp = "";
+            otpExpiresAt = 0;
+            isSubmittingOtp = false;
+            clearInterval(resendCountdownTimer);
+            resendCountdownTimer = null;
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Gửi lại";
+            confirmOtpBtn.disabled = false;
+            setFormLocked(false);
+            verifyBox.classList.remove("show");
+            sendOtpBtn.style.display = "block";
+            sendOtpBtn.disabled = false;
+
+            nameInput.value = "";
+            emailInput.value = "";
+            passwordInput.value = "";
+            passwordInput.type = "password";
+            confirmPasswordInput.value = "";
+            confirmPasswordInput.type = "password";
+            otpInput.value = "";
+            for (var i = 0; i < eyeButtons.length; i++) {
+                var svg = eyeButtons[i].querySelector("svg");
+                if (svg) svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+            updatePasswordHelper();
+            clearStatus();
         }
 
         function extractRows(res) {
@@ -814,6 +696,7 @@
         }
 
         function goHome() {
+            isNavigatingToHome = true;
             clearDraft();
             try { window.location.replace("./home.html"); } catch (e) { window.location.href = "./home.html"; }
         }
@@ -825,6 +708,9 @@
             }
             if (!window.thanhtoan || typeof window.thanhtoan !== "function") return Promise.resolve(false);
             return window.thanhtoan("TaiKhoan").check({ C: emailLower }).then(function (res) {
+                if (res && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
+                    window.dongbo.ingestResponseAllData(res, { fromServer: true });
+                }
                 var rows = extractRows(res);
                 for (var j = 0; j < rows.length; j++) {
                     if (rows[j] && String(rows[j].C || "").trim().toLowerCase() === emailLower) return true;
@@ -934,6 +820,9 @@
             var pw = pendingAccount.pw;
 
             window.thanhtoan("TaiKhoan").addId({ C: email, D: pw, E: hoTen, F: "user", G: "0" }).then(function (addRes) {
+                if (addRes && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
+                    window.dongbo.ingestResponseAllData(addRes, { fromServer: true });
+                }
                 var rows = (addRes && addRes.all_data && Array.isArray(addRes.all_data.TaiKhoan)) ? addRes.all_data.TaiKhoan : [];
                 var createdId = String((addRes && addRes.id) || "").trim();
                 var createdRow = null;
@@ -980,16 +869,12 @@
         otpInput.addEventListener("input", function () {
             var digits = String(otpInput.value || "").replace(/\D/g, "").slice(0, 6);
             if (otpInput.value !== digits) otpInput.value = digits;
-            if (digits.length === 6 && pendingAccount) {
-                submitOtpVerification();
-            }
+            if (digits.length === 6 && pendingAccount) submitOtpVerification();
         });
 
         otpInput.addEventListener("paste", function (e) {
             var text = "";
-            try {
-                text = (e.clipboardData || window.clipboardData).getData("text") || "";
-            } catch (err) {}
+            try { text = (e.clipboardData || window.clipboardData).getData("text") || ""; } catch (err) {}
             var digits = String(text).replace(/\D/g, "").slice(0, 6);
             if (digits) {
                 e.preventDefault();
@@ -1006,6 +891,15 @@
         });
 
         confirmOtpBtn.addEventListener("click", submitOtpVerification);
+
+        var loginLink = document.querySelector('.foot a[href="./login.html"]');
+        if (loginLink) loginLink.addEventListener("click", resetRegisterStateOnLeave);
+
+        window.addEventListener("pagehide", resetRegisterStateOnLeave);
+        window.addEventListener("beforeunload", resetRegisterStateOnLeave);
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) resetRegisterStateOnLeave();
+        });
     </script>
 </body>
 </html>
