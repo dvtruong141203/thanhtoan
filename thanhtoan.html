@@ -63,36 +63,32 @@
                 radial-gradient(ellipse 68% 52% at 90% 92%, var(--glow-b), transparent 72%);
             background-repeat: no-repeat;
             color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 20px 14px 82px;
             padding: calc(20px + env(safe-area-inset-top)) 14px calc(82px + env(safe-area-inset-bottom));
             -webkit-font-smoothing: antialiased;
         }
 
-        .wrap {
-            width: 100%;
-            max-width: 540px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
         .frame {
-            border-radius: 24px;
+            width: 100%;
+            max-width: 456px;
+            border-radius: 26px;
             padding: 1px;
-            background-image: linear-gradient(140deg, rgba(56, 189, 248, 0.4), var(--line) 50%, rgba(217, 70, 239, 0.4));
+            background-image: linear-gradient(140deg, rgba(56, 189, 248, 0.42), var(--line) 50%, rgba(217, 70, 239, 0.42));
             box-shadow: var(--shadow);
         }
 
         .card {
-            padding: 20px;
-            border-radius: 23px;
+            padding: 24px 22px 22px;
+            border-radius: 25px;
             background-color: var(--surface-glass);
-            -webkit-backdrop-filter: blur(20px);
-            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(22px);
+            backdrop-filter: blur(22px);
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .top-row {
@@ -106,7 +102,7 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            height: 30px;
+            height: 32px;
             padding: 0 12px;
             border-radius: 999px;
             background-color: var(--surface);
@@ -129,7 +125,7 @@
         .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
         .btn-mini {
-            height: 30px;
+            height: 32px;
             padding: 0 11px;
             border-radius: 999px;
             border: 1px solid var(--line);
@@ -142,14 +138,66 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 5px;
             cursor: pointer;
             white-space: nowrap;
             flex-shrink: 0;
         }
         .btn-mini:hover { border-color: var(--line-hi); }
 
+        .btn-icon-badge {
+            position: relative;
+            width: 34px;
+            height: 32px;
+            padding: 0;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background-color: var(--surface-2);
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-icon-badge:hover { border-color: var(--line-hi); }
+        .btn-icon-badge svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .badge-dot {
+            position: absolute;
+            top: -4px;
+            right: -5px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background-image: var(--accent-grad);
+            color: var(--btn-ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+
         .wallet-box {
-            padding: 14px 16px;
+            padding: 15px 16px;
             border-radius: 16px;
             background-color: var(--surface);
             border: 1px solid var(--line);
@@ -167,7 +215,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            max-width: 240px;
+            max-width: 230px;
         }
         .wallet-val {
             font-family: "JetBrains Mono", monospace;
@@ -178,61 +226,22 @@
             flex-shrink: 0;
         }
 
-        .seg-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            padding: 4px;
-            border-radius: 14px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-        }
-        .seg-btn {
-            height: 38px;
-            border: 0;
-            border-radius: 10px;
-            background-color: transparent;
-            color: var(--muted);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .seg-btn.active {
-            background-image: var(--accent-grad);
-            color: var(--btn-ink);
-        }
-        .seg-badge {
-            padding: 1px 7px;
-            border-radius: 999px;
-            background-color: rgba(0, 0, 0, 0.18);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
-        }
-
-        .section-pane { display: none; flex-direction: column; gap: 11px; }
-        .section-pane.active { display: flex; }
-
         .field-box {
-            padding: 10px 14px;
-            border-radius: 14px;
+            padding: 11px 15px 12px;
+            border-radius: 15px;
             background-color: var(--surface);
             border: 1px solid var(--line);
         }
         .field-box:focus-within { border-color: var(--line-hi); background-color: var(--surface-2); }
-        .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+        .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
         .input {
             width: 100%;
-            height: 30px;
+            height: 32px;
             border: 0;
             background-color: transparent;
             color: var(--ink);
             font-family: "JetBrains Mono", monospace;
-            font-size: 15.5px;
+            font-size: 16px;
             font-weight: 700;
             outline: none;
         }
@@ -240,8 +249,8 @@
         .presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
         @media (max-width: 420px) { .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .preset-btn {
-            height: 36px;
-            border-radius: 11px;
+            height: 38px;
+            border-radius: 12px;
             border: 1px solid var(--line);
             background-color: var(--surface);
             color: var(--ink);
@@ -253,13 +262,13 @@
         .preset-btn:hover, .preset-btn.active { border-color: var(--line-hi); background-color: var(--surface-2); }
 
         .btn-primary {
-            height: 46px;
+            height: 48px;
             border: 0;
-            border-radius: 13px;
+            border-radius: 14px;
             background-image: var(--accent-grad);
             color: var(--btn-ink);
             font-family: inherit;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
             text-decoration: none;
@@ -284,11 +293,55 @@
             cursor: pointer;
         }
 
-        .history-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10020;
+            background-color: rgba(3, 5, 10, 0.7);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px 12px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+        .sheet-backdrop.open { display: flex; }
+
+        .sheet-card {
+            width: 100%;
+            max-width: 520px;
+            max-height: 78dvh;
+            padding: 18px 16px;
+            border-radius: 22px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .sheet-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 2px;
+        }
         .history-item {
             padding: 12px 14px;
-            border-radius: 13px;
-            background-color: var(--surface);
+            border-radius: 14px;
+            background-color: var(--surface-2);
             border: 1px solid var(--line);
             display: flex;
             align-items: center;
@@ -296,7 +349,7 @@
             gap: 10px;
             cursor: pointer;
         }
-        .history-item:hover { border-color: var(--line-hi); background-color: var(--surface-2); }
+        .history-item:hover { border-color: var(--line-hi); }
         .history-meta { min-width: 0; flex: 1; }
         .history-code { font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; }
         .history-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -304,7 +357,7 @@
         .history-amt { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: var(--ok); }
         .history-st { font-size: 11px; font-weight: 700; color: var(--warn); margin-top: 2px; }
         .history-st.done { color: var(--ok); }
-        .empty-txt { font-size: 12.5px; color: var(--muted); padding: 10px 4px; text-align: center; }
+        .empty-txt { font-size: 13px; color: var(--muted); padding: 16px 6px; text-align: center; }
 
         .modal-backdrop {
             position: fixed;
@@ -379,54 +432,61 @@
     </style>
 </head>
 <body>
-    <div class="wrap">
-        <div class="frame">
-            <main class="card">
-                <div class="top-row">
-                    <span class="brand-pill"><span class="brand-dot"></span>PRISM STUDIO</span>
-                    <div class="top-actions">
-                        <a href="./home.html" class="btn-mini">← Trang chủ</a>
-                        <button type="button" id="themeBtn" class="btn-mini">Sáng</button>
-                    </div>
-                </div>
-
-                <div class="wallet-box">
-                    <div>
-                        <div class="wallet-label">Số dư hiện tại</div>
-                        <div class="wallet-email" id="userEmail">-</div>
-                    </div>
-                    <div class="wallet-val" id="userBalance">0 đ</div>
-                </div>
-
-                <div class="seg-tabs" role="tablist">
-                    <button type="button" id="tabFormBtn" class="seg-btn active" role="tab" aria-selected="true">Form nạp tiền</button>
-                    <button type="button" id="tabHistoryBtn" class="seg-btn" role="tab" aria-selected="false">
-                        Lịch sử nạp <span id="historyCount" class="seg-badge">0</span>
+    <div class="frame">
+        <main class="card">
+            <div class="top-row">
+                <span class="brand-pill"><span class="brand-dot"></span>PRISM STUDIO</span>
+                <div class="top-actions">
+                    <button type="button" id="openHistoryBtn" class="btn-icon-badge" title="Lịch sử nạp" aria-label="Lịch sử nạp">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M12 7v5l3.5 2"/>
+                        </svg>
+                        <span id="historyCount" class="badge-dot">0</span>
                     </button>
+                    <a href="./home.html" class="btn-mini">← Trang chủ</a>
+                    <button type="button" id="themeBtn" class="btn-mini">Sáng</button>
+                </div>
+            </div>
+
+            <div class="heading">
+                <h1>Nạp tiền</h1>
+            </div>
+
+            <div class="wallet-box">
+                <div>
+                    <div class="wallet-label">Số dư hiện tại</div>
+                    <div class="wallet-email" id="userEmail">-</div>
+                </div>
+                <div class="wallet-val" id="userBalance">0 đ</div>
+            </div>
+
+            <form id="topupForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="field-box">
+                    <label for="amountInput" class="label">Số tiền muốn nạp (VNĐ)</label>
+                    <input id="amountInput" type="number" class="input" min="10000" step="1000" placeholder="100000" required>
                 </div>
 
-                <section id="formPane" class="section-pane active">
-                    <form id="topupForm" style="display:flex;flex-direction:column;gap:10px;">
-                        <div class="field-box">
-                            <label for="amountInput" class="label">Số tiền muốn nạp (VNĐ)</label>
-                            <input id="amountInput" type="number" class="input" min="10000" step="1000" placeholder="100000" required>
-                        </div>
+                <div class="presets">
+                    <button type="button" class="preset-btn" data-amt="50000">50.000</button>
+                    <button type="button" class="preset-btn" data-amt="100000">100.000</button>
+                    <button type="button" class="preset-btn" data-amt="200000">200.000</button>
+                    <button type="button" class="preset-btn" data-amt="500000">500.000</button>
+                </div>
 
-                        <div class="presets">
-                            <button type="button" class="preset-btn" data-amt="50000">50.000</button>
-                            <button type="button" class="preset-btn" data-amt="100000">100.000</button>
-                            <button type="button" class="preset-btn" data-amt="200000">200.000</button>
-                            <button type="button" class="preset-btn" data-amt="500000">500.000</button>
-                        </div>
+                <button type="submit" id="createOrderBtn" class="btn-primary">Tạo đơn nạp</button>
+            </form>
+        </main>
+    </div>
 
-                        <button type="submit" id="createOrderBtn" class="btn-primary">Tạo đơn nạp</button>
-                    </form>
-                </section>
-
-                <section id="historyPane" class="section-pane">
-                    <ul id="historyList" class="history-list"></ul>
-                </section>
-            </main>
+    <div id="historySheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+        <div class="sheet-card">
+            <div class="sheet-head">
+                <h2 id="historyTitle" class="sheet-title">Lịch sử nạp tiền</h2>
+                <button type="button" id="closeHistoryBtn" class="btn-mini">Đóng</button>
+            </div>
+            <ul id="historyList" class="history-list"></ul>
         </div>
     </div>
 
@@ -477,22 +537,16 @@
             applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
         });
 
-        var tabFormBtn = document.getElementById("tabFormBtn");
-        var tabHistoryBtn = document.getElementById("tabHistoryBtn");
-        var formPane = document.getElementById("formPane");
-        var historyPane = document.getElementById("historyPane");
-
-        function switchTab(mode) {
-            var isHist = mode === "history";
-            tabFormBtn.classList.toggle("active", !isHist);
-            tabHistoryBtn.classList.toggle("active", isHist);
-            tabFormBtn.setAttribute("aria-selected", String(!isHist));
-            tabHistoryBtn.setAttribute("aria-selected", String(isHist));
-            formPane.classList.toggle("active", !isHist);
-            historyPane.classList.toggle("active", isHist);
-        }
-        tabFormBtn.addEventListener("click", function () { switchTab("form"); });
-        tabHistoryBtn.addEventListener("click", function () { switchTab("history"); });
+        var historySheet = document.getElementById("historySheet");
+        document.getElementById("openHistoryBtn").addEventListener("click", function () {
+            historySheet.classList.add("open");
+        });
+        document.getElementById("closeHistoryBtn").addEventListener("click", function () {
+            historySheet.classList.remove("open");
+        });
+        historySheet.addEventListener("click", function (ev) {
+            if (ev.target === historySheet) historySheet.classList.remove("open");
+        });
 
         var statusTimer = null;
         function showStatus(text, type, ms) {
@@ -593,6 +647,12 @@
         orderModal.addEventListener("click", function (ev) {
             if (ev.target === orderModal) orderModal.classList.remove("open");
         });
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape") {
+                orderModal.classList.remove("open");
+                historySheet.classList.remove("open");
+            }
+        });
 
         var currentOrders = [];
 
@@ -638,7 +698,10 @@
             var li = ev.target && ev.target.closest ? ev.target.closest(".history-item") : null;
             if (!li) return;
             var idx = Number(li.getAttribute("data-idx"));
-            if (isFinite(idx) && currentOrders[idx]) openOrderDetail(currentOrders[idx], false);
+            if (isFinite(idx) && currentOrders[idx]) {
+                historySheet.classList.remove("open");
+                openOrderDetail(currentOrders[idx], false);
+            }
         });
 
         function applyBundle(bundle) {
