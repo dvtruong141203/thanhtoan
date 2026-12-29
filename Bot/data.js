@@ -1,6 +1,6 @@
 (function (global) {
   'use strict';
-
+ 
   const SESSION_KEY = 'user_session';
   const SYNC_META_KEY = 'sync_leader_state';
   const CHANNEL_NAME = 'shop_dinh_truong_data_bus';
