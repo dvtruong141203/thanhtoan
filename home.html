@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="./Bot/icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Đinh Trường">
-    <meta name="theme-color" content="#060811">
+    <meta name="theme-color" content="#060913">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,41 +19,41 @@
     <style>
         :root,
         [data-theme="dark"] {
-            --bg: #060811;
-            --surface: #0d1220;
-            --surface-2: #141c30;
-            --surface-glass: rgba(13, 18, 32, 0.92);
-            --ink: #f5f8fc;
-            --muted: #8b96b0;
+            --bg: #060913;
+            --surface: rgba(13, 19, 36, 0.88);
+            --surface-2: rgba(23, 33, 58, 0.94);
+            --surface-glass: rgba(11, 16, 30, 0.82);
+            --ink: #f4f7fc;
+            --muted: #8b9bb8;
             --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(34, 211, 238, 0.58);
-            --glow-a: rgba(34, 211, 238, 0.17);
-            --glow-b: rgba(192, 132, 252, 0.17);
-            --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #c084fc 100%);
-            --ai-tint: rgba(99, 102, 241, 0.16);
-            --btn-ink: #05070d;
+            --line-hi: rgba(56, 189, 248, 0.55);
+            --glow-a: rgba(34, 211, 238, 0.16);
+            --glow-b: rgba(168, 85, 247, 0.16);
+            --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #c084fc 100%);
+            --ai-tint: rgba(56, 189, 248, 0.12);
+            --btn-ink: #04070f;
             --ok: #34d399;
             --danger: #fb7185;
-            --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+            --shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
         }
 
         [data-theme="light"] {
-            --bg: #f6f8fc;
-            --surface: #ffffff;
-            --surface-2: #eef2f9;
-            --surface-glass: rgba(255, 255, 255, 0.94);
+            --bg: #f3f6fb;
+            --surface: rgba(255, 255, 255, 0.93);
+            --surface-2: #edf2f9;
+            --surface-glass: rgba(255, 255, 255, 0.88);
             --ink: #0f172a;
-            --muted: #5a6782;
-            --line: rgba(15, 23, 42, 0.12);
-            --line-hi: rgba(79, 70, 229, 0.48);
-            --glow-a: rgba(14, 165, 233, 0.14);
-            --glow-b: rgba(139, 92, 246, 0.14);
-            --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 52%, #9333ea 100%);
-            --ai-tint: rgba(79, 70, 229, 0.1);
+            --muted: #566582;
+            --line: rgba(15, 23, 42, 0.11);
+            --line-hi: rgba(79, 70, 229, 0.45);
+            --glow-a: rgba(14, 165, 233, 0.13);
+            --glow-b: rgba(139, 92, 246, 0.12);
+            --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #9333ea 100%);
+            --ai-tint: rgba(79, 70, 229, 0.09);
             --btn-ink: #ffffff;
-            --ok: #0f766e;
-            --danger: #be123c;
-            --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+            --ok: #0d9488;
+            --danger: #e11d48;
+            --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -64,16 +64,23 @@
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
-            background-color: var(--bg);
-            background-image:
-                radial-gradient(ellipse 65% 45% at 15% 0%, var(--glow-a), transparent 70%),
-                radial-gradient(ellipse 60% 50% at 88% 12%, var(--glow-b), transparent 70%);
-            background-repeat: no-repeat;
+            background: var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
         }
 
-        #mainApp { position: relative; width: 100%; height: 100%; overflow: hidden; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 65% 45% at 14% 0%, var(--glow-a), transparent 72%),
+                radial-gradient(ellipse 60% 50% at 88% 12%, var(--glow-b), transparent 72%);
+        }
+
+        #mainApp { position: relative; width: 100%; height: 100%; overflow: hidden; z-index: 1; }
 
         .progress {
             position: fixed;
@@ -84,266 +91,155 @@
             background: var(--ai-grad);
             z-index: 10000;
             opacity: 0;
-            -webkit-transition: width 0.3s ease, opacity 0.2s ease;
             transition: width 0.3s ease, opacity 0.2s ease;
         }
         .progress.loading { opacity: 1; width: 78%; }
         .progress.done { opacity: 0; width: 100%; }
 
-        iframe { width: 100%; height: 100%; border: 0; display: block; background-color: #ffffff; }
+        iframe { width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
 
         .home {
             position: absolute;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
+            inset: 0;
             z-index: 20;
-            background-color: var(--bg);
-            background-image:
-                radial-gradient(ellipse 65% 45% at 15% 0%, var(--glow-a), transparent 70%),
-                radial-gradient(ellipse 60% 50% at 88% 12%, var(--glow-b), transparent 70%);
-            background-repeat: no-repeat;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            -webkit-transition: opacity 0.2s ease;
             transition: opacity 0.2s ease;
         }
         .home.hidden { opacity: 0; pointer-events: none; }
 
         .wrap {
-            max-width: 820px;
+            max-width: 860px;
             margin: 0 auto;
-            padding: 18px 16px 96px;
-            padding: calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
-            display: -webkit-box;
-            display: -ms-flexbox;
+            padding: calc(18px + env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom));
             display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
             flex-direction: column;
             gap: 14px;
         }
 
         .nav-bar {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
             justify-content: space-between;
             gap: 12px;
-            padding: 14px 16px;
-            border-radius: 18px;
-            background-color: var(--surface-glass);
-            -webkit-backdrop-filter: blur(18px);
+            flex-wrap: wrap;
+            padding: 15px 18px;
+            border-radius: 20px;
+            background: var(--surface-glass);
             backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border: 1px solid var(--line);
             box-shadow: var(--shadow);
-            -ms-flex-wrap: wrap;
-            flex-wrap: wrap;
         }
 
-        .user-meta {
-            min-width: 0;
-            -webkit-box-flex: 1;
-            -ms-flex: 1 1 200px;
-            flex: 1 1 200px;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 3px;
-        }
+        .user-meta { min-width: 0; flex: 1 1 210px; display: flex; flex-direction: column; gap: 3px; }
+        .user-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-email { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .user-name {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .user-email {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 12px;
-            color: var(--muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .nav-right {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            gap: 8px;
-            -ms-flex-wrap: wrap;
-            flex-wrap: wrap;
-            max-width: 100%;
-        }
+        .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 
         .wallet-pill {
             height: 36px;
             padding: 0 12px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background-color: var(--surface);
+            border-radius: 11px;
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            background: rgba(52, 211, 153, 0.08);
             font-family: "JetBrains Mono", monospace;
             font-size: 13px;
             font-weight: 700;
             color: var(--ok);
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
         .btn {
             height: 36px;
             padding: 0 12px;
-            border-radius: 10px;
+            border-radius: 11px;
             border: 1px solid var(--line);
-            background-color: var(--surface-2);
+            background: var(--surface-2);
             color: var(--ink);
             text-decoration: none;
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 600;
-            display: -webkit-inline-box;
-            display: -ms-inline-flexbox;
             display: inline-flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             gap: 6px;
             cursor: pointer;
             white-space: nowrap;
-            -ms-flex-negative: 0;
             flex-shrink: 0;
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
         }
         .btn:hover { border-color: var(--line-hi); }
+        .btn:active { transform: scale(0.98); }
         .btn:disabled { opacity: 0.35; pointer-events: none; }
-        .btn.primary { border: 0; background-image: var(--ai-grad); color: var(--btn-ink); font-weight: 700; }
-        .btn.primary:hover { filter: brightness(1.06); }
-        .btn.danger { color: var(--danger); }
+        .btn.primary { border: 0; background: var(--ai-grad); color: var(--btn-ink); font-weight: 700; }
+        .btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.28); background: rgba(251, 113, 133, 0.08); }
         .btn.icon { width: 36px; padding: 0; }
-        .btn svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        .btn.spinning svg {
-            -webkit-animation: spin 0.75s linear infinite;
-            animation: spin 0.75s linear infinite;
-        }
-        @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+        .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .btn.spinning svg { animation: spin 0.75s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .app-grid {
-            list-style: none;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+        .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
+        .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+        .search-input {
+            height: 38px;
+            width: min(270px, 100%);
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
         }
-        @media (max-width: 420px) {
-            .app-grid { grid-template-columns: 1fr; }
-        }
+        .search-input:focus { border-color: var(--line-hi); }
+        .search-input::placeholder { color: var(--muted); font-size: 13px; }
+
+        .app-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        @media (max-width: 460px) { .app-grid { grid-template-columns: 1fr; } }
 
         .grid-tile {
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 10px;
-            min-height: 54px;
+            gap: 12px;
+            min-height: 58px;
             padding: 14px 16px;
-            border-radius: 15px;
-            background-color: var(--surface);
+            border-radius: 16px;
+            background: var(--surface);
             border: 1px solid var(--line);
             cursor: pointer;
-            -webkit-transition: border-color 0.15s ease, background-color 0.15s ease;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
         }
-        .grid-tile:hover { border-color: var(--line-hi); background-color: var(--surface-2); }
-        .grid-tile.current { border-color: var(--line-hi); background-color: var(--ai-tint); }
+        .grid-tile:hover { border-color: var(--line-hi); background: var(--surface-2); transform: translateY(-1px); }
+        .grid-tile.current { border-color: var(--line-hi); background: var(--ai-tint); }
+        .tile-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .tile-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile-arrow { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--muted); flex-shrink: 0; }
 
-        .tile-title {
-            min-width: 0;
-            -webkit-box-flex: 1;
-            -ms-flex: 1;
-            flex: 1;
-            font-size: 14px;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .tile-arrow {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 13px;
-            color: var(--muted);
-            -ms-flex-negative: 0;
-            flex-shrink: 0;
-        }
-        .grid-tile:hover .tile-arrow, .grid-tile.current .tile-arrow { color: var(--ink); }
-
-        .empty {
-            grid-column: 1 / -1;
-            padding: 20px 16px;
-            border-radius: 15px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-            color: var(--muted);
-            font-size: 13.5px;
-        }
+        .empty { grid-column: 1 / -1; padding: 22px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-align: center; }
 
         .resume {
             position: fixed;
             left: 50%;
-            bottom: 16px;
             bottom: calc(16px + env(safe-area-inset-bottom));
-            -webkit-transform: translateX(-50%) translateY(14px);
             transform: translateX(-50%) translateY(14px);
             z-index: 30;
-            padding: 10px 16px;
+            padding: 10px 18px;
             border-radius: 999px;
             border: 1px solid var(--line-hi);
-            background-color: var(--surface-2);
+            background: var(--surface-2);
             color: var(--ink);
-            font-family: inherit;
             font-size: 12.5px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             max-width: calc(100vw - 32px);
             white-space: nowrap;
@@ -351,24 +247,12 @@
             text-overflow: ellipsis;
             opacity: 0;
             pointer-events: none;
-            -webkit-transition: opacity 0.18s ease, -webkit-transform 0.2s ease;
+            box-shadow: var(--shadow);
             transition: opacity 0.18s ease, transform 0.2s ease;
         }
-        .resume.show { opacity: 1; -webkit-transform: translateX(-50%) translateY(0); transform: translateX(-50%) translateY(0); pointer-events: auto; }
+        .resume.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
 
-        .backdrop {
-            position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            z-index: 800;
-            background-color: rgba(3, 5, 10, 0.65);
-            opacity: 0;
-            visibility: hidden;
-            -webkit-transition: opacity 0.18s ease, visibility 0.18s ease;
-            transition: opacity 0.18s ease, visibility 0.18s ease;
-        }
+        .backdrop { position: fixed; inset: 0; z-index: 800; background: rgba(3, 5, 10, 0.65); opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s ease; }
         .backdrop.open { opacity: 1; visibility: visible; }
 
         .drawer {
@@ -376,124 +260,36 @@
             top: 0;
             bottom: 0;
             left: 0;
-            width: min(82vw, 290px);
+            width: min(84vw, 300px);
             z-index: 900;
-            background-color: var(--surface);
+            background: var(--surface);
+            backdrop-filter: blur(20px);
             border-right: 1px solid var(--line);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
             flex-direction: column;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
-            -webkit-transform: translateX(-100%);
             transform: translateX(-100%);
-            -webkit-transition: -webkit-transform 0.24s ease;
             transition: transform 0.24s ease;
         }
-        .drawer.open { -webkit-transform: translateX(0); transform: translateX(0); }
-
-        .drawer-head {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: justify;
-            -ms-flex-pack: justify;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 14px;
-            border-bottom: 1px solid var(--line);
-        }
-        .drawer-title { font-size: 14px; font-weight: 700; }
+        .drawer.open { transform: translateX(0); }
+        .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px; border-bottom: 1px solid var(--line); }
+        .drawer-title { font-size: 14px; font-weight: 800; }
         .drawer-tools { display: flex; gap: 6px; }
+        .drawer-list { list-style: none; overflow-y: auto; flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
+        .drawer-list li { padding: 10px 12px; border-radius: 11px; font-size: 13.5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .drawer-list li.active { font-weight: 700; background: var(--ai-tint); border: 1px solid var(--line-hi); }
+        .drawer-foot { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+        .drawer-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+        .drawer-meta span { font-family: "JetBrains Mono", monospace; color: var(--ok); font-weight: 700; }
+        .drawer-links { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        .drawer-list {
-            list-style: none;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            -webkit-box-flex: 1;
-            -ms-flex: 1;
-            flex: 1;
-            padding: 6px 14px;
-        }
-        .drawer-list li {
-            padding: 11px 4px;
-            border-bottom: 1px solid var(--line);
-            font-size: 13.5px;
-            font-weight: 500;
-            cursor: pointer;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .drawer-list li.active { font-weight: 700; text-decoration: underline; }
-
-        .drawer-foot {
-            padding: 12px 14px;
-            border-top: 1px solid var(--line);
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .drawer-meta { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 8px; font-size: 12.5px; }
-        .drawer-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .drawer-meta span { font-family: "JetBrains Mono", monospace; color: var(--ok); font-weight: 700; -ms-flex-negative: 0; flex-shrink: 0; }
-        .drawer-links { display: flex; gap: 6px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
-
-        .modal-backdrop {
-            position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            z-index: 10050;
-            background-color: rgba(3, 5, 10, 0.68);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            display: none;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
-            justify-content: center;
-            padding: 18px;
-        }
-        .modal-backdrop.open {
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 360px;
-            padding: 20px 18px 18px;
-            border-radius: 20px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-            box-shadow: var(--shadow);
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -ms-flex-direction: column;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .modal-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+        .modal-backdrop { position: fixed; inset: 0; z-index: 10050; background: rgba(3, 5, 10, 0.7); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-card { width: 100%; max-width: 360px; padding: 20px 18px 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+        .modal-title { font-size: 16px; font-weight: 800; }
         .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
-        .modal-actions { display: flex; -webkit-box-pack: end; -ms-flex-pack: end; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
         .fab {
             position: fixed;
@@ -502,34 +298,23 @@
             z-index: 9999;
             width: 46px;
             height: 46px;
-            border-radius: 14px;
+            border-radius: 15px;
             border: 1px solid var(--line-hi);
-            background-image: var(--ai-grad);
+            background: var(--ai-grad);
             color: var(--btn-ink);
             font-family: "JetBrains Mono", monospace;
             font-size: 17px;
             font-weight: 700;
             box-shadow: var(--shadow);
-            display: -webkit-box;
-            display: -ms-flexbox;
             display: flex;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
             align-items: center;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
             justify-content: center;
             cursor: pointer;
-            -ms-touch-action: none;
             touch-action: none;
-            -webkit-transition: opacity 0.22s ease, -webkit-transform 0.16s ease;
             transition: opacity 0.22s ease, transform 0.16s ease;
         }
-        .fab.snapping {
-            -webkit-transition: -webkit-transform 0.24s ease, opacity 0.22s ease;
-            transition: transform 0.24s ease, opacity 0.22s ease;
-        }
-        .fab.idle { opacity: 0.52; }
+        .fab.snapping { transition: transform 0.24s ease, opacity 0.22s ease; }
+        .fab.idle { opacity: 0.55; }
         .fab:hover, .fab.open { opacity: 1; }
     </style>
 </head>
@@ -553,9 +338,7 @@
                     </button>
                 </div>
             </div>
-
             <ul class="drawer-list" id="webList"></ul>
-
             <div class="drawer-foot">
                 <div class="drawer-meta">
                     <strong id="userName">Người dùng</strong>
@@ -609,570 +392,348 @@
                     </nav>
                 </header>
 
+                <div class="section-bar">
+                    <span class="section-label">Tiện ích &amp; phân hệ</span>
+                    <input id="searchInput" class="search-input" type="search" placeholder="Tìm nhanh chức năng..." autocomplete="off">
+                </div>
+
                 <ul class="app-grid" id="appGrid"></ul>
             </div>
-
             <button type="button" id="resumePill" class="resume"></button>
         </section>
 
-        <iframe
-            id="webFrame"
-            src="about:blank"
-            title="Nội dung"
-            allow="clipboard-read; clipboard-write; display-capture; camera; microphone; geolocation; fullscreen; autoplay; payment">
-        </iframe>
+        <iframe id="webFrame" src="about:blank" title="Nội dung" allow="clipboard-read; clipboard-write; display-capture; camera; microphone; geolocation; fullscreen; autoplay; payment"></iframe>
     </div>
 
-    <script src="./Bot/thanhtoan.js"></script>
+    <script src="./Bot/api.js"></script>
+    <script src="./Bot/data.js"></script>
     <script src="./Bot/dongbo.js"></script>
     <script>
-        var THEME_KEY = "ui_theme";
-        var themeBtn = document.getElementById("themeBtn");
-        var themeIcon = document.getElementById("themeIcon");
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        (function () {
+            var THEME_KEY = "ui_theme";
+            var themeBtn = document.getElementById("themeBtn");
+            var themeIcon = document.getElementById("themeIcon");
+            var metaTheme = document.querySelector('meta[name="theme-color"]');
 
-        function applyTheme(theme) {
-            var next = theme === "light" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", next);
-            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f6f8fc" : "#060811");
-            themeIcon.innerHTML = next === "light"
-                ? '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>'
-                : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
-        }
+            function applyTheme(theme) {
+                var next = theme === "light" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", next);
+                try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+                if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f3f6fb" : "#060913");
+                themeIcon.innerHTML = next === "light"
+                    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>'
+                    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+            }
 
-        var savedTheme = "dark";
-        try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
-        applyTheme(savedTheme);
-        themeBtn.addEventListener("click", function () {
-            applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
-        });
+            var savedTheme = "dark";
+            try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+            applyTheme(savedTheme);
+            themeBtn.addEventListener("click", function () {
+                applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+            });
 
-        var APP_CONFIG = {
-            sessionKey: (window.dongbo && window.dongbo.sessionKey) || "user_session",
-            sheets: ["TaiKhoan", "Thanh toán", "Home"],
-            selectedItemKey: "selected_home_item",
-            selectedRowKey: "home_selected_row",
-            loginUrl: "./login.html",
-            homeTitle: "Trang chủ",
-            fabSize: 46,
-            fabMargin: 14,
-            fabIdleMs: 2400
-        };
+            var APP_CONFIG = {
+                sessionKey: (window.dataStore && window.dataStore.sessionKey) || (window.dongbo && window.dongbo.sessionKey) || "user_session",
+                sheets: ["TaiKhoan", "Thanh toán", "Home"],
+                selectedItemKey: "selected_home_item",
+                selectedRowKey: "home_selected_row",
+                loginUrl: "./login.html",
+                homeTitle: "Trang chủ",
+                fabSize: 46,
+                fabMargin: 14,
+                fabIdleMs: 2400
+            };
 
-        function formatVND(n) {
-            var num = Number(n);
-            return (isFinite(num) ? num : 0).toLocaleString("vi-VN") + " đ";
-        }
-
-        function parseNum(v) {
-            var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
-            return isFinite(num) ? num : 0;
-        }
-
-        function readSession() {
-            try {
-                var raw = localStorage.getItem(APP_CONFIG.sessionKey);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
+            function formatVND(n) {
+                var num = Number(n);
+                return (isFinite(num) ? num : 0).toLocaleString("vi-VN") + " đ";
+            }
+            function parseNum(v) {
+                var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+                return isFinite(num) ? num : 0;
+            }
+            function readSession() {
+                if (window.dataStore && typeof window.dataStore.getSession === "function") {
+                    return window.dataStore.getSession();
+                }
+                try {
+                    var raw = localStorage.getItem(APP_CONFIG.sessionKey);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) { return null; }
+            }
+            function writeSession(val) {
+                if (window.dataStore && typeof window.dataStore.setSession === "function") {
+                    window.dataStore.setSession(val, false);
+                    return;
+                }
+                try { localStorage.setItem(APP_CONFIG.sessionKey, JSON.stringify(val)); } catch (e) {}
+            }
+            function purgeAllAppData() {
+                if (window.dongbo && typeof window.dongbo.forceLogoutAndClear === "function") {
+                    window.dongbo.forceLogoutAndClear(APP_CONFIG.loginUrl);
+                    return;
+                }
+                if (window.dataStore && typeof window.dataStore.clearAllStorage === "function") {
+                    window.dataStore.clearAllStorage(true);
+                }
+                window.location.replace(APP_CONFIG.loginUrl);
+            }
+            function findMatchingAccountRow(sess, accounts) {
+                if (!sess || !Array.isArray(accounts)) return null;
+                var sessId = String(sess.id || "").trim();
+                var sessEmail = String(sess.email || "").trim().toLowerCase();
+                for (var i = 0; i < accounts.length; i++) {
+                    var r = accounts[i] || {};
+                    var rId = String(r.A || "").trim();
+                    var rEmail = String(r.C || "").trim().toLowerCase();
+                    if ((sessId && rId && rId === sessId) || (sessEmail && rEmail && rEmail === sessEmail)) return r;
+                }
                 return null;
             }
-        }
-
-        function writeSession(val) {
-            try { localStorage.setItem(APP_CONFIG.sessionKey, JSON.stringify(val)); } catch (e) {}
-        }
-
-        function purgeAllAppData() {
-            if (window.dongbo && typeof window.dongbo.forceLogoutAndClear === "function") {
-                window.dongbo.forceLogoutAndClear(APP_CONFIG.loginUrl);
-                return;
-            }
-            var keys = [
-                APP_CONFIG.sessionKey,
-                "sync_leader_state",
-                "sheet_tai_khoan",
-                "sheet_thanh_toan",
-                "sheet_home",
-                APP_CONFIG.selectedItemKey,
-                APP_CONFIG.selectedRowKey
-            ];
-            for (var i = 0; i < keys.length; i++) {
-                try { localStorage.removeItem(keys[i]); } catch (e) {}
-            }
-            try { window.location.replace(APP_CONFIG.loginUrl); } catch (e) { window.location.href = APP_CONFIG.loginUrl; }
-        }
-
-        function findMatchingAccountRow(sess, accounts) {
-            if (!sess || typeof sess !== "object" || !Array.isArray(accounts)) return null;
-            var sessId = String(sess.id || "").trim();
-            var sessEmail = String(sess.email || "").trim().toLowerCase();
-            if (!sessId && !sessEmail) return null;
-
-            for (var i = 0; i < accounts.length; i++) {
-                var r = accounts[i];
-                if (!r || typeof r !== "object") continue;
-                var rId = String(r.A || "").trim();
-                var rEmail = String(r.C || "").trim().toLowerCase();
-                if ((sessId && rId && rId === sessId) || (sessEmail && rEmail && rEmail === sessEmail)) {
-                    return r;
-                }
-            }
-            return null;
-        }
-
-        function isSessionMatchedWithSystem(sess, bundleOrRes, strictEmpty) {
-            if (!sess || typeof sess !== "object") return false;
-            var sessId = String(sess.id || "").trim();
-            var sessEmail = String(sess.email || "").trim().toLowerCase();
-            if (!sessId && !sessEmail) return false;
-
-            if (window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
-                if (!window.dongbo.reconcileAuthWithResponse(sess, bundleOrRes, Boolean(strictEmpty))) {
-                    return false;
-                }
-            }
-
-            var src = (bundleOrRes && bundleOrRes.all_data && typeof bundleOrRes.all_data === "object")
-                ? bundleOrRes.all_data
-                : (bundleOrRes && typeof bundleOrRes === "object" ? bundleOrRes : {});
-
-            var accounts = Array.isArray(src.taiKhoan)
-                ? src.taiKhoan
-                : (Array.isArray(src.tai_khoan) ? src.tai_khoan : (Array.isArray(src.TaiKhoan) ? src.TaiKhoan : null));
-
-            if (!Array.isArray(accounts)) {
-                var cached = (window.dongbo && typeof window.dongbo.getCachedData === "function")
-                    ? window.dongbo.getCachedData()
-                    : null;
-                accounts = cached && Array.isArray(cached.taiKhoan) ? cached.taiKhoan : null;
-            }
-
-            if (!Array.isArray(accounts)) return true;
-            if (accounts.length === 0) return !strictEmpty;
-
-            var found = findMatchingAccountRow(sess, accounts);
-            if (!found) return false;
-
-            var rowId = String(found.A || "").trim();
-            var rowEmail = String(found.C || "").trim().toLowerCase();
-            var rowRole = String(found.F || "user").trim().toLowerCase();
-            var sessRole = String(sess.role || "user").trim().toLowerCase();
-
-            if (sessId && rowId && rowId !== sessId) return false;
-            if (sessEmail && rowEmail && rowEmail !== sessEmail) return false;
-            if (sessRole && rowRole && rowRole !== sessRole) return false;
-
-            var sessPw = sess.password !== undefined && sess.password !== null ? String(sess.password).trim() : "";
-            var rowPw = found.D !== undefined && found.D !== null ? String(found.D).trim() : "";
-            if (sessPw && rowPw !== sessPw) return false;
-
-            return true;
-        }
-
-        function guardCurrentSessionOnPage(bundleOrRes, strictEmpty) {
-            var currentSess = readSession();
-            if (!isSessionMatchedWithSystem(currentSess, bundleOrRes, strictEmpty)) {
-                purgeAllAppData();
-                return false;
-            }
-            return true;
-        }
-
-        function syncHeader(sess) {
-            var ok = Boolean(sess && (sess.email || sess.id));
-            var name = (sess && sess.hoTen) || "Người dùng";
-            var email = (sess && sess.email) || "-";
-            var role = String((sess && sess.role) || "user").trim().toLowerCase();
-            var bal = formatVND((sess && sess.soDu) || 0);
-
-            document.getElementById("headerName").textContent = name;
-            document.getElementById("headerEmail").textContent = email;
-            document.getElementById("headerBalance").textContent = bal;
-            document.getElementById("userName").textContent = name;
-            document.getElementById("sidebarBalance").textContent = bal;
-
-            document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
-            document.getElementById("homeAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
-            document.getElementById("sidebarAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
-        }
-
-        var userSession = readSession();
-        var isAuthenticated = guardCurrentSessionOnPage(null, false);
-        if (isAuthenticated) {
-            syncHeader(userSession);
-        }
-
-        var logoutModal = document.getElementById("logoutModal");
-        var cancelLogoutBtn = document.getElementById("cancelLogoutBtn");
-        var confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
-
-        function setLogoutModal(open) {
-            if (!logoutModal) return;
-            logoutModal.classList.toggle("open", Boolean(open));
-        }
-
-        document.getElementById("logoutBtn").addEventListener("click", function () {
-            setDrawer(false);
-            setLogoutModal(true);
-        });
-        cancelLogoutBtn.addEventListener("click", function () { setLogoutModal(false); });
-        logoutModal.addEventListener("click", function (ev) {
-            if (ev.target === logoutModal) setLogoutModal(false);
-        });
-        confirmLogoutBtn.addEventListener("click", function () {
-            setLogoutModal(false);
-            purgeAllAppData();
-        });
-        document.addEventListener("keydown", function (ev) {
-            if (ev.key === "Escape" && logoutModal && logoutModal.classList.contains("open")) {
-                setLogoutModal(false);
-            }
-        });
-
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", function () {
-                navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(function () {});
-            });
-        }
-
-        var fabBtn = document.getElementById("fabBtn");
-        var sidebar = document.getElementById("sidebar");
-        var sidebarBackdrop = document.getElementById("sidebarBackdrop");
-        var fabSize = APP_CONFIG.fabSize;
-        var fabMargin = APP_CONFIG.fabMargin;
-        var fabIdleMs = APP_CONFIG.fabIdleMs;
-        var dragging = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, idleTimer = null;
-        var posX = Math.max(fabMargin, window.innerWidth - fabSize - fabMargin);
-        var posY = Math.round(window.innerHeight * 0.78);
-
-        function placeFab(x, y, snap) {
-            fabBtn.classList.toggle("snapping", Boolean(snap));
-            posX = Math.min(Math.max(fabMargin, x), Math.max(fabMargin, window.innerWidth - fabSize - fabMargin));
-            posY = Math.min(Math.max(fabMargin, y), Math.max(fabMargin, window.innerHeight - fabSize - fabMargin));
-            fabBtn.style.transform = "translate3d(" + posX + "px, " + posY + "px, 0)";
-        }
-
-        function bumpIdle() {
-            fabBtn.classList.remove("idle");
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(function () {
-                if (!sidebar.classList.contains("open") && !dragging) fabBtn.classList.add("idle");
-            }, fabIdleMs);
-        }
-
-        placeFab(posX, posY, false);
-        bumpIdle();
-
-        function ptOf(e) { return e.touches && e.touches[0] ? e.touches[0] : e; }
-        function dragStart(e) {
-            var p = ptOf(e);
-            dragging = true;
-            moved = false;
-            sx = p.clientX;
-            sy = p.clientY;
-            px0 = posX;
-            py0 = posY;
-            fabBtn.classList.remove("snapping");
-            bumpIdle();
-        }
-        function dragMove(e) {
-            if (!dragging) return;
-            if (e.cancelable) e.preventDefault();
-            var p = ptOf(e);
-            var dx = p.clientX - sx, dy = p.clientY - sy;
-            if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-            placeFab(px0 + dx, py0 + dy, false);
-        }
-        function dragEnd() {
-            if (!dragging) return;
-            dragging = false;
-            var edgeX = posX + fabSize / 2 < window.innerWidth / 2 ? fabMargin : window.innerWidth - fabSize - fabMargin;
-            placeFab(edgeX, posY, true);
-            bumpIdle();
-        }
-
-        fabBtn.addEventListener("touchstart", dragStart, { passive: true });
-        fabBtn.addEventListener("touchmove", dragMove, { passive: false });
-        fabBtn.addEventListener("touchend", dragEnd, { passive: true });
-        fabBtn.addEventListener("mousedown", dragStart);
-        document.addEventListener("mousemove", dragMove);
-        document.addEventListener("mouseup", dragEnd);
-        window.addEventListener("resize", function () {
-            var edgeX = posX + fabSize / 2 < window.innerWidth / 2 ? fabMargin : window.innerWidth - fabSize - fabMargin;
-            placeFab(edgeX, posY, false);
-        });
-
-        var homeScreen = document.getElementById("homeScreen");
-        var iframe = document.getElementById("webFrame");
-        var topProgress = document.getElementById("topProgress");
-        var btnReload = document.getElementById("btnReload");
-        var resumePill = document.getElementById("resumePill");
-        var appGrid = document.getElementById("appGrid");
-        var webList = document.getElementById("webList");
-        var refreshHomeBtn = document.getElementById("refreshHomeBtn");
-        var refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
-
-        var allApps = [];
-        var activeUrl = null;
-        var activeName = APP_CONFIG.homeTitle;
-
-        function setDrawer(open) {
-            sidebar.classList.toggle("open", open);
-            sidebarBackdrop.classList.toggle("open", open);
-            fabBtn.classList.toggle("open", open);
-            fabBtn.textContent = open ? "×" : "≡";
-            bumpIdle();
-        }
-
-        fabBtn.addEventListener("click", function () {
-            if (moved) { moved = false; return; }
-            setDrawer(!sidebar.classList.contains("open"));
-        });
-        document.getElementById("openMenuBtn").addEventListener("click", function () { setDrawer(true); });
-        sidebarBackdrop.addEventListener("click", function () { setDrawer(false); });
-
-        document.getElementById("btnHome").addEventListener("click", function () {
-            homeScreen.classList.remove("hidden");
-            document.title = APP_CONFIG.homeTitle;
-            if (activeUrl) {
-                resumePill.textContent = "Quay lại · " + activeName;
-                resumePill.classList.add("show");
-            }
-            setDrawer(false);
-            refreshNow(false);
-        });
-
-        resumePill.addEventListener("click", function () {
-            if (!activeUrl) return;
-            homeScreen.classList.add("hidden");
-            document.title = activeName;
-        });
-
-        btnReload.addEventListener("click", function () {
-            if (!activeUrl) return;
-            setDrawer(false);
-            topProgress.className = "progress loading";
-            homeScreen.classList.add("hidden");
-            iframe.src = "about:blank";
-            setTimeout(function () { iframe.src = activeUrl; }, 0);
-        });
-
-        function hasPermission(colC) {
-            var role = String((userSession && userSession.role) || "user").trim().toLowerCase();
-            if (role === "admin") return true;
-            var raw = String(colC || "").trim().toLowerCase();
-            if (!raw || raw === "all") return true;
-            var parts = raw.split(",");
-            for (var i = 0; i < parts.length; i++) {
-                if (parts[i].trim() === role) return true;
-            }
-            return false;
-        }
-
-        function isSafeUrl(u) {
-            return u.indexOf("http://") === 0 || u.indexOf("https://") === 0 || u.indexOf("./") === 0;
-        }
-
-        function setRowParam(rowVal) {
-            try {
-                if (typeof window.history.replaceState !== "function") return;
-                var u = new URL(window.location.href);
-                if (rowVal !== undefined && rowVal !== null && String(rowVal).trim() !== "") {
-                    u.searchParams.set("row", String(rowVal).trim());
-                } else {
-                    u.searchParams.delete("row");
-                }
-                window.history.replaceState({}, "", u.toString());
-            } catch (e) {}
-        }
-
-        function openApp(app) {
-            if (!guardCurrentSessionOnPage(null, false)) return;
-            var url = String((app && app.url) || "").trim();
-            if (!url || !isSafeUrl(url)) return;
-            try {
-                localStorage.setItem(APP_CONFIG.selectedItemKey, JSON.stringify(app.record || {}));
-                localStorage.setItem(APP_CONFIG.selectedRowKey, String(app.row != null ? app.row : ""));
-            } catch (e) {}
-            setRowParam(app.row);
-
-            activeUrl = url;
-            activeName = app.name;
-            document.title = app.name;
-            btnReload.disabled = false;
-            resumePill.classList.remove("show");
-            topProgress.className = "progress loading";
-            homeScreen.classList.add("hidden");
-            iframe.src = url;
-            renderApps(allApps);
-        }
-
-        iframe.addEventListener("load", function () {
-            if (iframe.src && iframe.src !== "about:blank") {
-                topProgress.className = "progress done";
-                setTimeout(function () { topProgress.className = "progress"; }, 280);
-            }
-        });
-
-        function renderApps(apps) {
-            var list = Array.isArray(apps) ? apps : [];
-            if (!list.length) {
-                appGrid.innerHTML = '<li class="empty">Chưa có mục hiển thị.</li>';
-            } else {
-                var frag = document.createDocumentFragment();
-                for (var i = 0; i < list.length; i++) {
-                    (function (app) {
-                        var tile = document.createElement("li");
-                        tile.className = "grid-tile" + (activeUrl === app.url ? " current" : "");
-
-                        var title = document.createElement("span");
-                        title.className = "tile-title";
-                        title.textContent = app.name;
-
-                        var arrow = document.createElement("span");
-                        arrow.className = "tile-arrow";
-                        arrow.textContent = "↗";
-
-                        tile.appendChild(title);
-                        tile.appendChild(arrow);
-                        tile.addEventListener("click", function () { openApp(app); });
-                        frag.appendChild(tile);
-                    })(list[i]);
-                }
-                appGrid.innerHTML = "";
-                appGrid.appendChild(frag);
-            }
-
-            var navFrag = document.createDocumentFragment();
-            for (var j = 0; j < list.length; j++) {
-                (function (app) {
-                    var li = document.createElement("li");
-                    if (activeUrl === app.url) li.className = "active";
-                    li.textContent = app.name;
-                    li.addEventListener("click", function () {
-                        setDrawer(false);
-                        openApp(app);
-                    });
-                    navFrag.appendChild(li);
-                })(list[j]);
-            }
-            webList.innerHTML = "";
-            webList.appendChild(navFrag);
-        }
-
-        function applyState(state, strictEmpty) {
-            if (state && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
-                window.dongbo.ingestResponseAllData(state, { fromServer: Boolean(strictEmpty) });
-            }
-            if (!guardCurrentSessionOnPage(state, Boolean(strictEmpty))) return;
-            userSession = readSession();
-            if (!state || typeof state !== "object") return;
-
-            var accounts = Array.isArray(state.taiKhoan)
-                ? state.taiKhoan
-                : (Array.isArray(state.tai_khoan) ? state.tai_khoan : null);
-
-            if (accounts && userSession) {
-                var me = findMatchingAccountRow(userSession, accounts);
-                if (me) {
-                    var nextSess = {};
-                    var sks = Object.keys(userSession);
-                    for (var k = 0; k < sks.length; k++) nextSess[sks[k]] = userSession[sks[k]];
-                    nextSess.row = me.row != null ? me.row : (me._row != null ? me._row : (userSession.row != null ? userSession.row : null));
-                    nextSess.id = me.A || userSession.id;
-                    nextSess.soDu = parseNum(me.G);
-                    nextSess.role = me.F || userSession.role || "user";
-                    nextSess.hoTen = me.E || userSession.hoTen;
-
-                    userSession = nextSess;
-                    writeSession(userSession);
-                    syncHeader(userSession);
-                }
-            }
-
-            var homeRows = Array.isArray(state.home) ? state.home : (Array.isArray(state.Home) ? state.Home : null);
-            if (homeRows) {
-                var fresh = [];
-                for (var i = 0; i < homeRows.length; i++) {
-                    var item = homeRows[i] || {};
-                    var name = String(item.A || "").trim();
-                    var url = String(item.B || "").trim();
-                    var role = String(item.C || "").trim();
-                    var rawRow = item.row != null ? item.row : item._row;
-                    var rowNum = Number(rawRow != null ? rawRow : (i + 2));
-                    var finalRow = isFinite(rowNum) ? rowNum : (i + 2);
-
-                    if (!name || !url || !isSafeUrl(url)) continue;
-                    if (!hasPermission(role)) continue;
-
-                    var record = { row: finalRow, A: name, B: url, C: role || "user" };
-                    var iks = Object.keys(item);
-                    for (var m = 0; m < iks.length; m++) {
-                        if (!(iks[m] in record)) record[iks[m]] = item[iks[m]];
+            function guardSession(bundleOrRes, strictEmpty) {
+                var sess = readSession();
+                if (!sess || (!sess.id && !sess.email)) { purgeAllAppData(); return false; }
+                if (window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
+                    if (!window.dongbo.reconcileAuthWithResponse(sess, bundleOrRes, Boolean(strictEmpty))) {
+                        purgeAllAppData();
+                        return false;
                     }
-
-                    fresh.push({ name: name, url: url, role: role || "user", row: finalRow, record: record });
                 }
+                return true;
+            }
+            function syncHeader(sess) {
+                var ok = Boolean(sess && (sess.email || sess.id));
+                var name = (sess && sess.hoTen) || "Người dùng";
+                var email = (sess && sess.email) || "-";
+                var role = String((sess && sess.role) || "user").trim().toLowerCase();
+                var bal = formatVND((sess && sess.soDu) || 0);
+                document.getElementById("headerName").textContent = name;
+                document.getElementById("headerEmail").textContent = email;
+                document.getElementById("headerBalance").textContent = bal;
+                document.getElementById("userName").textContent = name;
+                document.getElementById("sidebarBalance").textContent = bal;
+                document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
+                document.getElementById("homeAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
+                document.getElementById("sidebarAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
+            }
 
-                allApps = fresh;
+            var userSession = readSession();
+            var isAuthenticated = guardSession(null, false);
+            if (isAuthenticated) syncHeader(userSession);
+
+            var logoutModal = document.getElementById("logoutModal");
+            var sidebar = document.getElementById("sidebar");
+            var sidebarBackdrop = document.getElementById("sidebarBackdrop");
+            var fabBtn = document.getElementById("fabBtn");
+
+            function setDrawer(open) {
+                sidebar.classList.toggle("open", open);
+                sidebarBackdrop.classList.toggle("open", open);
+                fabBtn.classList.toggle("open", open);
+                fabBtn.textContent = open ? "×" : "≡";
+            }
+            function setLogoutModal(open) { logoutModal.classList.toggle("open", Boolean(open)); }
+
+            document.getElementById("logoutBtn").addEventListener("click", function () { setDrawer(false); setLogoutModal(true); });
+            document.getElementById("cancelLogoutBtn").addEventListener("click", function () { setLogoutModal(false); });
+            logoutModal.addEventListener("click", function (ev) { if (ev.target === logoutModal) setLogoutModal(false); });
+            document.getElementById("confirmLogoutBtn").addEventListener("click", function () { setLogoutModal(false); purgeAllAppData(); });
+
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", function () {
+                    navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(function () {});
+                });
+            }
+
+            var fabSize = APP_CONFIG.fabSize, fabMargin = APP_CONFIG.fabMargin, fabIdleMs = APP_CONFIG.fabIdleMs;
+            var dragging = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, idleTimer = null;
+            var posX = Math.max(fabMargin, window.innerWidth - fabSize - fabMargin);
+            var posY = Math.round(window.innerHeight * 0.78);
+            function placeFab(x, y, snap) {
+                fabBtn.classList.toggle("snapping", Boolean(snap));
+                posX = Math.min(Math.max(fabMargin, x), Math.max(fabMargin, window.innerWidth - fabSize - fabMargin));
+                posY = Math.min(Math.max(fabMargin, y), Math.max(fabMargin, window.innerHeight - fabSize - fabMargin));
+                fabBtn.style.transform = "translate3d(" + posX + "px, " + posY + "px, 0)";
+            }
+            function bumpIdle() {
+                fabBtn.classList.remove("idle");
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(function () { if (!sidebar.classList.contains("open") && !dragging) fabBtn.classList.add("idle"); }, fabIdleMs);
+            }
+            placeFab(posX, posY, false);
+            bumpIdle();
+            function ptOf(e) { return e.touches && e.touches[0] ? e.touches[0] : e; }
+            function dragStart(e) { var p = ptOf(e); dragging = true; moved = false; sx = p.clientX; sy = p.clientY; px0 = posX; py0 = posY; fabBtn.classList.remove("snapping"); bumpIdle(); }
+            function dragMove(e) { if (!dragging) return; if (e.cancelable) e.preventDefault(); var p = ptOf(e); if (Math.abs(p.clientX - sx) + Math.abs(p.clientY - sy) > 6) moved = true; placeFab(px0 + (p.clientX - sx), py0 + (p.clientY - sy), false); }
+            function dragEnd() { if (!dragging) return; dragging = false; placeFab(posX + fabSize / 2 < window.innerWidth / 2 ? fabMargin : window.innerWidth - fabSize - fabMargin, posY, true); bumpIdle(); }
+            fabBtn.addEventListener("touchstart", dragStart, { passive: true });
+            fabBtn.addEventListener("touchmove", dragMove, { passive: false });
+            fabBtn.addEventListener("touchend", dragEnd, { passive: true });
+            fabBtn.addEventListener("mousedown", dragStart);
+            document.addEventListener("mousemove", dragMove);
+            document.addEventListener("mouseup", dragEnd);
+            fabBtn.addEventListener("click", function () { if (moved) { moved = false; return; } setDrawer(!sidebar.classList.contains("open")); });
+            document.getElementById("openMenuBtn").addEventListener("click", function () { setDrawer(true); });
+            sidebarBackdrop.addEventListener("click", function () { setDrawer(false); });
+
+            var homeScreen = document.getElementById("homeScreen");
+            var iframe = document.getElementById("webFrame");
+            var topProgress = document.getElementById("topProgress");
+            var btnReload = document.getElementById("btnReload");
+            var resumePill = document.getElementById("resumePill");
+            var appGrid = document.getElementById("appGrid");
+            var webList = document.getElementById("webList");
+            var searchInput = document.getElementById("searchInput");
+            var refreshHomeBtn = document.getElementById("refreshHomeBtn");
+            var refreshSidebarBtn = document.getElementById("refreshSidebarBtn");
+
+            var allApps = [], searchQuery = "", activeUrl = null, activeName = APP_CONFIG.homeTitle;
+
+            function isSafeUrl(u) { return u.indexOf("http://") === 0 || u.indexOf("https://") === 0 || u.indexOf("./") === 0; }
+            function hasPermission(colC) {
+                var role = String((userSession && userSession.role) || "user").trim().toLowerCase();
+                if (role === "admin") return true;
+                var raw = String(colC || "").trim().toLowerCase();
+                if (!raw || raw === "all") return true;
+                return raw.split(",").some(function (p) { return p.trim() === role; });
+            }
+            function openApp(app) {
+                if (!guardSession(null, false)) return;
+                var url = String((app && app.url) || "").trim();
+                if (!url || !isSafeUrl(url)) return;
+                try {
+                    localStorage.setItem(APP_CONFIG.selectedItemKey, JSON.stringify(app.record || {}));
+                    localStorage.setItem(APP_CONFIG.selectedRowKey, String(app.row != null ? app.row : ""));
+                } catch (e) {}
+                activeUrl = url;
+                activeName = app.name;
+                document.title = app.name;
+                btnReload.disabled = false;
+                resumePill.classList.remove("show");
+                topProgress.className = "progress loading";
+                homeScreen.classList.add("hidden");
+                iframe.src = url;
                 renderApps(allApps);
+            }
+            iframe.addEventListener("load", function () {
+                if (iframe.src && iframe.src !== "about:blank") {
+                    topProgress.className = "progress done";
+                    setTimeout(function () { topProgress.className = "progress"; }, 280);
+                }
+            });
+            document.getElementById("btnHome").addEventListener("click", function () {
+                homeScreen.classList.remove("hidden");
+                document.title = APP_CONFIG.homeTitle;
+                if (activeUrl) { resumePill.textContent = "Quay lại · " + activeName; resumePill.classList.add("show"); }
+                setDrawer(false);
+                refreshNow(false);
+            });
+            resumePill.addEventListener("click", function () { if (activeUrl) { homeScreen.classList.add("hidden"); document.title = activeName; } });
+            btnReload.addEventListener("click", function () {
+                if (!activeUrl) return;
+                setDrawer(false);
+                topProgress.className = "progress loading";
+                homeScreen.classList.add("hidden");
+                iframe.src = "about:blank";
+                setTimeout(function () { iframe.src = activeUrl; }, 0);
+            });
 
-                var queryRow = "";
-                try { queryRow = new URLSearchParams(window.location.search).get("row") || ""; } catch (e) {}
-                if (queryRow && !activeUrl) {
-                    for (var q = 0; q < allApps.length; q++) {
-                        if (String(allApps[q].row) === String(queryRow)) { openApp(allApps[q]); break; }
+            function renderApps(apps) {
+                var baseList = Array.isArray(apps) ? apps : [];
+                var q = String(searchQuery || "").trim().toLowerCase();
+                var list = q ? baseList.filter(function (a) { return a.name.toLowerCase().indexOf(q) !== -1 || a.url.toLowerCase().indexOf(q) !== -1; }) : baseList;
+
+                if (!list.length) {
+                    appGrid.innerHTML = '<li class="empty">' + (q ? 'Không tìm thấy chức năng phù hợp.' : 'Chưa có mục hiển thị.') + '</li>';
+                } else {
+                    appGrid.innerHTML = list.map(function (app) {
+                        return '<li class="grid-tile' + (activeUrl === app.url ? ' current' : '') + '">' +
+                            '<div class="tile-main"><span class="tile-title">' + app.name + '</span><span class="tile-sub">' + app.url + '</span></div>' +
+                            '<span class="tile-arrow">↗</span></li>';
+                    }).join("");
+                    Array.prototype.forEach.call(appGrid.querySelectorAll(".grid-tile"), function (el, idx) {
+                        el.addEventListener("click", function () { openApp(list[idx]); });
+                    });
+                }
+
+                webList.innerHTML = baseList.map(function (app) {
+                    return '<li class="' + (activeUrl === app.url ? 'active' : '') + '">' + app.name + '</li>';
+                }).join("");
+                Array.prototype.forEach.call(webList.querySelectorAll("li"), function (el, idx) {
+                    el.addEventListener("click", function () { setDrawer(false); openApp(baseList[idx]); });
+                });
+            }
+            searchInput.addEventListener("input", function () { searchQuery = searchInput.value || ""; renderApps(allApps); });
+
+            function applyState(state, strictEmpty) {
+                if (!guardSession(state, Boolean(strictEmpty))) return;
+                userSession = readSession();
+                if (!state || typeof state !== "object") return;
+
+                var accounts = state.taiKhoan || state.tai_khoan || state.TaiKhoan || null;
+                if (Array.isArray(accounts) && userSession) {
+                    var me = findMatchingAccountRow(userSession, accounts);
+                    if (me) {
+                        userSession = Object.assign({}, userSession, {
+                            row: me.row != null ? me.row : userSession.row,
+                            id: me.A || userSession.id,
+                            soDu: parseNum(me.G),
+                            role: me.F || userSession.role || "user",
+                            hoTen: me.E || userSession.hoTen
+                        });
+                        writeSession(userSession);
+                        syncHeader(userSession);
                     }
                 }
+
+                var homeRows = state.home || state.Home || null;
+                if (Array.isArray(homeRows)) {
+                    allApps = homeRows.map(function (item, i) {
+                        var name = String((item && item.A) || "").trim();
+                        var url = String((item && item.B) || "").trim();
+                        var role = String((item && item.C) || "").trim();
+                        if (!name || !url || !isSafeUrl(url) || !hasPermission(role)) return null;
+                        return { name: name, url: url, role: role || "user", row: (item && item.row) || (i + 2), record: item };
+                    }).filter(Boolean);
+                    renderApps(allApps);
+                }
             }
-        }
 
-        function setSpin(on) {
-            refreshHomeBtn.classList.toggle("spinning", Boolean(on));
-            refreshSidebarBtn.classList.toggle("spinning", Boolean(on));
-        }
-
-        function refreshNow(force) {
-            if (!guardCurrentSessionOnPage(null, false)) return;
-            setSpin(true);
-
-            var cached = window.dongbo && typeof window.dongbo.getCachedData === "function" ? window.dongbo.getCachedData() : null;
-            if (cached) applyState(cached, false);
-
-            var syncFn = force && window.dongbo && typeof window.dongbo.forceSyncNow === "function"
-                ? window.dongbo.forceSyncNow
-                : (window.dongbo && typeof window.dongbo.syncImmediate === "function" ? window.dongbo.syncImmediate : null);
-
-            if (!syncFn) { setSpin(false); return; }
-
-            syncFn().then(function (bundle) {
-                if (bundle) applyState(bundle, Boolean(force));
-            }, function () {}).then(function () {
-                setSpin(false);
-            });
-        }
-
-        refreshHomeBtn.addEventListener("click", function () { refreshNow(true); });
-        refreshSidebarBtn.addEventListener("click", function () { refreshNow(true); });
-
-        document.addEventListener("visibilitychange", function () {
-            if (!document.hidden) guardCurrentSessionOnPage(null, false);
-        });
-        window.addEventListener("pageshow", function () {
-            guardCurrentSessionOnPage(null, false);
-        });
-
-        if (isAuthenticated) {
-            var initCached = window.dongbo && typeof window.dongbo.getCachedData === "function" ? window.dongbo.getCachedData() : null;
-            if (initCached) applyState(initCached, false);
-            if (window.dongbo && typeof window.dongbo.subscribe === "function") {
-                window.dongbo.subscribe(function (bundle) { applyState(bundle, false); });
+            function setSpin(on) {
+                refreshHomeBtn.classList.toggle("spinning", Boolean(on));
+                refreshSidebarBtn.classList.toggle("spinning", Boolean(on));
             }
-            if (window.dongbo && typeof window.dongbo.start === "function") {
-                window.dongbo.start({ sheets: APP_CONFIG.sheets, immediate: true });
+            function refreshNow(force) {
+                if (!guardSession(null, false)) return;
+                setSpin(true);
+                var cached = window.dataStore && window.dataStore.getCachedData
+                    ? window.dataStore.getCachedData()
+                    : (window.dongbo && window.dongbo.getCachedData ? window.dongbo.getCachedData() : null);
+                if (cached) applyState(cached, false);
+                var syncFn = force && window.dongbo && window.dongbo.forceSyncNow
+                    ? window.dongbo.forceSyncNow
+                    : (window.dongbo && window.dongbo.syncImmediate);
+                if (!syncFn) { setSpin(false); return; }
+                syncFn(APP_CONFIG.sheets).then(function (b) { if (b) applyState(b, Boolean(force)); }, function () {}).then(function () { setSpin(false); });
             }
-        }
+            refreshHomeBtn.addEventListener("click", function () { refreshNow(true); });
+            refreshSidebarBtn.addEventListener("click", function () { refreshNow(true); });
+
+            if (isAuthenticated) {
+                var initCached = window.dataStore && window.dataStore.getCachedData
+                    ? window.dataStore.getCachedData()
+                    : (window.dongbo && window.dongbo.getCachedData ? window.dongbo.getCachedData() : null);
+                if (initCached) applyState(initCached, false);
+                if (window.dataStore && typeof window.dataStore.subscribe === "function") {
+                    window.dataStore.subscribe(function (b) { applyState(b, false); });
+                } else if (window.dongbo && typeof window.dongbo.subscribe === "function") {
+                    window.dongbo.subscribe(function (b) { applyState(b, false); });
+                }
+                if (window.dongbo && typeof window.dongbo.start === "function") {
+                    window.dongbo.start({ sheets: APP_CONFIG.sheets, immediate: true });
+                }
+            }
+        })();
     </script>
 </body>
 </html>
