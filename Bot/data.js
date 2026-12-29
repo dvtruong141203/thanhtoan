@@ -120,21 +120,11 @@
       } else if (msg.type === 'FORCE_LOGOUT') {
         clearAllStorage(false);
         notify({ taiKhoan: [], thanhToan: [], home: [] });
-        if (global.dongbo && typeof global.dongbo.forceLogoutAndClear === 'function') {
-          global.dongbo.forceLogoutAndClear('./login.html');
-        }
       }
     });
   }
 
   global.addEventListener('storage', (ev) => {
-    if (ev.key === SESSION_KEY && !ev.newValue) {
-      clearAllStorage(false);
-      if (global.dongbo && typeof global.dongbo.forceLogoutAndClear === 'function') {
-        global.dongbo.forceLogoutAndClear('./login.html');
-      }
-      return;
-    }
     if (ev.key === SYNC_META_KEY && ev.newValue) {
       const cached = getCachedData();
       if (cached) notify(cached);
