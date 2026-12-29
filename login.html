@@ -3,131 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Đăng nhập - Shop Đinh Trường</title>
+  <title>Đăng nhập</title>
   <meta name="theme-color" content="#060913" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #060913;
-      --surface: #0d1324;
-      --surface-2: #141c30;
+      --surface: rgba(13, 19, 36, 0.9);
+      --surface-2: rgba(20, 28, 48, 0.95);
       --ink: #f4f7fc;
       --muted: #8b9bb8;
-      --line: rgba(148, 163, 184, 0.2);
-      --line-hi: rgba(56, 189, 248, 0.58);
+      --line: rgba(148, 163, 184, 0.18);
+      --line-hi: rgba(56, 189, 248, 0.6);
       --grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #c084fc 100%);
       --btn-ink: #04070f;
       --ok: #34d399;
       --danger: #fb7185;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(ellipse 65% 45% at 15% 0%, rgba(34, 211, 238, 0.14), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 88% 12%, rgba(168, 85, 247, 0.14), transparent 70%),
+        radial-gradient(ellipse 65% 45% at 14% 0%, rgba(34, 211, 238, 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 88% 12%, rgba(168, 85, 247, 0.16), transparent 70%),
         var(--bg);
       color: var(--ink);
       min-height: 100vh;
       min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
     }
-    .box {
+    .card {
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 22px 20px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 20px;
     }
-    .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
-    h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: .86rem; margin-bottom: 16px; }
-    form { display: grid; gap: 12px; }
-    .field { display: grid; gap: 5px; }
-    label { font-size: .88rem; font-weight: 600; color: #cbd5e1; }
+    .brand-head { display: grid; justify-items: center; text-align: center; gap: 8px; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: var(--grad); color: var(--btn-ink);
+      font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.24);
+    }
+    .brand-head h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.025em; }
+    .brand-head p { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .alert {
+      display: none; padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; line-height: 1.45; border: 1px solid transparent;
+    }
+    .alert.show { display: block; }
+    .alert.err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
+    .alert.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.38); color: #a7f3d0; }
+    form { display: grid; gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    label { font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
     input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-size: 16px;
-      outline: none;
+      width: 100%; height: 46px; padding: 0 13px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      font-family: inherit; font-size: 16px; outline: none;
     }
-    input:focus { border-color: var(--line-hi); }
-    button {
-      height: 44px;
-      margin-top: 4px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--grad);
-      color: var(--btn-ink);
-      font-size: .95rem;
-      font-weight: 800;
-      cursor: pointer;
+    .has-toggle input { padding-right: 48px; }
+    input:focus { border-color: var(--line-hi); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14); }
+    .toggle-pw {
+      position: absolute; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 9px;
+      background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer;
     }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .links {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-      font-size: .9rem;
+    .toggle-pw:hover { color: var(--ink); background: rgba(148, 163, 184, 0.12); }
+    .toggle-pw svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .submit-btn {
+      height: 46px; margin-top: 2px; border: 0; border-radius: 13px;
+      background: var(--grad); color: var(--btn-ink); font-family: inherit;
+      font-size: 14.5px; font-weight: 800; cursor: pointer;
     }
-    a { color: #38bdf8; text-decoration: none; font-weight: 600; }
-    .toast {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      background: #111827;
-      color: #fff;
-      border: 1px solid var(--line);
-      padding: 10px 14px;
-      border-radius: 10px;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: all .2s ease;
-      pointer-events: none;
-      z-index: 999;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast.err { background: #9f1239; border-color: var(--danger); }
-    .toast.ok { background: #065f46; border-color: var(--ok); }
+    .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .foot-note { text-align: center; font-size: 13px; color: var(--muted); }
+    .foot-note a { color: #38bdf8; text-decoration: none; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="head">
+  <main class="card">
+    <div class="brand-head">
+      <div class="brand-mark">ID</div>
       <h1>Đăng nhập</h1>
-      <a href="./register.html">Đăng ký</a>
+      <p>Xác thực tài khoản</p>
     </div>
-    <p class="sub">Đăng nhập bằng tài khoản trên sheet <strong>TaiKhoan</strong>.</p>
+
+    <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
 
     <form id="loginForm" autocomplete="on">
       <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" placeholder="name@example.com" autocomplete="email" required />
       </div>
+
       <div class="field">
         <label for="password">Mật khẩu</label>
-        <input id="password" type="password" autocomplete="current-password" required />
+        <div class="input-wrap has-toggle">
+          <input id="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+          <button id="togglePw" class="toggle-pw" type="button" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+            <svg id="eyeIcon" viewBox="0 0 24 24">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
       </div>
-      <button id="submitBtn" type="submit">Đăng nhập</button>
+
+      <button id="submitBtn" class="submit-btn" type="submit">Đăng nhập</button>
     </form>
 
-    <div class="links">
-      <a href="./home.html">← Trang chủ</a>
-      <a href="./password.html">Đổi mật khẩu</a>
+    <div class="foot-note">
+      Chưa có tài khoản? <a href="./register.html">Đăng ký</a>
     </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  </main>
 
   <script src="./Bot/api.js"></script>
   <script src="./Bot/data.js"></script>
@@ -136,46 +138,51 @@
     (function () {
       var form = document.getElementById("loginForm");
       var submitBtn = document.getElementById("submitBtn");
-      var toastEl = document.getElementById("toast");
+      var alertBox = document.getElementById("alertBox");
+      var pwInput = document.getElementById("password");
+      var togglePw = document.getElementById("togglePw");
+      var eyeIcon = document.getElementById("eyeIcon");
 
-      function notify(msg, type) {
-        toastEl.textContent = msg;
-        toastEl.className = "toast show" + (type ? " " + type : "");
-        clearTimeout(notify._t);
-        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2400);
+      var EYE_OPEN = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>';
+      var EYE_OFF = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.77 21.77 0 0 1-3.16 4.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+
+      function showAlert(msg, type) {
+        alertBox.textContent = msg;
+        alertBox.className = "alert show " + (type || "err");
       }
-
       function parseNum(v) {
         var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
         return isFinite(n) ? n : 0;
       }
-
+      function setPwVisible(visible) {
+        pwInput.type = visible ? "text" : "password";
+        eyeIcon.innerHTML = visible ? EYE_OFF : EYE_OPEN;
+        var label = visible ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+        togglePw.setAttribute("aria-label", label);
+        togglePw.setAttribute("title", label);
+      }
       function clearSensitiveInputs() {
-        document.getElementById("password").value = "";
+        pwInput.value = "";
+        setPwVisible(false);
       }
 
+      togglePw.addEventListener("click", function () { setPwVisible(pwInput.type === "password"); });
       window.addEventListener("pagehide", clearSensitiveInputs);
 
       form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
-        if (!window.api || !window.api.sheetApi) {
-          return notify("Thiếu window.api.sheetApi", "err");
-        }
+        if (!window.api || !window.api.sheetApi) return showAlert("Thiếu window.api.sheetApi.", "err");
 
         var email = String(document.getElementById("email").value || "").trim().toLowerCase();
-        var password = String(document.getElementById("password").value || "");
-
-        if (!email || !password) {
-          return notify("Vui lòng nhập email và mật khẩu", "err");
-        }
+        var password = String(pwInput.value || "");
+        if (!email || !password) return showAlert("Vui lòng nhập email và mật khẩu.", "err");
 
         submitBtn.disabled = true;
+        submitBtn.textContent = "Đang xác thực...";
         try {
           var res = await window.api.sheetApi.check("TaiKhoan", { C: email, D: password }, true);
           var row = res && Array.isArray(res.data) ? res.data[0] : null;
-          if (!row) {
-            return notify("Không tìm thấy bản ghi phù hợp.", "err");
-          }
+          if (!row) return showAlert("Không tìm thấy bản ghi phù hợp.", "err");
 
           var session = {
             row: row.row || null,
@@ -192,20 +199,18 @@
           } else {
             localStorage.setItem("user_session", JSON.stringify(session));
           }
-
           if (res.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
             window.dataStore.ingestResponseAllData(res.all_data, { broadcast: true });
           }
 
           clearSensitiveInputs();
-          notify("Đăng nhập thành công", "ok");
-          setTimeout(function () {
-            window.location.replace("./home.html");
-          }, 400);
+          showAlert("Đăng nhập thành công, đang chuyển hướng...", "ok");
+          setTimeout(function () { window.location.replace("./home.html"); }, 350);
         } catch (err) {
-          notify((err && err.message) || "Sai tài khoản hoặc mật khẩu", "err");
+          showAlert((err && err.message) || "Sai tài khoản hoặc mật khẩu.", "err");
         } finally {
           submitBtn.disabled = false;
+          submitBtn.textContent = "Đăng nhập";
         }
       });
     })();
