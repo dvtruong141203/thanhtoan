@@ -26,28 +26,28 @@
             --ink: #f4f7fc;
             --muted: #8b9bb8;
             --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(56, 189, 248, 0.55);
-            --glow-a: rgba(34, 211, 238, 0.16);
-            --glow-b: rgba(168, 85, 247, 0.16);
+            --line-hi: rgba(56, 189, 248, 0.56);
+            --glow-a: rgba(34, 211, 238, 0.18);
+            --glow-b: rgba(168, 85, 247, 0.18);
             --ai-grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #c084fc 100%);
             --ai-tint: rgba(56, 189, 248, 0.12);
             --btn-ink: #04070f;
             --ok: #34d399;
             --danger: #fb7185;
-            --shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+            --shadow: 0 20px 48px rgba(0, 0, 0, 0.46);
         }
 
         [data-theme="light"] {
             --bg: #f3f6fb;
-            --surface: rgba(255, 255, 255, 0.93);
+            --surface: rgba(255, 255, 255, 0.94);
             --surface-2: #edf2f9;
             --surface-glass: rgba(255, 255, 255, 0.88);
             --ink: #0f172a;
             --muted: #566582;
             --line: rgba(15, 23, 42, 0.11);
-            --line-hi: rgba(79, 70, 229, 0.45);
-            --glow-a: rgba(14, 165, 233, 0.13);
-            --glow-b: rgba(139, 92, 246, 0.12);
+            --line-hi: rgba(79, 70, 229, 0.46);
+            --glow-a: rgba(14, 165, 233, 0.14);
+            --glow-b: rgba(139, 92, 246, 0.13);
             --ai-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #9333ea 100%);
             --ai-tint: rgba(79, 70, 229, 0.09);
             --btn-ink: #ffffff;
@@ -109,12 +109,25 @@
         .home.hidden { opacity: 0; pointer-events: none; }
 
         .wrap {
-            max-width: 860px;
+            max-width: 900px;
             margin: 0 auto;
-            padding: calc(18px + env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom));
+            padding: calc(18px + env(safe-area-inset-top)) 16px calc(102px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
             gap: 14px;
+        }
+
+        .hero-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 24px;
+            background: var(--surface-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
         }
 
         .nav-bar {
@@ -123,20 +136,47 @@
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
-            padding: 15px 18px;
-            border-radius: 20px;
-            background: var(--surface-glass);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--line);
-            box-shadow: var(--shadow);
         }
 
-        .user-meta { min-width: 0; flex: 1 1 210px; display: flex; flex-direction: column; gap: 3px; }
+        .user-cluster { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--ai-grad);
+            color: var(--btn-ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 15px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .user-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .user-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-email { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 560px) { .stats-strip { grid-template-columns: 1fr; } }
+
+        .stat-box {
+            padding: 11px 14px;
+            border-radius: 15px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+        .stat-val { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stat-val.ok { color: var(--ok); }
 
         .wallet-pill {
             height: 36px;
@@ -188,44 +228,74 @@
         .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
         .search-input {
-            height: 38px;
-            width: min(270px, 100%);
-            padding: 0 12px;
-            border-radius: 11px;
+            height: 40px;
+            width: min(300px, 100%);
+            padding: 0 13px;
+            border-radius: 12px;
             border: 1px solid var(--line);
             background: var(--surface);
             color: var(--ink);
             font-family: inherit;
             font-size: 16px;
             outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .search-input:focus { border-color: var(--line-hi); }
+        .search-input:focus { border-color: var(--line-hi); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14); }
         .search-input::placeholder { color: var(--muted); font-size: 13px; }
 
-        .app-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        @media (max-width: 460px) { .app-grid { grid-template-columns: 1fr; } }
+        .app-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 520px) { .app-grid { grid-template-columns: 1fr; } }
 
         .grid-tile {
+            position: relative;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            min-height: 58px;
-            padding: 14px 16px;
-            border-radius: 16px;
+            gap: 13px;
+            min-height: 70px;
+            padding: 15px 16px;
+            border-radius: 18px;
             background: var(--surface);
             border: 1px solid var(--line);
             cursor: pointer;
-            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+            overflow: hidden;
+            transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
         }
-        .grid-tile:hover { border-color: var(--line-hi); background: var(--surface-2); transform: translateY(-1px); }
+        .grid-tile::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 14px;
+            bottom: 14px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--ai-grad);
+            opacity: 0;
+            transition: opacity 0.16s ease;
+        }
+        .grid-tile:hover { border-color: var(--line-hi); background: var(--surface-2); transform: translateY(-2px); }
+        .grid-tile:hover::before, .grid-tile.current::before { opacity: 1; }
         .grid-tile.current { border-color: var(--line-hi); background: var(--ai-tint); }
-        .tile-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-        .tile-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tile-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tile-arrow { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--muted); flex-shrink: 0; }
 
-        .empty { grid-column: 1 / -1; padding: 22px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-align: center; }
+        .tile-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .tile-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .tile-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile-arrow { font-family: "JetBrains Mono", monospace; font-size: 15px; color: var(--muted); flex-shrink: 0; }
+
+        .empty { grid-column: 1 / -1; padding: 26px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-align: center; }
 
         .resume {
             position: fixed;
@@ -368,29 +438,49 @@
 
         <section id="homeScreen" class="home">
             <div class="wrap">
-                <header class="nav-bar">
-                    <div class="user-meta">
-                        <h1 class="user-name" id="headerName">Người dùng</h1>
-                        <div class="user-email" id="headerEmail">-</div>
+                <section class="hero-card">
+                    <header class="nav-bar">
+                        <div class="user-cluster">
+                            <div class="avatar" id="userAvatar">DT</div>
+                            <div class="user-meta">
+                                <h1 class="user-name" id="headerName">Người dùng</h1>
+                                <div class="user-email" id="headerEmail">-</div>
+                            </div>
+                        </div>
+                        <nav class="nav-right">
+                            <div class="wallet-pill" id="headerBalance">0 đ</div>
+                            <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
+                            <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
+                            <button type="button" id="refreshHomeBtn" class="btn icon" title="Đồng bộ" aria-label="Đồng bộ">
+                                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                            </button>
+                            <button type="button" id="openMenuBtn" class="btn icon" title="Ngăn danh mục" aria-label="Ngăn danh mục">
+                                <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                            </button>
+                            <button type="button" id="themeBtn" class="btn icon" title="Đổi chủ đề" aria-label="Đổi chủ đề">
+                                <svg id="themeIcon" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                </svg>
+                            </button>
+                        </nav>
+                    </header>
+
+                    <div class="stats-strip">
+                        <div class="stat-box">
+                            <span class="stat-label">Vai trò</span>
+                            <span class="stat-val" id="statRole">user</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Phân hệ khả dụng</span>
+                            <span class="stat-val" id="statApps">0 mục</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Đồng bộ</span>
+                            <span class="stat-val ok" id="statSync">3s · Sẵn sàng</span>
+                        </div>
                     </div>
-                    <nav class="nav-right">
-                        <div class="wallet-pill" id="headerBalance">0 đ</div>
-                        <a href="./thanhtoan.html" class="btn primary">Nạp tiền</a>
-                        <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
-                        <button type="button" id="refreshHomeBtn" class="btn icon" title="Đồng bộ" aria-label="Đồng bộ">
-                            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                        </button>
-                        <button type="button" id="openMenuBtn" class="btn icon" title="Ngăn danh mục" aria-label="Ngăn danh mục">
-                            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                        </button>
-                        <button type="button" id="themeBtn" class="btn icon" title="Đổi chủ đề" aria-label="Đổi chủ đề">
-                            <svg id="themeIcon" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="4"/>
-                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                            </svg>
-                        </button>
-                    </nav>
-                </header>
+                </section>
 
                 <div class="section-bar">
                     <span class="section-label">Tiện ích &amp; phân hệ</span>
@@ -491,6 +581,9 @@
                 return null;
             }
             function guardSession(bundleOrRes, strictEmpty) {
+                if (window.dongbo && typeof window.dongbo.enforceAuthOnProtectedPage === "function") {
+                    if (!window.dongbo.enforceAuthOnProtectedPage(APP_CONFIG.loginUrl)) return false;
+                }
                 var sess = readSession();
                 if (!sess || (!sess.id && !sess.email)) { purgeAllAppData(); return false; }
                 if (window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
@@ -501,15 +594,23 @@
                 }
                 return true;
             }
+            function initialsOf(name, email) {
+                var src = String(name || email || "DT").trim();
+                var parts = src.split(/\s+/).filter(Boolean);
+                if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                return src.slice(0, 2).toUpperCase();
+            }
             function syncHeader(sess) {
                 var ok = Boolean(sess && (sess.email || sess.id));
                 var name = (sess && sess.hoTen) || "Người dùng";
                 var email = (sess && sess.email) || "-";
                 var role = String((sess && sess.role) || "user").trim().toLowerCase();
                 var bal = formatVND((sess && sess.soDu) || 0);
+                document.getElementById("userAvatar").textContent = initialsOf(name, email);
                 document.getElementById("headerName").textContent = name;
                 document.getElementById("headerEmail").textContent = email;
                 document.getElementById("headerBalance").textContent = bal;
+                document.getElementById("statRole").textContent = role;
                 document.getElementById("userName").textContent = name;
                 document.getElementById("sidebarBalance").textContent = bal;
                 document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
@@ -640,6 +741,7 @@
 
             function renderApps(apps) {
                 var baseList = Array.isArray(apps) ? apps : [];
+                document.getElementById("statApps").textContent = baseList.length + " mục";
                 var q = String(searchQuery || "").trim().toLowerCase();
                 var list = q ? baseList.filter(function (a) { return a.name.toLowerCase().indexOf(q) !== -1 || a.url.toLowerCase().indexOf(q) !== -1; }) : baseList;
 
@@ -647,7 +749,9 @@
                     appGrid.innerHTML = '<li class="empty">' + (q ? 'Không tìm thấy chức năng phù hợp.' : 'Chưa có mục hiển thị.') + '</li>';
                 } else {
                     appGrid.innerHTML = list.map(function (app) {
+                        var badge = app.name.trim().slice(0, 2).toUpperCase();
                         return '<li class="grid-tile' + (activeUrl === app.url ? ' current' : '') + '">' +
+                            '<span class="tile-badge">' + badge + '</span>' +
                             '<div class="tile-main"><span class="tile-title">' + app.name + '</span><span class="tile-sub">' + app.url + '</span></div>' +
                             '<span class="tile-arrow">↗</span></li>';
                     }).join("");
@@ -697,6 +801,7 @@
                     }).filter(Boolean);
                     renderApps(allApps);
                 }
+                document.getElementById("statSync").textContent = "3s · " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             }
 
             function setSpin(on) {
