@@ -31,7 +31,6 @@
             --accent-ink: #ffffff;
             --accent-soft: rgba(59, 130, 246, 0.14);
             --ok: #22c55e;
-            --ok-soft: rgba(34, 197, 94, 0.12);
             --danger: #ef4444;
             --danger-soft: rgba(239, 68, 68, 0.12);
             --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
@@ -50,7 +49,6 @@
             --accent-ink: #ffffff;
             --accent-soft: rgba(37, 99, 235, 0.1);
             --ok: #16a34a;
-            --ok-soft: rgba(22, 163, 74, 0.1);
             --danger: #dc2626;
             --danger-soft: rgba(220, 38, 38, 0.1);
             --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
@@ -127,8 +125,8 @@
         }
 
         .brand {
-            height: 60px;
-            padding: 0 16px;
+            height: 56px;
+            padding: 0 14px;
             border-bottom: 1px solid var(--line-soft);
             display: flex;
             align-items: center;
@@ -150,7 +148,6 @@
             flex-shrink: 0;
         }
         .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
         .sidebar-tools { display: flex; gap: 4px; }
 
         .nav-section {
@@ -227,31 +224,66 @@
         }
 
         .topbar {
-            height: 60px;
-            padding: 0 20px;
-            padding-top: env(safe-area-inset-top);
+            min-height: 56px;
+            padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
             background: var(--panel);
             border-bottom: 1px solid var(--line);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
             z-index: 25;
         }
-        .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
         .mobile-menu-btn { display: none; }
         @media (max-width: 860px) {
             .mobile-menu-btn { display: inline-flex; }
-            .topbar { padding: 0 14px; }
+            .topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
         }
 
-        .page-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .topbar-right { display: flex; align-items: center; gap: 8px; }
+        .page-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .topbar-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            min-width: 0;
+            max-width: 340px;
+        }
+        .topbar-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .topbar-sep { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+        .topbar-bal {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ok);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        @media (max-width: 560px) {
+            .topbar-user { max-width: 175px; padding: 0 8px; gap: 6px; }
+            .topbar-name { font-size: 12px; }
+            .topbar-bal { font-size: 11.5px; }
+        }
+
+        .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
         .btn {
-            height: 34px;
-            padding: 0 12px;
+            height: 32px;
+            padding: 0 11px;
             border-radius: 8px;
             border: 1px solid var(--line);
             background: var(--panel-2);
@@ -273,7 +305,7 @@
         .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
         .btn.primary:hover { filter: brightness(1.06); }
         .btn.danger { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
-        .btn.icon { width: 34px; padding: 0; }
+        .btn.icon { width: 32px; padding: 0; }
         .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .btn.spinning svg { animation: spin 0.75s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -288,34 +320,12 @@
         .wrap {
             max-width: 1080px;
             margin: 0 auto;
-            padding: 22px 20px calc(88px + env(safe-area-inset-bottom));
+            padding: 18px 18px calc(88px + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 14px;
         }
-        @media (max-width: 600px) { .wrap { padding: 16px 14px calc(88px + env(safe-area-inset-bottom)); } }
-
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-        }
-        @media (max-width: 680px) { .kpi-grid { grid-template-columns: 1fr; } }
-
-        .kpi-card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
-        .kpi-value { font-family: "JetBrains Mono", monospace; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-        .kpi-value.ok { color: var(--ok); }
-        .kpi-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @media (max-width: 600px) { .wrap { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); } }
 
         .toolbar {
             display: flex;
@@ -324,7 +334,7 @@
             gap: 12px;
             flex-wrap: wrap;
         }
-        .toolbar-title { font-size: 14px; font-weight: 700; }
+        .toolbar-title { font-size: 13.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
         .search-input {
             height: 36px;
@@ -501,6 +511,11 @@
                         <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
                     <h1 class="page-title" id="topbarTitle">Trang chủ</h1>
+                    <div class="topbar-user" title="Tài khoản & số dư">
+                        <span class="topbar-name" id="headerName">Người dùng</span>
+                        <span class="topbar-sep">·</span>
+                        <span class="topbar-bal" id="headerBalance">0 đ</span>
+                    </div>
                 </div>
                 <div class="topbar-right">
                     <a href="./admin.html" id="homeAdminBtn" class="btn" style="display:none;">Quản trị</a>
@@ -518,24 +533,6 @@
 
             <section id="homeScreen" class="home">
                 <div class="wrap">
-                    <div class="kpi-grid">
-                        <div class="kpi-card">
-                            <span class="kpi-label">Số dư hiện tại</span>
-                            <span class="kpi-value ok" id="headerBalance">0 đ</span>
-                            <span class="kpi-sub" id="headerEmail">-</span>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Tài khoản &amp; quyền</span>
-                            <span class="kpi-value" id="headerName">Người dùng</span>
-                            <span class="kpi-sub" id="statRole">user</span>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Đồng bộ dữ liệu</span>
-                            <span class="kpi-value" id="statApps">0 mục</span>
-                            <span class="kpi-sub" id="statSync">Chu kỳ 3s</span>
-                        </div>
-                    </div>
-
                     <div class="toolbar">
                         <span class="toolbar-title">Danh sách chức năng</span>
                         <input id="searchInput" class="search-input" type="search" placeholder="Tìm chức năng..." autocomplete="off">
@@ -671,9 +668,7 @@
                 var bal = formatVND((sess && sess.soDu) || 0);
                 document.getElementById("userAvatar").textContent = initialsOf(name, email);
                 document.getElementById("headerName").textContent = name;
-                document.getElementById("headerEmail").textContent = email;
                 document.getElementById("headerBalance").textContent = bal;
-                document.getElementById("statRole").textContent = "Vai trò: " + role;
                 document.getElementById("userName").textContent = name;
                 document.getElementById("sidebarBalance").textContent = bal;
                 document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
@@ -782,7 +777,6 @@
 
             function renderApps(apps) {
                 var baseList = Array.isArray(apps) ? apps : [];
-                document.getElementById("statApps").textContent = baseList.length + " mục";
                 var q = String(searchQuery || "").trim().toLowerCase();
                 var list = q ? baseList.filter(function (a) { return a.name.toLowerCase().indexOf(q) !== -1 || a.url.toLowerCase().indexOf(q) !== -1; }) : baseList;
 
@@ -842,7 +836,6 @@
                     }).filter(Boolean);
                     renderApps(allApps);
                 }
-                document.getElementById("statSync").textContent = "Cập nhật " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             }
 
             function refreshNow(force) {
