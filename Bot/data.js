@@ -21,10 +21,16 @@
   function normalizeBundle(src) {
     const obj = src && typeof src === 'object' ? src : {};
     const all = obj.all_data && typeof obj.all_data === 'object' ? obj.all_data : obj;
+
     return {
-      taiKhoan: Array.isArray(all.taiKhoan) ? all.taiKhoan : (Array.isArray(all.tai_khoan) ? all.tai_khoan : (Array.isArray(all.TaiKhoan) ? all.TaiKhoan : [])),
-      thanhToan: Array.isArray(all.thanhToan) ? all.thanhToan : (Array.isArray(all.thanh_toan) ? all.thanh_toan : (Array.isArray(all['Thanh toán']) ? all['Thanh toán'] : [])),
-      home: Array.isArray(all.home) ? all.home : (Array.isArray(all.Home) ? all.Home : [])
+      taiKhoan: Array.isArray(all.taiKhoan) ? all.taiKhoan
+        : (Array.isArray(all.tai_khoan) ? all.tai_khoan
+        : (Array.isArray(all.TaiKhoan) ? all.TaiKhoan : [])),
+      thanhToan: Array.isArray(all.thanhToan) ? all.thanhToan
+        : (Array.isArray(all.thanh_toan) ? all.thanh_toan
+        : (Array.isArray(all['Thanh toán']) ? all['Thanh toán'] : [])),
+      home: Array.isArray(all.home) ? all.home
+        : (Array.isArray(all.Home) ? all.Home : [])
     };
   }
 
@@ -64,7 +70,13 @@
     return norm;
   }
 
-  function getSession() { return safeParse(localStorage.getItem(SESSION_KEY), null); }
+  function getSession() {
+    const s = safeParse(localStorage.getItem(SESSION_KEY), null);
+    if (!s || typeof s !== 'object') return null;
+    if (!String(s.id || '').trim() && !String(s.email || '').trim()) return null;
+    return s;
+  }
+
   function setSession(user, broadcast) {
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch {}
     if (broadcast !== false && channel) {
@@ -73,8 +85,17 @@
   }
 
   function clearAllStorage(broadcast) {
-    [SESSION_KEY, SYNC_META_KEY, 'device_poll_lock', KEYS.taiKhoan, KEYS.thanhToan, KEYS.home, 'selected_home_item', 'home_selected_row']
-      .forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+    [
+      SESSION_KEY,
+      SYNC_META_KEY,
+      'device_poll_lock',
+      KEYS.taiKhoan,
+      KEYS.thanhToan,
+      KEYS.home,
+      'selected_home_item',
+      'home_selected_row'
+    ].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+    try { sessionStorage.clear(); } catch {}
     if (broadcast !== false && channel) {
       try { channel.postMessage({ type: 'FORCE_LOGOUT' }); } catch {}
     }
@@ -86,17 +107,34 @@
     return () => listeners.delete(fn);
   }
 
-  function notify(bundle) { listeners.forEach((fn) => { try { fn(bundle); } catch {} }); }
+  function notify(bundle) {
+    listeners.forEach((fn) => { try { fn(bundle); } catch {} });
+  }
 
   if (channel) {
     channel.addEventListener('message', (ev) => {
       const msg = ev.data || {};
-      if (msg.type === 'DATA_UPDATED' && msg.bundle) { saveCachedData(msg.bundle, false); notify(msg.bundle); }
-      else if (msg.type === 'FORCE_LOGOUT') { clearAllStorage(false); notify({ taiKhoan: [], thanhToan: [], home: [] }); }
+      if (msg.type === 'DATA_UPDATED' && msg.bundle) {
+        saveCachedData(msg.bundle, false);
+        notify(msg.bundle);
+      } else if (msg.type === 'FORCE_LOGOUT') {
+        clearAllStorage(false);
+        notify({ taiKhoan: [], thanhToan: [], home: [] });
+        if (global.dongbo && typeof global.dongbo.forceLogoutAndClear === 'function') {
+          global.dongbo.forceLogoutAndClear('./login.html');
+        }
+      }
     });
   }
 
   global.addEventListener('storage', (ev) => {
+    if (ev.key === SESSION_KEY && !ev.newValue) {
+      clearAllStorage(false);
+      if (global.dongbo && typeof global.dongbo.forceLogoutAndClear === 'function') {
+        global.dongbo.forceLogoutAndClear('./login.html');
+      }
+      return;
+    }
     if (ev.key === SYNC_META_KEY && ev.newValue) {
       const cached = getCachedData();
       if (cached) notify(cached);
