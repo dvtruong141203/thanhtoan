@@ -136,6 +136,31 @@
   <script src="./Bot/dongbo.js"></script>
   <script>
     (function () {
+      function guardAlreadyLoggedIn() {
+        var sess = window.dataStore && typeof window.dataStore.getSession === "function"
+          ? window.dataStore.getSession()
+          : null;
+        if (!sess || (!sess.id && !sess.email)) return false;
+
+        var cached = window.dataStore && typeof window.dataStore.getCachedData === "function"
+          ? window.dataStore.getCachedData()
+          : null;
+        if (cached && window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
+          if (!window.dongbo.reconcileAuthWithResponse(sess, cached, false)) {
+            window.dongbo.forceLogoutAndClear("./login.html");
+            return false;
+          }
+        }
+        window.location.replace("./home.html");
+        return true;
+      }
+
+      if (guardAlreadyLoggedIn()) return;
+      window.addEventListener("pageshow", guardAlreadyLoggedIn);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) guardAlreadyLoggedIn();
+      });
+
       var form = document.getElementById("loginForm");
       var submitBtn = document.getElementById("submitBtn");
       var alertBox = document.getElementById("alertBox");
