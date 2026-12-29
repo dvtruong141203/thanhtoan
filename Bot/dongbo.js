@@ -10,6 +10,11 @@
   let activeSheets = DEFAULT_SHEETS;
   let loggingOut = false;
 
+  function isAuthPage() {
+    const path = String((global.location && global.location.pathname) || '').toLowerCase();
+    return path.endsWith('/login.html') || path.endsWith('/register.html');
+  }
+
   function readLock() {
     try { return JSON.parse(localStorage.getItem(LOCK_KEY) || '{}'); } catch { return {}; }
   }
@@ -70,6 +75,10 @@
     const rrole = String(found.F || 'user').trim().toLowerCase();
     if (rrole && srole !== rrole) return false;
 
+    const shoTen = String(sess.hoTen || '').trim();
+    const rhoTen = String(found.E || '').trim();
+    if (shoTen && rhoTen && shoTen !== rhoTen) return false;
+
     return true;
   }
 
@@ -80,15 +89,51 @@
     if (global.dataStore) global.dataStore.clearAllStorage(true);
 
     const target = redirectUrl || './login.html';
-    const path = String((global.location && global.location.pathname) || '').toLowerCase();
-    const isAuthPage = path.endsWith('/login.html') || path.endsWith('/register.html');
-    if (target && !isAuthPage) {
+    if (target && !isAuthPage()) {
       try { global.location.replace(target); } catch { global.location.href = target; }
     }
   }
 
+  // CHỈ gọi ở login.html & register.html
+  function redirectIfLoggedIn(homeUrl) {
+    if (!isAuthPage() || !global.dataStore) return false;
+    const sess = global.dataStore.getSession();
+    if (!sess) return false;
+
+    const cached = global.dataStore.getCachedData();
+    if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) {
+      if (!reconcileAuthWithResponse(sess, cached, true)) {
+        global.dataStore.clearAllStorage(true);
+        return false;
+      }
+    }
+
+    const target = homeUrl || './home.html';
+    try { global.location.replace(target); } catch { global.location.href = target; }
+    return true;
+  }
+
+  // Gọi ở các trang cần đăng nhập (home.html, thanhtoan.html, password.html, admin.html)
+  function enforceAuthOnProtectedPage(loginUrl) {
+    if (isAuthPage() || !global.dataStore) return true;
+    const sess = global.dataStore.getSession();
+    if (!sess) {
+      forceLogoutAndClear(loginUrl || './login.html');
+      return false;
+    }
+
+    const cached = global.dataStore.getCachedData();
+    if (cached && Array.isArray(cached.taiKhoan) && cached.taiKhoan.length) {
+      if (!reconcileAuthWithResponse(sess, cached, true)) {
+        forceLogoutAndClear(loginUrl || './login.html');
+        return false;
+      }
+    }
+    return true;
+  }
+
   async function pollOnce(sheets) {
-    if (!global.api || !global.dataStore || loggingOut) return null;
+    if (!global.api || !global.dataStore || loggingOut || isAuthPage()) return null;
     if (inFlight) return inFlight;
 
     const now = Date.now();
@@ -129,11 +174,7 @@
     loggingOut = false;
     if (Array.isArray(o.sheets) && o.sheets.length) activeSheets = o.sheets;
 
-    const sess = global.dataStore && global.dataStore.getSession ? global.dataStore.getSession() : null;
-    if (!sess) {
-      forceLogoutAndClear('./login.html');
-      return;
-    }
+    if (!enforceAuthOnProtectedPage('./login.html')) return;
 
     if (o.immediate !== false) pollOnce(activeSheets).catch(() => {});
     clearInterval(timer);
@@ -154,6 +195,8 @@
     saveCachedData: (b, br) => (global.dataStore ? global.dataStore.saveCachedData(b, br) : null),
     ingestResponseAllData: (r, o) => (global.dataStore ? global.dataStore.ingestResponseAllData(r, o) : null),
     reconcileAuthWithResponse,
+    redirectIfLoggedIn,
+    enforceAuthOnProtectedPage,
     syncImmediate: (s) => pollOnce(s),
     forceSyncNow: (s) => pollOnce(s),
     forceLogoutAndClear,
