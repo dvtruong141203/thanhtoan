@@ -1,1572 +1,536 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Quản trị hệ thống</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Quản trị</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111724;
+      --panel-2: #161f30;
+      --hover: #1c273b;
+      --ink: #e6edf7;
+      --muted: #8a99b3;
+      --line: #233047;
+      --line-soft: #1a2436;
+      --accent: #3b82f6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
 
-    <meta name="theme-color" content="#05070e">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    <style>
-        :root {
-            --bg: #05070e;
-            --card: rgba(13, 19, 36, 0.76);
-            --card-hi: rgba(18, 26, 48, 0.86);
-            --card-border: rgba(255, 255, 255, 0.085);
-            --card-border-hi: rgba(56, 189, 248, 0.28);
-            --field: rgba(255, 255, 255, 0.042);
-            --field-hover: rgba(255, 255, 255, 0.075);
-            --field-focus: rgba(56, 189, 248, 0.09);
-            --text-1: #f8fafc;
-            --text-2: #94a3b8;
-            --text-3: #64748b;
-            --accent: #38bdf8;
-            --accent-2: #818cf8;
-            --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-            --ok: #34d399;
-            --warn: #fbbf24;
-            --err: #fb7185;
-        }
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 56px;
+      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-        html, body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            min-height: 100dvh;
-            width: 100%;
-            background: var(--bg);
-            color: var(--text-1);
-            padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
 
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--ink);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .btn.danger { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
+    .btn.icon { width: 34px; padding: 0; flex-shrink: 0; }
+    .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn.spinning svg { animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(95px);
-            opacity: 0.42;
-            animation: drift 14s ease-in-out infinite alternate;
-        }
-        .orb-1 {
-            width: 380px;
-            height: 380px;
-            top: -110px;
-            left: -90px;
-            background: #0ea5e9;
-        }
-        .orb-2 {
-            width: 400px;
-            height: 400px;
-            bottom: -130px;
-            right: -95px;
-            background: #6366f1;
-            animation-delay: -7s;
-        }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px calc(84px + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 14px;
+    }
 
-        @keyframes drift {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(20px, 14px) scale(1.06); }
-        }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-            background-size: 36px 36px;
-            mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
-            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
-        }
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .tab-btn {
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
 
-        .container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 860px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            animation: cardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; justify-content: flex-end; }
+    .search-input {
+      height: 36px;
+      width: min(280px, 100%);
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
 
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
 
-        /* Header Bar */
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 20px;
-            background: var(--card);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--card-border);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
+    .card-meta {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); }
 
-        .brand-head {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    tbody tr:last-child td { border-bottom: 0; }
 
-        .back-link, .sync-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            height: 36px;
-            padding: 0 13px;
-            border-radius: 12px;
-            background: var(--field);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-1);
-            text-decoration: none;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.16s ease;
-            flex-shrink: 0;
-        }
-        .back-link:hover, .sync-btn:hover {
-            background: var(--field-hover);
-            border-color: var(--card-border-hi);
-        }
-        .back-link:active, .sync-btn:active { transform: scale(0.97); }
-        .back-link svg, .sync-btn svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.1;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        .sync-btn {
-            background: rgba(56, 189, 248, 0.12);
-            border-color: rgba(56, 189, 248, 0.26);
-            color: #7dd3fc;
-        }
-        .sync-btn.spinning svg { animation: spin 0.75s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+    .row-actions { display: inline-flex; gap: 6px; }
+    .mini-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.del { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
 
-        .title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-        }
+    .empty-cell { text-align: center; color: var(--muted); padding: 28px 14px; }
 
-        .page-title {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            white-space: nowrap;
-        }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .grid-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 480px) { .grid-cols { grid-template-columns: 1fr; } }
+    .field { display: grid; gap: 5px; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
-        .admin-tag {
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.15);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: var(--accent);
-        }
-
-        /* Stats Cards */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-        @media (max-width: 580px) {
-            .stats-grid { grid-template-columns: 1fr; gap: 10px; }
-        }
-
-        .stat-card {
-            position: relative;
-            padding: 16px 18px;
-            border-radius: 22px;
-            background: var(--card);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--card-border);
-            box-shadow:
-                0 18px 44px rgba(0, 0, 0, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .stat-info { min-width: 0; }
-        .stat-label {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--text-2);
-            margin-bottom: 5px;
-        }
-        .stat-val {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            color: var(--text-1);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .stat-val.cyan { color: var(--accent); }
-        .stat-val.green { color: var(--ok); }
-        .stat-val.amber { color: var(--warn); }
-
-        .stat-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 13px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .stat-icon svg {
-            width: 19px;
-            height: 19px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        .stat-icon.amber {
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.25);
-            color: var(--warn);
-        }
-        .stat-icon.green {
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.25);
-            color: var(--ok);
-        }
-        .stat-icon.cyan {
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: var(--accent);
-        }
-
-        /* Navigation Tabs */
-        .tabs-bar {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            padding: 6px;
-            border-radius: 18px;
-            background: var(--card);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--card-border);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        }
-
-        .tab-btn {
-            height: 42px;
-            border: none;
-            border-radius: 13px;
-            background: transparent;
-            color: var(--text-2);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-        .tab-btn:hover { color: var(--text-1); background: var(--field); }
-        .tab-btn.active {
-            background: var(--grad);
-            color: #ffffff;
-            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-        }
-
-        /* Main Panel */
-        .panel {
-            padding: 20px;
-            border-radius: 26px;
-            background: var(--card);
-            backdrop-filter: blur(36px) saturate(165%);
-            -webkit-backdrop-filter: blur(36px) saturate(165%);
-            border: 1px solid var(--card-border);
-            box-shadow:
-                0 24px 64px rgba(0, 0, 0, 0.56),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        @media (max-width: 520px) {
-            .panel { padding: 16px 14px; border-radius: 22px; }
-        }
-
-        .tab-pane { display: none; }
-        .tab-pane.active { display: flex; flex-direction: column; gap: 14px; }
-
-        .toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .search-wrap {
-            position: relative;
-            flex: 1;
-            min-width: 210px;
-            display: flex;
-            align-items: center;
-        }
-        .search-wrap svg {
-            position: absolute;
-            left: 13px;
-            width: 15px;
-            height: 15px;
-            stroke: var(--text-3);
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            pointer-events: none;
-        }
-
-        .search-input {
-            width: 100%;
-            height: 42px;
-            padding: 0 14px 0 38px;
-            border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            background: var(--field);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 13px;
-            outline: none;
-            transition: all 0.16s ease;
-        }
-        .search-input::placeholder { color: var(--text-3); }
-        .search-input:focus {
-            background: var(--field-focus);
-            border-color: rgba(56, 189, 248, 0.48);
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
-        }
-
-        .filter-group {
-            display: inline-flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .chip-btn {
-            height: 36px;
-            padding: 0 13px;
-            border-radius: 11px;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            background: var(--field);
-            color: var(--text-2);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.14s ease;
-        }
-        .chip-btn:hover { background: var(--field-hover); color: var(--text-1); }
-        .chip-btn.active {
-            border-color: rgba(56, 189, 248, 0.5);
-            background: rgba(56, 189, 248, 0.16);
-            color: #7dd3fc;
-        }
-
-        .item-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .data-row {
-            padding: 14px 16px;
-            border-radius: 18px;
-            background: var(--field);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
-        }
-        .data-row:hover {
-            background: var(--field-hover);
-            border-color: rgba(56, 189, 248, 0.24);
-        }
-
-        .data-row.clickable {
-            cursor: pointer;
-            user-select: none;
-        }
-        .data-row.clickable:active {
-            transform: scale(0.99);
-        }
-
-        .row-chevron {
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-3);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-        }
-        .data-row.clickable:hover .row-chevron {
-            color: var(--accent);
-            background: rgba(56, 189, 248, 0.12);
-            transform: translateX(2px);
-        }
-        .row-chevron svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .row-main {
-            min-width: 0;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .row-head {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .row-title {
-            font-size: 13.5px;
-            font-weight: 800;
-            color: var(--text-1);
-        }
-
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: #7dd3fc;
-        }
-
-        .row-amount {
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: var(--ok);
-        }
-
-        .row-sub {
-            font-size: 12px;
-            color: var(--text-2);
-            line-height: 1.4;
-            word-break: break-word;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .badge::before {
-            content: "";
-            width: 5.5px;
-            height: 5.5px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-        .badge.pending {
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.25);
-            color: var(--warn);
-        }
-        .badge.done {
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.25);
-            color: var(--ok);
-        }
-        .badge.admin {
-            background: rgba(56, 189, 248, 0.16);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            color: #7dd3fc;
-        }
-        .badge.user {
-            background: rgba(148, 163, 184, 0.14);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            color: var(--text-2);
-        }
-
-        .row-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            flex-shrink: 0;
-        }
-
-        .btn-sm {
-            height: 36px;
-            padding: 0 13px;
-            border-radius: 11px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            background: rgba(56, 189, 248, 0.13);
-            color: #7dd3fc;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-        }
-        .btn-sm:hover:not(:disabled) {
-            background: rgba(56, 189, 248, 0.24);
-            color: #ffffff;
-        }
-        .btn-sm:active:not(:disabled) { transform: scale(0.97); }
-        .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-sm.neutral {
-            border-color: rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-1);
-        }
-        .btn-sm.neutral:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
-
-        .btn-sm.danger {
-            border-color: rgba(251, 113, 133, 0.3);
-            background: rgba(244, 63, 94, 0.12);
-            color: var(--err);
-        }
-        .btn-sm.danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.22); color: #ffffff; }
-
-        /* Add Home App Form */
-        .add-form {
-            display: grid;
-            grid-template-columns: 1.1fr 1.4fr 0.8fr auto;
-            gap: 8px;
-            padding: 12px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-        }
-        @media (max-width: 680px) {
-            .add-form { grid-template-columns: 1fr; }
-        }
-
-        .mini-input, .mini-select {
-            height: 42px;
-            padding: 0 13px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: var(--field);
-            color: var(--text-1);
-            font-family: inherit;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.16s ease, background 0.16s ease;
-        }
-        .mini-input:focus, .mini-select:focus {
-            background: var(--field-focus);
-            border-color: rgba(56, 189, 248, 0.48);
-        }
-        .mini-select option {
-            background: #0d1322;
-            color: #f8fafc;
-        }
-
-        .btn-primary {
-            height: 42px;
-            padding: 0 18px;
-            border: none;
-            border-radius: 12px;
-            background: var(--grad);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
-            transition: transform 0.14s ease, opacity 0.16s ease;
-            white-space: nowrap;
-        }
-        .btn-primary:active:not(:disabled) { transform: scale(0.985); }
-        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .btn-approve {
-            width: 100%;
-            height: 46px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-            transition: transform 0.14s ease, opacity 0.16s ease;
-        }
-        .btn-approve:active:not(:disabled) { transform: scale(0.985); }
-        .btn-approve:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .toast {
-            display: none;
-            padding: 12px 15px;
-            border-radius: 14px;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1.45;
-        }
-        .toast.show { display: block; animation: cardIn 0.22s ease both; }
-        .toast.ok {
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.32);
-            color: var(--ok);
-        }
-        .toast.err {
-            background: rgba(244, 63, 94, 0.14);
-            border: 1px solid rgba(244, 63, 94, 0.32);
-            color: var(--err);
-        }
-
-        .empty {
-            text-align: center;
-            padding: 28px 12px;
-            font-size: 13px;
-            color: var(--text-3);
-        }
-
-        /* Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(3, 6, 14, 0.78);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
-        }
-        .modal-backdrop.open { opacity: 1; visibility: visible; }
-
-        .modal-card {
-            width: 100%;
-            max-width: 440px;
-            max-height: calc(100dvh - 32px);
-            overflow-y: auto;
-            scrollbar-width: none;
-            padding: 22px 20px 20px;
-            border-radius: 28px;
-            background: rgba(13, 19, 36, 0.96);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            transform: translateY(10px) scale(0.98);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
-        .modal-card::-webkit-scrollbar { display: none; }
-
-        .modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .modal-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-        .close-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            background: var(--field);
-            color: var(--text-2);
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .close-btn:hover { color: var(--text-1); background: var(--field-hover); }
-
-        .order-hero {
-            padding: 16px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.13) 0%, rgba(99, 102, 241, 0.12) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.24);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .order-hero-amount {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--ok);
-            margin-top: 2px;
-        }
-
-        .detail-box {
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.065);
-            padding: 4px 14px;
-        }
-        .detail-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-size: 12.5px;
-        }
-        .detail-item:last-child { border-bottom: none; }
-        .detail-k { color: var(--text-2); flex-shrink: 0; }
-        .detail-v {
-            font-weight: 700;
-            color: var(--text-1);
-            text-align: right;
-            word-break: break-all;
-        }
-
-        .modal-footer-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .modal-sub-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .field-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-2);
-            margin-bottom: 5px;
-            display: block;
-        }
-    </style>
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 9999;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      pointer-events: none;
+      max-width: min(92vw, 440px);
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.err { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .toast.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+  </style>
 </head>
 <body>
-    <div class="ambient-bg">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn icon" href="./home.html" title="Quay lại" aria-label="Quay lại">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <h1 class="topbar-title">Quản trị</h1>
     </div>
-    <div class="grid-overlay"></div>
+    <div class="topbar-right">
+      <button id="addBtn" class="btn primary" type="button">+ Thêm dòng</button>
+      <button id="refreshBtn" class="btn icon" type="button" title="Đồng bộ" aria-label="Đồng bộ">
+        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <main class="container">
-        <header class="top-bar">
-            <div class="brand-head">
-                <a href="./home.html" class="back-link">
-                    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                    <span>Trang chủ</span>
-                </a>
-                <div class="title-wrap">
-                    <h1 class="page-title">Quản trị</h1>
-                    <span class="admin-tag">ADMIN</span>
-                </div>
-            </div>
-            <button type="button" class="sync-btn" id="syncBtn">
-                <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-                <span>Đồng bộ</span>
-            </button>
-        </header>
-
-        <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-info">
-                    <div class="stat-label">Đang xử lí</div>
-                    <div class="stat-val amber" id="statPending">0</div>
-                </div>
-                <div class="stat-icon amber">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <div class="stat-label">Đã thanh toán</div>
-                    <div class="stat-val green" id="statPaidAmount">0 đ</div>
-                </div>
-                <div class="stat-icon green">
-                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-info">
-                    <div class="stat-label">Tài khoản</div>
-                    <div class="stat-val cyan" id="statUsers">0</div>
-                </div>
-                <div class="stat-icon cyan">
-                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-            </div>
-        </section>
-
-        <div id="toastBox" class="toast"></div>
-
-        <nav class="tabs-bar" role="tablist">
-            <button type="button" class="tab-btn active" data-tab="payments">Thanh toán</button>
-            <button type="button" class="tab-btn" data-tab="accounts">Tài khoản</button>
-            <button type="button" class="tab-btn" data-tab="home">Ứng dụng Home</button>
-        </nav>
-
-        <section class="panel">
-            <!-- Tab 1: Thanh toán -->
-            <div class="tab-pane active" id="pane-payments">
-                <div class="toolbar">
-                    <div class="search-wrap">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" id="paymentSearch" class="search-input" placeholder="Tìm mã GD, email, nội dung CK...">
-                    </div>
-                    <div class="filter-group">
-                        <button type="button" class="chip-btn active" data-filter="all">Tất cả</button>
-                        <button type="button" class="chip-btn" data-filter="pending">Đang xử lí</button>
-                        <button type="button" class="chip-btn" data-filter="paid">Đã thanh toán</button>
-                    </div>
-                </div>
-                <div class="item-list" id="paymentsList">
-                    <div class="empty">Đang tải dữ liệu...</div>
-                </div>
-            </div>
-
-            <!-- Tab 2: Tài khoản -->
-            <div class="tab-pane" id="pane-accounts">
-                <div class="search-wrap">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="accountSearch" class="search-input" placeholder="Tìm tên, email hoặc ID tài khoản...">
-                </div>
-                <div class="item-list" id="accountsList">
-                    <div class="empty">Đang tải dữ liệu...</div>
-                </div>
-            </div>
-
-            <!-- Tab 3: Ứng dụng Home -->
-            <div class="tab-pane" id="pane-home">
-                <form class="add-form" id="addHomeForm">
-                    <input type="text" id="homeNameInput" class="mini-input" placeholder="Tên ứng dụng (A)" required>
-                    <input type="url" id="homeUrlInput" class="mini-input" placeholder="https://... (B)" required>
-                    <input type="text" id="homeRoleInput" class="mini-input" placeholder="Quyền (all, user, admin)" value="all">
-                    <button type="submit" class="btn-primary" id="addHomeBtn">Thêm mới</button>
-                </form>
-                <div class="item-list" id="homeAppsList">
-                    <div class="empty">Đang tải dữ liệu...</div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal Xem chi tiết & Duyệt đơn -->
-    <div id="orderDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2 class="modal-title" id="orderDetailTitle">Chi tiết đơn nạp</h2>
-                <button type="button" class="close-btn" id="closeOrderDetailModal" aria-label="Đóng">✕</button>
-            </div>
-
-            <div class="order-hero">
-                <div>
-                    <div class="stat-label" style="margin-bottom:2px;">Số tiền giao dịch</div>
-                    <div class="order-hero-amount" id="odAmount">0 đ</div>
-                </div>
-                <span class="badge pending" id="odStatus">Đang xử lí</span>
-            </div>
-
-            <div class="detail-box">
-                <div class="detail-item">
-                    <span class="detail-k">Mã giao dịch</span>
-                    <span class="detail-v mono" id="odId">-</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Email</span>
-                    <span class="detail-v" id="odEmail">-</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Họ tên</span>
-                    <span class="detail-v" id="odName">-</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Nội dung CK</span>
-                    <span class="detail-v mono" id="odMemo">-</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Thời gian tạo</span>
-                    <span class="detail-v" id="odCreatedAt">-</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Thời gian thanh toán</span>
-                    <span class="detail-v" id="odPaidAt">-----</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-k">Ghi chú</span>
-                    <span class="detail-v" id="odNote">-----</span>
-                </div>
-            </div>
-
-            <div class="modal-footer-actions">
-                <button type="button" class="btn-approve" id="modalApproveBtn">Duyệt thanh toán & Cộng số dư</button>
-                <div class="modal-sub-row">
-                    <a id="modalQrLink" href="#" class="btn-sm">Mở trang QR</a>
-                    <button type="button" class="btn-sm danger" id="modalDeleteBtn">Xóa đơn</button>
-                </div>
-            </div>
-        </div>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="tabs" id="sheetTabs">
+        <button class="tab-btn active" type="button" data-sheet="TaiKhoan">TaiKhoan</button>
+        <button class="tab-btn" type="button" data-sheet="Thanh toán">Thanh toán</button>
+        <button class="tab-btn" type="button" data-sheet="Home">Home</button>
+      </div>
+      <div class="toolbar-actions">
+        <input id="searchInput" class="search-input" type="search" placeholder="Tìm nhanh..." autocomplete="off" />
+      </div>
     </div>
 
-    <!-- Modal Sửa tài khoản -->
-    <div id="editAccountModal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2 class="modal-title">Sửa tài khoản</h2>
-                <button type="button" class="close-btn" id="closeAccountModal">✕</button>
-            </div>
-            <div class="row-sub" id="editAccountEmail"></div>
-            <div>
-                <label class="field-label" for="editBalanceInput">Số dư (VNĐ)</label>
-                <input type="number" id="editBalanceInput" class="mini-input" style="width:100%;" step="1000">
-            </div>
-            <div>
-                <label class="field-label" for="editRoleInput">Quyền (Role)</label>
-                <select id="editRoleInput" class="mini-select" style="width:100%;">
-                    <option value="user">user</option>
-                    <option value="admin">admin</option>
-                </select>
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;" id="saveAccountBtn">Lưu thay đổi</button>
-        </div>
-    </div>
+    <section class="card">
+      <div class="card-meta">
+        <span>Sheet: <strong class="mono" id="activeSheetLabel">TaiKhoan</strong></span>
+        <span class="mono" id="rowCountLabel">0 dòng</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
-    <!-- Modal Sửa ứng dụng Home -->
-    <div id="editHomeModal" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2 class="modal-title">Sửa ứng dụng Home</h2>
-                <button type="button" class="close-btn" id="closeHomeModal">✕</button>
-            </div>
-            <div>
-                <label class="field-label" for="editHomeName">Tên ứng dụng</label>
-                <input type="text" id="editHomeName" class="mini-input" style="width:100%;" required>
-            </div>
-            <div>
-                <label class="field-label" for="editHomeUrl">Đường dẫn URL</label>
-                <input type="url" id="editHomeUrl" class="mini-input" style="width:100%;" required>
-            </div>
-            <div>
-                <label class="field-label" for="editHomeRole">Quyền truy cập</label>
-                <input type="text" id="editHomeRole" class="mini-input" style="width:100%;" placeholder="all, user, admin">
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;" id="saveHomeBtn">Lưu ứng dụng</button>
-        </div>
-    </div>
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <form id="editForm" class="modal-card">
+      <h2 id="modalTitle" class="modal-title">Sửa dòng</h2>
+      <div id="modalFields" class="grid-cols"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelModalBtn" class="btn">Hủy</button>
+        <button type="submit" id="saveModalBtn" class="btn primary">Lưu</button>
+      </div>
+    </form>
+  </div>
 
-    <script src="./Bot/thanhtoan.js"></script>
-    <script src="./Bot/dongbo.js"></script>
-    <script>
-        const SESSION_KEY = "user_session";
-        const SHEET_NAMES = ["TaiKhoan", "Thanh toán", "Home"];
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-        const formatVND = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
-        const parseNum = (v) => Number(String(v || "0").replace(/[^\d.-]/g, "")) || 0;
+  <script src="./Bot/api.js"></script>
+  <script src="./Bot/data.js"></script>
+  <script src="./Bot/dongbo.js"></script>
+  <script>
+    (function () {
+      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
+      var COLS_MAP = {
+        "TaiKhoan": ["A", "B", "C", "D", "E", "F", "G"],
+        "Thanh toán": ["A", "B", "C", "D", "E", "F", "G", "H"],
+        "Home": ["A", "B", "C"]
+      };
 
-        const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (!session?.email) {
-            window.location.replace("./login.html");
-        } else if (String(session.role || "").trim().toLowerCase() !== "admin") {
-            window.location.replace("./home.html");
+      var activeSheet = "TaiKhoan";
+      var searchQuery = "";
+      var currentRows = [];
+      var editingRow = null;
+      var isAdding = false;
+
+      var toastEl = document.getElementById("toast");
+      var refreshBtn = document.getElementById("refreshBtn");
+      var searchInput = document.getElementById("searchInput");
+      var editModal = document.getElementById("editModal");
+      var editForm = document.getElementById("editForm");
+      var modalFields = document.getElementById("modalFields");
+      var modalTitle = document.getElementById("modalTitle");
+
+      function notify(msg, isErr) {
+        toastEl.textContent = String(msg || "");
+        toastEl.className = "toast show " + (isErr ? "err" : "ok");
+        clearTimeout(notify._t);
+        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2600);
+      }
+
+      if (window.dongbo && typeof window.dongbo.enforceAuthOnProtectedPage === "function") {
+        if (!window.dongbo.enforceAuthOnProtectedPage("./login.html")) return;
+      }
+      var sess = window.dataStore && window.dataStore.getSession ? window.dataStore.getSession() : null;
+      if (!sess || String(sess.role || "").toLowerCase() !== "admin") {
+        window.location.replace("./home.html");
+        return;
+      }
+
+      function getRowsFromBundle(bundle, sheetName) {
+        if (!bundle || typeof bundle !== "object") return [];
+        var norm = window.dataStore && typeof window.dataStore.normalizeBundle === "function"
+          ? window.dataStore.normalizeBundle(bundle)
+          : bundle;
+        if (sheetName === "TaiKhoan") return norm.taiKhoan || bundle.taiKhoan || bundle.TaiKhoan || [];
+        if (sheetName === "Thanh toán") return norm.thanhToan || bundle.thanhToan || bundle["Thanh toán"] || [];
+        if (sheetName === "Home") return norm.home || bundle.home || bundle.Home || [];
+        return [];
+      }
+
+      function renderTable() {
+        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+        var q = String(searchQuery || "").trim().toLowerCase();
+        var filtered = q
+          ? currentRows.filter(function (r) {
+              return cols.some(function (c) { return String((r && r[c]) || "").toLowerCase().indexOf(q) !== -1; });
+            })
+          : currentRows;
+
+        document.getElementById("activeSheetLabel").textContent = activeSheet;
+        document.getElementById("rowCountLabel").textContent = filtered.length + " dòng";
+
+        document.getElementById("thead").innerHTML =
+          "<tr><th>Row</th>" +
+          cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") +
+          "<th>Thao tác</th></tr>";
+
+        var tbody = document.getElementById("tbody");
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td class="empty-cell" colspan="' + (cols.length + 2) + '">Không có dữ liệu.</td></tr>';
+          return;
         }
 
-        const TaiKhoanApi = window.thanhtoan("TaiKhoan");
-        const ThanhToanApi = window.thanhtoan("Thanh toán");
-        const HomeApi = window.thanhtoan("Home");
+        tbody.innerHTML = filtered.map(function (r, idx) {
+          var rowNum = r.row != null ? r.row : (idx + 2);
+          return "<tr>" +
+            '<td class="mono">' + rowNum + "</td>" +
+            cols.map(function (c) { return '<td title="' + String((r && r[c]) || "").replace(/"/g, "&quot;") + '">' + String((r && r[c]) || "") + "</td>"; }).join("") +
+            '<td><div class="row-actions">' +
+              '<button type="button" class="mini-btn" data-edit="' + idx + '">Sửa</button>' +
+              '<button type="button" class="mini-btn del" data-del="' + idx + '">Xóa</button>' +
+            "</div></td></tr>";
+        }).join("");
 
-        const syncBtn = document.getElementById("syncBtn");
-        const toastBox = document.getElementById("toastBox");
-        const statPending = document.getElementById("statPending");
-        const statPaidAmount = document.getElementById("statPaidAmount");
-        const statUsers = document.getElementById("statUsers");
+        Array.prototype.forEach.call(tbody.querySelectorAll("[data-edit]"), function (btn) {
+          btn.addEventListener("click", function () { openEdit(filtered[Number(btn.dataset.edit)]); });
+        });
+        Array.prototype.forEach.call(tbody.querySelectorAll("[data-del]"), function (btn) {
+          btn.addEventListener("click", function () { deleteRow(filtered[Number(btn.dataset.del)]); });
+        });
+      }
 
-        const paymentSearch = document.getElementById("paymentSearch");
-        const accountSearch = document.getElementById("accountSearch");
-        const paymentsList = document.getElementById("paymentsList");
-        const accountsList = document.getElementById("accountsList");
-        const homeAppsList = document.getElementById("homeAppsList");
+      function applyBundle(bundle) {
+        currentRows = getRowsFromBundle(bundle, activeSheet);
+        renderTable();
+      }
 
-        const orderDetailModal = document.getElementById("orderDetailModal");
-        const closeOrderDetailModal = document.getElementById("closeOrderDetailModal");
-        const modalApproveBtn = document.getElementById("modalApproveBtn");
-        const modalQrLink = document.getElementById("modalQrLink");
-        const modalDeleteBtn = document.getElementById("modalDeleteBtn");
+      async function loadSheet(force) {
+        refreshBtn.classList.add("spinning");
+        try {
+          var cached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
+          if (cached && !force) applyBundle(cached);
 
-        let stateData = {
-            taiKhoan: [],
-            thanhToan: [],
-            home: []
-        };
-        let paymentFilter = "all";
-        let selectedOrderId = "";
-        let editingAccount = null;
-        let editingHomeItem = null;
-        let busyAction = false;
-
-        let lastStatsSig = "";
-        let lastPaymentsSig = "";
-        let lastAccountsSig = "";
-        let lastHomeSig = "";
-
-        function showToast(text, type = "ok") {
-            toastBox.textContent = text;
-            toastBox.className = `toast show ${type}`;
-            clearTimeout(showToast._t);
-            showToast._t = setTimeout(() => {
-                toastBox.className = "toast";
-            }, 3400);
-        }
-
-        function isPaidStatus(st) {
-            return ["đã thanh toán", "đã duyệt", "hoàn tất", "thành công", "completed", "paid"].includes(
-                String(st || "").trim().toLowerCase()
-            );
-        }
-
-        function formatNowVN() {
-            const d = new Date();
-            const hh = String(d.getHours()).padStart(2, "0");
-            const mm = String(d.getMinutes()).padStart(2, "0");
-            const ss = String(d.getSeconds()).padStart(2, "0");
-            const dd = String(d.getDate()).padStart(2, "0");
-            const mo = String(d.getMonth() + 1).padStart(2, "0");
-            const yy = d.getFullYear();
-            return `${hh}:${mm}:${ss} ${dd}/${mo}/${yy}`;
-        }
-
-        function getRowTarget(row) {
-            if (row?.row) return { row: row.row };
-            if (row?._row) return { row: row._row };
-            if (row?.A) return { id: row.A };
-            return null;
-        }
-
-        function getSelectedOrder() {
-            if (!selectedOrderId) return null;
-            return stateData.thanhToan.find((r) => String(r?.A || "").trim() === selectedOrderId) || null;
-        }
-
-        function renderStats({ force = false } = {}) {
-            const pendingCount = stateData.thanhToan.filter((r) => !isPaidStatus(r.G)).length;
-            const paidSum = stateData.thanhToan
-                .filter((r) => isPaidStatus(r.G))
-                .reduce((acc, r) => acc + parseNum(r.D), 0);
-            const usersCount = stateData.taiKhoan.length;
-
-            const sig = `${pendingCount}|${paidSum}|${usersCount}`;
-            if (!force && sig === lastStatsSig) return;
-            lastStatsSig = sig;
-
-            statPending.textContent = String(pendingCount);
-            statPaidAmount.textContent = formatVND(paidSum);
-            statUsers.textContent = String(usersCount);
-        }
-
-        function syncOrderDetailModalView() {
-            if (!orderDetailModal.classList.contains("open")) return;
-            const txRow = getSelectedOrder();
-            if (!txRow) return;
-
-            const paid = isPaidStatus(txRow.G);
-            const statusLabel = paid ? "Đã thanh toán" : "Đang xử lí";
-            const paidTime = paid ? (txRow.H && txRow.H !== "-----" ? txRow.H : txRow.B || "Hoàn tất") : "-----";
-
-            document.getElementById("odId").textContent = txRow.A || "-";
-            const badge = document.getElementById("odStatus");
-            badge.textContent = statusLabel;
-            badge.className = `badge ${paid ? "done" : "pending"}`;
-
-            document.getElementById("odAmount").textContent = `+${formatVND(parseNum(txRow.D))}`;
-            document.getElementById("odEmail").textContent = txRow.C || "-";
-            document.getElementById("odName").textContent = txRow.E || "-";
-            document.getElementById("odMemo").textContent = txRow.F || "-";
-            document.getElementById("odCreatedAt").textContent = txRow.B || "-";
-            document.getElementById("odPaidAt").textContent = paidTime;
-            document.getElementById("odNote").textContent = txRow.I || "-----";
-
-            modalApproveBtn.style.display = paid ? "none" : "inline-flex";
-            modalApproveBtn.disabled = busyAction;
-            modalDeleteBtn.disabled = busyAction;
-        }
-
-        function openOrderDetail(txRow) {
-            selectedOrderId = String(txRow?.A || "").trim();
-            if (txRow?.A) {
-                modalQrLink.href = `./qr.html?id=${encodeURIComponent(txRow.A)}`;
-                modalQrLink.style.pointerEvents = "auto";
-                modalQrLink.style.opacity = "1";
-            } else {
-                modalQrLink.href = "#";
-                modalQrLink.style.pointerEvents = "none";
-                modalQrLink.style.opacity = "0.4";
+          if (force && window.dongbo && typeof window.dongbo.forceSyncNow === "function") {
+            var b = await window.dongbo.forceSyncNow(SHEETS);
+            if (b) applyBundle(b);
+          } else if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
+            var res = await window.api.sheetApi.get(activeSheet, false);
+            if (res && Array.isArray(res.data)) {
+              currentRows = res.data;
+              renderTable();
             }
-            orderDetailModal.classList.add("open");
-            syncOrderDetailModalView();
+          }
+        } catch (err) {
+          notify((err && err.message) || "Không tải được dữ liệu", true);
+        } finally {
+          refreshBtn.classList.remove("spinning");
         }
+      }
 
-        function closeOrderDetail() {
-            orderDetailModal.classList.remove("open");
-            selectedOrderId = "";
-        }
+      function openModal(rowObj, adding) {
+        isAdding = Boolean(adding);
+        editingRow = rowObj || null;
+        modalTitle.textContent = isAdding ? ("Thêm dòng · " + activeSheet) : ("Sửa dòng #" + (rowObj && rowObj.row ? rowObj.row : ""));
+        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+        modalFields.innerHTML = cols.map(function (c) {
+          var val = isAdding ? "" : String((rowObj && rowObj[c]) || "");
+          return '<div class="field"><label for="col_' + c + '">Cột ' + c + '</label>' +
+            '<input id="col_' + c + '" name="' + c + '" value="' + val.replace(/"/g, "&quot;") + '" /></div>';
+        }).join("");
+        editModal.classList.add("open");
+      }
 
-        closeOrderDetailModal.addEventListener("click", closeOrderDetail);
-        orderDetailModal.addEventListener("click", (e) => {
-            if (e.target === orderDetailModal) closeOrderDetail();
+      function openEdit(rowObj) { openModal(rowObj, false); }
+      function closeModal() { editModal.classList.remove("open"); editingRow = null; isAdding = false; }
+
+      document.getElementById("addBtn").addEventListener("click", function () { openModal(null, true); });
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+      editModal.addEventListener("click", function (ev) { if (ev.target === editModal) closeModal(); });
+
+      editForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+        var payload = {};
+        cols.forEach(function (c) {
+          var el = document.getElementById("col_" + c);
+          payload[c] = el ? el.value : "";
         });
 
-        modalApproveBtn.addEventListener("click", async () => {
-            const currentOrder = getSelectedOrder();
-            if (!currentOrder || busyAction) return;
-            const target = getRowTarget(currentOrder);
-            if (!target) {
-                showToast("Không xác định được dòng giao dịch.", "err");
-                return;
-            }
-
-            busyAction = true;
-            modalApproveBtn.disabled = true;
-            modalApproveBtn.textContent = "Đang duyệt đơn...";
-
-            try {
-                const doneTime = formatNowVN();
-                await ThanhToanApi.edit(target, {
-                    G: "Đã thanh toán",
-                    H: doneTime
-                });
-
-                const txEmail = String(currentOrder.C || "").trim().toLowerCase();
-                const txAmount = parseNum(currentOrder.D);
-                const acc = stateData.taiKhoan.find(
-                    (u) => String(u.C || "").trim().toLowerCase() === txEmail
-                );
-
-                if (acc && txAmount > 0) {
-                    const accTarget = getRowTarget(acc);
-                    if (accTarget) {
-                        const nextBalance = parseNum(acc.G) + txAmount;
-                        await TaiKhoanApi.edit(accTarget, { G: nextBalance });
-                    }
-                }
-
-                await window.dongbo?.syncImmediate?.();
-                showToast(`Đã duyệt đơn ${currentOrder.A || ""} và cộng ${formatVND(txAmount)}.`, "ok");
-                closeOrderDetail();
-            } catch (err) {
-                showToast(err.message || "Duyệt đơn thất bại.", "err");
-            } finally {
-                busyAction = false;
-                modalApproveBtn.disabled = false;
-                modalApproveBtn.textContent = "Duyệt thanh toán & Cộng số dư";
-            }
-        });
-
-        modalDeleteBtn.addEventListener("click", async () => {
-            const currentOrder = getSelectedOrder();
-            if (!currentOrder || busyAction) return;
-            const target = getRowTarget(currentOrder);
-            if (!target) return;
-
-            busyAction = true;
-            modalDeleteBtn.disabled = true;
-            try {
-                await ThanhToanApi.del(target);
-                await window.dongbo?.syncImmediate?.();
-                showToast(`Đã xóa đơn ${currentOrder.A || ""}.`, "ok");
-                closeOrderDetail();
-            } catch (err) {
-                showToast(err.message || "Xóa đơn thất bại.", "err");
-            } finally {
-                busyAction = false;
-                modalDeleteBtn.disabled = false;
-            }
-        });
-
-        function renderPayments({ force = false } = {}) {
-            const q = paymentSearch.value.trim().toLowerCase();
-            const rows = stateData.thanhToan
-                .slice()
-                .reverse()
-                .filter((r) => {
-                    const paid = isPaidStatus(r.G);
-                    if (paymentFilter === "pending" && paid) return false;
-                    if (paymentFilter === "paid" && !paid) return false;
-                    if (!q) return true;
-                    const hay = `${r.A || ""} ${r.C || ""} ${r.E || ""} ${r.F || ""} ${r.G || ""}`.toLowerCase();
-                    return hay.includes(q);
-                });
-
-            const sig = JSON.stringify({
-                q,
-                paymentFilter,
-                items: rows.map((r) => [r.A, r.B, r.C, r.D, r.G, r.H])
-            });
-            if (!force && sig === lastPaymentsSig) return;
-            lastPaymentsSig = sig;
-
-            if (!rows.length) {
-                paymentsList.innerHTML = `<div class="empty">Không có giao dịch nào phù hợp.</div>`;
-                return;
-            }
-
-            const frag = document.createDocumentFragment();
-            rows.forEach((r) => {
-                const paid = isPaidStatus(r.G);
-                const statusLabel = paid ? "Đã thanh toán" : "Đang xử lí";
-                const amt = parseNum(r.D);
-
-                const el = document.createElement("div");
-                el.className = "data-row clickable";
-                el.setAttribute("role", "button");
-                el.setAttribute("tabindex", "0");
-                el.innerHTML = `
-                    <div class="row-main">
-                        <div class="row-head">
-                            <span class="row-title mono">${r.A || "Không mã"}</span>
-                            <span class="badge ${paid ? "done" : "pending"}">${statusLabel}</span>
-                        </div>
-                        <div class="row-amount">+${formatVND(amt)}</div>
-                        <div class="row-sub">${r.C || "-"} · ${r.B || "-"}</div>
-                    </div>
-                    <span class="row-chevron" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-                    </span>
-                `;
-
-                el.addEventListener("click", () => openOrderDetail(r));
-                el.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openOrderDetail(r);
-                    }
-                });
-                frag.appendChild(el);
-            });
-
-            paymentsList.replaceChildren(frag);
+        try {
+          if (isAdding) {
+            await window.api.sheetApi.add(activeSheet, payload, true);
+            notify("Đã thêm dòng");
+          } else if (editingRow) {
+            var match = { row: editingRow.row };
+            if (editingRow.A) match.A = editingRow.A;
+            await window.api.sheetApi.edit(activeSheet, match, payload, true);
+            notify("Đã lưu thay đổi");
+          }
+          closeModal();
+          await loadSheet(true);
+        } catch (err) {
+          notify((err && err.message) || "Thao tác thất bại", true);
         }
+      });
 
-        function renderAccounts({ force = false } = {}) {
-            const q = accountSearch.value.trim().toLowerCase();
-            const rows = stateData.taiKhoan.filter((u) => {
-                if (!q) return true;
-                const hay = `${u.A || ""} ${u.C || ""} ${u.E || ""} ${u.F || ""}`.toLowerCase();
-                return hay.includes(q);
-            });
-
-            const sig = JSON.stringify({
-                q,
-                items: rows.map((u) => [u.A, u.C, u.E, u.F, u.G])
-            });
-            if (!force && sig === lastAccountsSig) return;
-            lastAccountsSig = sig;
-
-            if (!rows.length) {
-                accountsList.innerHTML = `<div class="empty">Không có tài khoản nào.</div>`;
-                return;
-            }
-
-            const frag = document.createDocumentFragment();
-            rows.forEach((u) => {
-                const role = String(u.F || "user").trim().toLowerCase();
-                const el = document.createElement("div");
-                el.className = "data-row";
-                el.innerHTML = `
-                    <div class="row-main">
-                        <div class="row-head">
-                            <span class="row-title">${u.E || "Chưa đặt tên"}</span>
-                            <span class="badge ${role === "admin" ? "admin" : "user"}">${role}</span>
-                            <span class="mono">${u.A ? "ID: " + u.A : ""}</span>
-                        </div>
-                        <div class="row-sub">${u.C || "-"} · Số dư: <strong style="color:var(--ok);">${formatVND(parseNum(u.G))}</strong></div>
-                    </div>
-                    <div class="row-actions">
-                        <button type="button" class="btn-sm neutral edit-acc">Sửa</button>
-                    </div>
-                `;
-                el.querySelector(".edit-acc").addEventListener("click", () => {
-                    editingAccount = u;
-                    document.getElementById("editAccountEmail").textContent = `${u.E || ""} (${u.C || ""})`;
-                    document.getElementById("editBalanceInput").value = parseNum(u.G);
-                    document.getElementById("editRoleInput").value = role === "admin" ? "admin" : "user";
-                    document.getElementById("editAccountModal").classList.add("open");
-                });
-                frag.appendChild(el);
-            });
-
-            accountsList.replaceChildren(frag);
+      async function deleteRow(rowObj) {
+        if (!rowObj) return;
+        if (!confirm("Xóa dòng #" + (rowObj.row || "") + " trong " + activeSheet + "?")) return;
+        try {
+          var match = { row: rowObj.row };
+          if (rowObj.A) match.A = rowObj.A;
+          await window.api.sheetApi.remove(activeSheet, match, true);
+          notify("Đã xóa dòng");
+          await loadSheet(true);
+        } catch (err) {
+          notify((err && err.message) || "Không thể xóa dòng", true);
         }
+      }
 
-        document.getElementById("closeAccountModal").addEventListener("click", () => {
-            document.getElementById("editAccountModal").classList.remove("open");
-            editingAccount = null;
+      document.getElementById("sheetTabs").addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".tab-btn");
+        if (!btn) return;
+        activeSheet = btn.dataset.sheet;
+        Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (b) {
+          b.classList.toggle("active", b === btn);
         });
+        loadSheet(false);
+      });
 
-        document.getElementById("saveAccountBtn").addEventListener("click", async () => {
-            if (!editingAccount) return;
-            const target = getRowTarget(editingAccount);
-            if (!target) return;
+      searchInput.addEventListener("input", function () {
+        searchQuery = searchInput.value || "";
+        renderTable();
+      });
 
-            const newBal = parseNum(document.getElementById("editBalanceInput").value);
-            const newRole = document.getElementById("editRoleInput").value;
-            const saveBtn = document.getElementById("saveAccountBtn");
-            saveBtn.disabled = true;
-            try {
-                await TaiKhoanApi.edit(target, { G: newBal, F: newRole });
-                document.getElementById("editAccountModal").classList.remove("open");
-                await window.dongbo?.syncImmediate?.();
-                showToast("Đã cập nhật tài khoản.", "ok");
-            } catch (err) {
-                showToast(err.message || "Lỗi cập nhật tài khoản.", "err");
-            } finally {
-                saveBtn.disabled = false;
-                editingAccount = null;
-            }
-        });
+      refreshBtn.addEventListener("click", function () { loadSheet(true); });
 
-        function renderHomeApps({ force = false } = {}) {
-            const rows = stateData.home;
-            const sig = JSON.stringify(rows.map((item) => [item.A, item.B, item.C]));
-            if (!force && sig === lastHomeSig) return;
-            lastHomeSig = sig;
-
-            if (!rows.length) {
-                homeAppsList.innerHTML = `<div class="empty">Chưa có ứng dụng nào trong sheet Home.</div>`;
-                return;
-            }
-
-            const frag = document.createDocumentFragment();
-            rows.forEach((item) => {
-                const el = document.createElement("div");
-                el.className = "data-row";
-                el.innerHTML = `
-                    <div class="row-main">
-                        <div class="row-head">
-                            <span class="row-title">${item.A || "-"}</span>
-                            <span class="badge user">${item.C || "all"}</span>
-                        </div>
-                        <div class="row-sub mono">${item.B || "-"}</div>
-                    </div>
-                    <div class="row-actions">
-                        <button type="button" class="btn-sm neutral edit-home">Sửa</button>
-                        <button type="button" class="btn-sm danger del-home">Xóa</button>
-                    </div>
-                `;
-
-                el.querySelector(".edit-home").addEventListener("click", () => {
-                    editingHomeItem = item;
-                    document.getElementById("editHomeName").value = item.A || "";
-                    document.getElementById("editHomeUrl").value = item.B || "";
-                    document.getElementById("editHomeRole").value = item.C || "all";
-                    document.getElementById("editHomeModal").classList.add("open");
-                });
-
-                el.querySelector(".del-home").addEventListener("click", async () => {
-                    const target = getRowTarget(item);
-                    if (!target) return;
-                    try {
-                        await HomeApi.del(target);
-                        await window.dongbo?.syncImmediate?.();
-                        showToast("Đã xóa ứng dụng.", "ok");
-                    } catch (err) {
-                        showToast(err.message || "Xóa thất bại.", "err");
-                    }
-                });
-
-                frag.appendChild(el);
-            });
-
-            homeAppsList.replaceChildren(frag);
-        }
-
-        document.getElementById("closeHomeModal").addEventListener("click", () => {
-            document.getElementById("editHomeModal").classList.remove("open");
-            editingHomeItem = null;
-        });
-
-        document.getElementById("saveHomeBtn").addEventListener("click", async () => {
-            if (!editingHomeItem) return;
-            const target = getRowTarget(editingHomeItem);
-            if (!target) return;
-
-            const name = document.getElementById("editHomeName").value.trim();
-            const url = document.getElementById("editHomeUrl").value.trim();
-            const role = document.getElementById("editHomeRole").value.trim() || "all";
-            if (!name || !url) {
-                showToast("Vui lòng nhập đầy đủ tên và URL.", "err");
-                return;
-            }
-
-            const saveBtn = document.getElementById("saveHomeBtn");
-            saveBtn.disabled = true;
-            try {
-                await HomeApi.edit(target, { A: name, B: url, C: role });
-                document.getElementById("editHomeModal").classList.remove("open");
-                await window.dongbo?.syncImmediate?.();
-                showToast("Đã cập nhật ứng dụng Home.", "ok");
-            } catch (err) {
-                showToast(err.message || "Lỗi cập nhật ứng dụng.", "err");
-            } finally {
-                saveBtn.disabled = false;
-                editingHomeItem = null;
-            }
-        });
-
-        document.getElementById("addHomeForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const nameInput = document.getElementById("homeNameInput");
-            const urlInput = document.getElementById("homeUrlInput");
-            const roleInput = document.getElementById("homeRoleInput");
-            const addBtn = document.getElementById("addHomeBtn");
-
-            const name = nameInput.value.trim();
-            const url = urlInput.value.trim();
-            const role = roleInput.value.trim() || "all";
-            if (!name || !url) return;
-
-            addBtn.disabled = true;
-            try {
-                const addRes = await HomeApi.add({ A: name, B: url, C: role });
-                nameInput.value = "";
-                urlInput.value = "";
-                await window.dongbo?.ingestAfterAdd?.("Home", addRes, {
-                    fallbackRow: { A: name, B: url, C: role },
-                    refreshFromServer: true
-                });
-                showToast("Đã thêm ứng dụng mới.", "ok");
-            } catch (err) {
-                showToast(err.message || "Thêm ứng dụng thất bại.", "err");
-            } finally {
-                addBtn.disabled = false;
-            }
-        });
-
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-                document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
-                btn.classList.add("active");
-                document.getElementById(`pane-${btn.dataset.tab}`)?.classList.add("active");
-            });
-        });
-
-        document.querySelectorAll(".chip-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
-                btn.classList.add("active");
-                paymentFilter = btn.dataset.filter;
-                renderPayments({ force: true });
-            });
-        });
-
-        paymentSearch.addEventListener("input", () => renderPayments({ force: true }));
-        accountSearch.addEventListener("input", () => renderAccounts({ force: true }));
-
-        function applyBundle(bundle) {
-            if (!bundle) return;
-            stateData = {
-                taiKhoan: Array.isArray(bundle.taiKhoan) ? bundle.taiKhoan : [],
-                thanhToan: Array.isArray(bundle.thanhToan) ? bundle.thanhToan : [],
-                home: Array.isArray(bundle.home) ? bundle.home : []
-            };
-            renderStats();
-            renderPayments();
-            renderAccounts();
-            renderHomeApps();
-            syncOrderDetailModalView();
-        }
-
-        async function manualSync() {
-            syncBtn.classList.add("spinning");
-            syncBtn.disabled = true;
-            try {
-                await window.dongbo?.syncImmediate?.();
-            } catch {
-                showToast("Chưa thể đồng bộ dữ liệu.", "err");
-            } finally {
-                syncBtn.classList.remove("spinning");
-                syncBtn.disabled = false;
-            }
-        }
-
-        syncBtn.addEventListener("click", manualSync);
-
-        const cached = window.dongbo?.getCachedData?.();
-        if (cached) applyBundle(cached);
-
-        window.dongbo?.subscribe?.(applyBundle);
-        window.dongbo?.start?.({ sheets: SHEET_NAMES, immediate: true });
-    </script>
+      var initCached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
+      if (initCached) applyBundle(initCached);
+      if (window.dataStore && typeof window.dataStore.subscribe === "function") {
+        window.dataStore.subscribe(applyBundle);
+      }
+      if (window.dongbo && typeof window.dongbo.start === "function") {
+        window.dongbo.start({ sheets: SHEETS, immediate: true });
+      }
+    })();
+  </script>
 </body>
 </html>
