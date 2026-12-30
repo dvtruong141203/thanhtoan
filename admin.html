@@ -23,6 +23,8 @@
       --accent-soft: rgba(59, 130, 246, 0.14);
       --ok: #22c55e;
       --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
@@ -34,15 +36,129 @@
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
+    .app { display: flex; width: 100%; height: 100%; overflow: hidden; }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.6);
+    }
+    .backdrop.open { display: block; }
+
+    /* Admin Sidebar */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 90;
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .brand {
+      height: 56px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-meta { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .nav-list {
+      list-style: none;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .nav-item:hover { background: var(--hover); color: var(--ink); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .nav-item.active .nav-badge { background: rgba(59, 130, 246, 0.22); color: var(--accent); }
+
+    .sidebar-foot {
+      padding: 12px;
+      border-top: 1px solid var(--line-soft);
+      display: grid;
+      gap: 8px;
+    }
+    .admin-card {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line-soft);
+      display: grid;
+      gap: 2px;
+    }
+    .admin-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-mail { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Main */
+    .main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
       min-height: 56px;
       padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
       background: var(--panel);
@@ -51,9 +167,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
-
     .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mobile-btn { display: none; }
+    @media (max-width: 900px) { .mobile-btn { display: inline-flex; } }
     .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
     .topbar-right { display: flex; align-items: center; gap: 6px; }
 
@@ -84,13 +202,35 @@
     .btn.spinning svg { animation: spin 0.75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
+    .content {
+      flex: 1;
+      overflow-y: auto;
       padding: 16px 14px calc(84px + env(safe-area-inset-bottom));
       display: grid;
+      align-content: start;
       gap: 14px;
     }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 5px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
 
     .toolbar {
       display: flex;
@@ -99,36 +239,23 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-
-    .tabs {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-    }
-    .tab-btn {
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
       height: 32px;
-      padding: 0 12px;
-      border: 0;
-      border-radius: 7px;
-      background: transparent;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
       color: var(--muted);
-      font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease;
     }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
-    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; justify-content: flex-end; }
     .search-input {
       height: 36px;
-      width: min(280px, 100%);
+      width: min(300px, 100%);
       padding: 0 12px;
       border-radius: 9px;
       border: 1px solid var(--line);
@@ -147,23 +274,22 @@
       box-shadow: var(--shadow);
       overflow: hidden;
     }
-
-    .card-meta {
+    .card-head {
       padding: 12px 16px;
       border-bottom: 1px solid var(--line-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12.5px;
-      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
     }
-    .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--line-soft);
       text-align: left;
       white-space: nowrap;
@@ -174,13 +300,25 @@
     th {
       background: var(--panel-2);
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     tbody tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
 
     .row-actions { display: inline-flex; gap: 6px; }
     .mini-btn {
@@ -195,6 +333,7 @@
       cursor: pointer;
     }
     .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
     .mini-btn.del { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
 
     .empty-cell { text-align: center; color: var(--muted); padding: 28px 14px; }
@@ -268,46 +407,124 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <a class="btn icon" href="./home.html" title="Quay lại" aria-label="Quay lại">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-      </a>
-      <h1 class="topbar-title">Quản trị</h1>
-    </div>
-    <div class="topbar-right">
-      <button id="addBtn" class="btn primary" type="button">+ Thêm dòng</button>
-      <button id="refreshBtn" class="btn icon" type="button" title="Đồng bộ" aria-label="Đồng bộ">
-        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-      </button>
-    </div>
-  </header>
+  <div class="app">
+    <div id="backdrop" class="backdrop"></div>
 
-  <main class="wrap">
-    <div class="toolbar">
-      <div class="tabs" id="sheetTabs">
-        <button class="tab-btn active" type="button" data-sheet="TaiKhoan">TaiKhoan</button>
-        <button class="tab-btn" type="button" data-sheet="Thanh toán">Thanh toán</button>
-        <button class="tab-btn" type="button" data-sheet="Home">Home</button>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">AD</span>
+        <div class="brand-meta">
+          <span class="brand-name">Admin Console</span>
+          <span class="brand-sub">Quản trị viên</span>
+        </div>
       </div>
-      <div class="toolbar-actions">
-        <input id="searchInput" class="search-input" type="search" placeholder="Tìm nhanh..." autocomplete="off" />
-      </div>
-    </div>
 
-    <section class="card">
-      <div class="card-meta">
-        <span>Sheet: <strong class="mono" id="activeSheetLabel">TaiKhoan</strong></span>
-        <span class="mono" id="rowCountLabel">0 dòng</span>
+      <ul class="nav-list" id="navList">
+        <li class="nav-item active" data-view="overview"><span>Tổng quan</span></li>
+        <li class="nav-item" data-view="TaiKhoan"><span>Tài khoản</span><span class="nav-badge" id="cntAccounts">0</span></li>
+        <li class="nav-item" data-view="Thanh toán"><span>Thanh toán</span><span class="nav-badge" id="cntPayments">0</span></li>
+        <li class="nav-item" data-view="Home"><span>Phân hệ Home</span><span class="nav-badge" id="cntHome">0</span></li>
+      </ul>
+
+      <div class="sidebar-foot">
+        <div class="admin-card">
+          <div class="admin-name" id="adminName">Quản trị viên</div>
+          <div class="admin-mail" id="adminEmail">-</div>
+        </div>
+        <a class="btn" href="./home.html">← Quay lại</a>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead id="thead"></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openMenuBtn" class="btn icon mobile-btn" type="button" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <a class="btn icon" href="./home.html" title="Quay lại" aria-label="Quay lại">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </a>
+          <h1 class="topbar-title" id="topbarTitle">Tổng quan</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="addBtn" class="btn primary" type="button" style="display:none;">+ Thêm dòng</button>
+          <button id="refreshBtn" class="btn icon" type="button" title="Đồng bộ" aria-label="Đồng bộ">
+            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="overviewSection" style="display:grid;gap:14px;">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Tài khoản</span>
+              <span class="kpi-val" id="kpiAccounts">0</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Tổng số dư</span>
+              <span class="kpi-val ok" id="kpiBalance">0 đ</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Đơn chờ duyệt</span>
+              <span class="kpi-val warn" id="kpiPending">0</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Phân hệ Home</span>
+              <span class="kpi-val" id="kpiHome">0</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>Đơn nạp tiền chờ xử lý</span>
+              <span class="mono" id="pendingMeta">0 đơn</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Thời gian</th>
+                    <th>Email</th>
+                    <th>Họ tên</th>
+                    <th>Số tiền</th>
+                    <th>Mã CK</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="sheetSection" style="display:none;gap:12px;">
+          <div class="toolbar">
+            <div class="filter-group" id="paymentFilters" style="display:none;">
+              <button class="chip active" type="button" data-filter="all">Tất cả</button>
+              <button class="chip" type="button" data-filter="pending">Chờ duyệt</button>
+              <button class="chip" type="button" data-filter="done">Thành công</button>
+            </div>
+            <input id="searchInput" class="search-input" type="search" placeholder="Tìm nhanh..." autocomplete="off" />
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span id="activeSheetLabel">TaiKhoan</span>
+              <span class="mono" id="rowCountLabel">0 dòng</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="thead"></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <form id="editForm" class="modal-card">
@@ -334,25 +551,46 @@
         "Home": ["A", "B", "C"]
       };
 
-      var activeSheet = "TaiKhoan";
+      var activeView = "overview";
+      var paymentFilter = "all";
       var searchQuery = "";
-      var currentRows = [];
+      var bundleState = { taiKhoan: [], thanhToan: [], home: [] };
       var editingRow = null;
       var isAdding = false;
 
+      var sidebar = document.getElementById("sidebar");
+      var backdrop = document.getElementById("backdrop");
       var toastEl = document.getElementById("toast");
       var refreshBtn = document.getElementById("refreshBtn");
+      var addBtn = document.getElementById("addBtn");
       var searchInput = document.getElementById("searchInput");
       var editModal = document.getElementById("editModal");
       var editForm = document.getElementById("editForm");
       var modalFields = document.getElementById("modalFields");
       var modalTitle = document.getElementById("modalTitle");
 
+      function setDrawer(open) {
+        sidebar.classList.toggle("open", Boolean(open));
+        backdrop.classList.toggle("open", Boolean(open));
+      }
+      document.getElementById("openMenuBtn").addEventListener("click", function () { setDrawer(true); });
+      backdrop.addEventListener("click", function () { setDrawer(false); });
+
       function notify(msg, isErr) {
         toastEl.textContent = String(msg || "");
         toastEl.className = "toast show " + (isErr ? "err" : "ok");
         clearTimeout(notify._t);
-        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2600);
+        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2500);
+      }
+
+      function formatVND(v) {
+        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+        if (!isFinite(n) || n === 0) return "0 đ";
+        return n.toLocaleString("vi-VN") + " đ";
+      }
+      function parseNum(v) {
+        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+        return isFinite(n) ? n : 0;
       }
 
       if (window.dongbo && typeof window.dongbo.enforceAuthOnProtectedPage === "function") {
@@ -363,93 +601,165 @@
         window.location.replace("./home.html");
         return;
       }
+      document.getElementById("adminName").textContent = sess.hoTen || "Quản trị viên";
+      document.getElementById("adminEmail").textContent = sess.email || "-";
 
-      function getRowsFromBundle(bundle, sheetName) {
-        if (!bundle || typeof bundle !== "object") return [];
+      function normalizeBundle(bundle) {
         var norm = window.dataStore && typeof window.dataStore.normalizeBundle === "function"
           ? window.dataStore.normalizeBundle(bundle)
-          : bundle;
-        if (sheetName === "TaiKhoan") return norm.taiKhoan || bundle.taiKhoan || bundle.TaiKhoan || [];
-        if (sheetName === "Thanh toán") return norm.thanhToan || bundle.thanhToan || bundle["Thanh toán"] || [];
-        if (sheetName === "Home") return norm.home || bundle.home || bundle.Home || [];
-        return [];
+          : (bundle || {});
+        return {
+          taiKhoan: norm.taiKhoan || (bundle && (bundle.taiKhoan || bundle.TaiKhoan)) || [],
+          thanhToan: norm.thanhToan || (bundle && (bundle.thanhToan || bundle["Thanh toán"])) || [],
+          home: norm.home || (bundle && (bundle.home || bundle.Home)) || []
+        };
       }
 
-      function renderTable() {
-        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+      function renderOverview() {
+        var accounts = bundleState.taiKhoan || [];
+        var payments = bundleState.thanhToan || [];
+        var home = bundleState.home || [];
+
+        var totalBal = accounts.reduce(function (sum, r) { return sum + parseNum(r && r.G); }, 0);
+        var pending = payments.filter(function (r) { return !/thành công|hoàn tất|done|paid/i.test(String((r && r.G) || "")); });
+
+        document.getElementById("cntAccounts").textContent = accounts.length;
+        document.getElementById("cntPayments").textContent = payments.length;
+        document.getElementById("cntHome").textContent = home.length;
+
+        document.getElementById("kpiAccounts").textContent = accounts.length;
+        document.getElementById("kpiBalance").textContent = formatVND(totalBal);
+        document.getElementById("kpiPending").textContent = pending.length;
+        document.getElementById("kpiHome").textContent = home.length;
+        document.getElementById("pendingMeta").textContent = pending.length + " đơn";
+
+        var pendingRows = document.getElementById("pendingRows");
+        if (!pending.length) {
+          pendingRows.innerHTML = '<tr><td class="empty-cell" colspan="7">Không có đơn chờ duyệt.</td></tr>';
+          return;
+        }
+        pendingRows.innerHTML = pending.slice().reverse().map(function (r) {
+          return "<tr>" +
+            '<td class="mono">' + (r.A || "") + "</td>" +
+            "<td>" + (r.B || "") + "</td>" +
+            "<td>" + (r.C || "") + "</td>" +
+            "<td>" + (r.D || "") + "</td>" +
+            "<td>" + formatVND(r.E || 0) + "</td>" +
+            '<td class="mono">' + (r.F || "") + "</td>" +
+            '<td><div class="row-actions">' +
+              '<button type="button" class="mini-btn ok" data-approve="' + (r.row || "") + '">Duyệt</button>' +
+              '<button type="button" class="mini-btn del" data-del-pay="' + (r.row || "") + '">Xóa</button>' +
+            "</div></td></tr>";
+        }).join("");
+
+        Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-approve]"), function (btn) {
+          var rowNum = Number(btn.dataset.approve);
+          var rec = pending.find(function (x) { return Number(x.row) === rowNum; });
+          btn.addEventListener("click", function () { approvePayment(rec); });
+        });
+        Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-del-pay]"), function (btn) {
+          var rowNum = Number(btn.dataset.delPay);
+          var rec = pending.find(function (x) { return Number(x.row) === rowNum; });
+          btn.addEventListener("click", function () { deleteRow("Thanh toán", rec); });
+        });
+      }
+
+      function renderSheetTable() {
+        var sheetName = activeView;
+        var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
+        var rows = sheetName === "TaiKhoan" ? bundleState.taiKhoan
+          : sheetName === "Thanh toán" ? bundleState.thanhToan
+          : bundleState.home;
+
+        if (sheetName === "Thanh toán" && paymentFilter !== "all") {
+          rows = rows.filter(function (r) {
+            var isDone = /thành công|hoàn tất|done|paid/i.test(String((r && r.G) || ""));
+            return paymentFilter === "done" ? isDone : !isDone;
+          });
+        }
+
         var q = String(searchQuery || "").trim().toLowerCase();
-        var filtered = q
-          ? currentRows.filter(function (r) {
-              return cols.some(function (c) { return String((r && r[c]) || "").toLowerCase().indexOf(q) !== -1; });
-            })
-          : currentRows;
+        if (q) {
+          rows = rows.filter(function (r) {
+            return cols.some(function (c) { return String((r && r[c]) || "").toLowerCase().indexOf(q) !== -1; });
+          });
+        }
 
-        document.getElementById("activeSheetLabel").textContent = activeSheet;
-        document.getElementById("rowCountLabel").textContent = filtered.length + " dòng";
-
+        document.getElementById("activeSheetLabel").textContent = sheetName;
+        document.getElementById("rowCountLabel").textContent = rows.length + " dòng";
         document.getElementById("thead").innerHTML =
-          "<tr><th>Row</th>" +
-          cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") +
-          "<th>Thao tác</th></tr>";
+          "<tr><th>Row</th>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th>Thao tác</th></tr>";
 
         var tbody = document.getElementById("tbody");
-        if (!filtered.length) {
+        if (!rows.length) {
           tbody.innerHTML = '<tr><td class="empty-cell" colspan="' + (cols.length + 2) + '">Không có dữ liệu.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = filtered.map(function (r, idx) {
+        tbody.innerHTML = rows.map(function (r, idx) {
           var rowNum = r.row != null ? r.row : (idx + 2);
           return "<tr>" +
             '<td class="mono">' + rowNum + "</td>" +
-            cols.map(function (c) { return '<td title="' + String((r && r[c]) || "").replace(/"/g, "&quot;") + '">' + String((r && r[c]) || "") + "</td>"; }).join("") +
+            cols.map(function (c) {
+              var val = String((r && r[c]) || "");
+              if (sheetName === "Thanh toán" && c === "G") {
+                var ok = /thành công|hoàn tất|done|paid/i.test(val);
+                return '<td><span class="badge' + (ok ? " ok" : "") + '">' + (val || "Chờ thanh toán") + "</span></td>";
+              }
+              return '<td title="' + val.replace(/"/g, "&quot;") + '">' + val + "</td>";
+            }).join("") +
             '<td><div class="row-actions">' +
+              (sheetName === "Thanh toán" && !/thành công|hoàn tất|done|paid/i.test(String(r.G || ""))
+                ? '<button type="button" class="mini-btn ok" data-app="' + idx + '">Duyệt</button>'
+                : "") +
               '<button type="button" class="mini-btn" data-edit="' + idx + '">Sửa</button>' +
               '<button type="button" class="mini-btn del" data-del="' + idx + '">Xóa</button>' +
             "</div></td></tr>";
         }).join("");
 
+        Array.prototype.forEach.call(tbody.querySelectorAll("[data-app]"), function (btn) {
+          btn.addEventListener("click", function () { approvePayment(rows[Number(btn.dataset.app)]); });
+        });
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-edit]"), function (btn) {
-          btn.addEventListener("click", function () { openEdit(filtered[Number(btn.dataset.edit)]); });
+          btn.addEventListener("click", function () { openModal(sheetName, rows[Number(btn.dataset.edit)], false); });
         });
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-del]"), function (btn) {
-          btn.addEventListener("click", function () { deleteRow(filtered[Number(btn.dataset.del)]); });
+          btn.addEventListener("click", function () { deleteRow(sheetName, rows[Number(btn.dataset.del)]); });
         });
+      }
+
+      function renderView() {
+        var isOverview = activeView === "overview";
+        document.getElementById("overviewSection").style.display = isOverview ? "grid" : "none";
+        document.getElementById("sheetSection").style.display = isOverview ? "none" : "grid";
+        document.getElementById("paymentFilters").style.display = activeView === "Thanh toán" ? "flex" : "none";
+        addBtn.style.display = isOverview ? "none" : "inline-flex";
+        document.getElementById("topbarTitle").textContent = isOverview ? "Tổng quan" : ("Quản trị · " + activeView);
+        renderOverview();
+        if (!isOverview) renderSheetTable();
       }
 
       function applyBundle(bundle) {
-        currentRows = getRowsFromBundle(bundle, activeSheet);
-        renderTable();
+        bundleState = normalizeBundle(bundle);
+        renderView();
       }
 
-      async function loadSheet(force) {
-        refreshBtn.classList.add("spinning");
+      async function approvePayment(rec) {
+        if (!rec) return;
         try {
-          var cached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
-          if (cached && !force) applyBundle(cached);
-
-          if (force && window.dongbo && typeof window.dongbo.forceSyncNow === "function") {
-            var b = await window.dongbo.forceSyncNow(SHEETS);
-            if (b) applyBundle(b);
-          } else if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
-            var res = await window.api.sheetApi.get(activeSheet, false);
-            if (res && Array.isArray(res.data)) {
-              currentRows = res.data;
-              renderTable();
-            }
-          }
+          await window.api.sheetApi.edit("Thanh toán", { row: rec.row, A: rec.A }, { G: "Thành công" }, true);
+          notify("Đã duyệt đơn #" + (rec.A || rec.row));
+          await refreshNow(true);
         } catch (err) {
-          notify((err && err.message) || "Không tải được dữ liệu", true);
-        } finally {
-          refreshBtn.classList.remove("spinning");
+          notify((err && err.message) || "Không thể duyệt đơn", true);
         }
       }
 
-      function openModal(rowObj, adding) {
+      function openModal(sheetName, rowObj, adding) {
         isAdding = Boolean(adding);
         editingRow = rowObj || null;
-        modalTitle.textContent = isAdding ? ("Thêm dòng · " + activeSheet) : ("Sửa dòng #" + (rowObj && rowObj.row ? rowObj.row : ""));
-        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+        modalTitle.textContent = isAdding ? ("Thêm dòng · " + sheetName) : ("Sửa dòng #" + (rowObj && rowObj.row ? rowObj.row : ""));
+        var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
         modalFields.innerHTML = cols.map(function (c) {
           var val = isAdding ? "" : String((rowObj && rowObj[c]) || "");
           return '<div class="field"><label for="col_' + c + '">Cột ' + c + '</label>' +
@@ -458,69 +768,95 @@
         editModal.classList.add("open");
       }
 
-      function openEdit(rowObj) { openModal(rowObj, false); }
       function closeModal() { editModal.classList.remove("open"); editingRow = null; isAdding = false; }
 
-      document.getElementById("addBtn").addEventListener("click", function () { openModal(null, true); });
+      addBtn.addEventListener("click", function () { openModal(activeView, null, true); });
       document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
       editModal.addEventListener("click", function (ev) { if (ev.target === editModal) closeModal(); });
 
       editForm.addEventListener("submit", async function (ev) {
         ev.preventDefault();
-        var cols = COLS_MAP[activeSheet] || ["A", "B", "C"];
+        var sheetName = activeView;
+        var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
         var payload = {};
         cols.forEach(function (c) {
           var el = document.getElementById("col_" + c);
           payload[c] = el ? el.value : "";
         });
-
         try {
           if (isAdding) {
-            await window.api.sheetApi.add(activeSheet, payload, true);
+            await window.api.sheetApi.add(sheetName, payload, true);
             notify("Đã thêm dòng");
           } else if (editingRow) {
             var match = { row: editingRow.row };
             if (editingRow.A) match.A = editingRow.A;
-            await window.api.sheetApi.edit(activeSheet, match, payload, true);
+            await window.api.sheetApi.edit(sheetName, match, payload, true);
             notify("Đã lưu thay đổi");
           }
           closeModal();
-          await loadSheet(true);
+          await refreshNow(true);
         } catch (err) {
           notify((err && err.message) || "Thao tác thất bại", true);
         }
       });
 
-      async function deleteRow(rowObj) {
+      async function deleteRow(sheetName, rowObj) {
         if (!rowObj) return;
-        if (!confirm("Xóa dòng #" + (rowObj.row || "") + " trong " + activeSheet + "?")) return;
+        if (!confirm("Xóa dòng #" + (rowObj.row || "") + " trong " + sheetName + "?")) return;
         try {
           var match = { row: rowObj.row };
           if (rowObj.A) match.A = rowObj.A;
-          await window.api.sheetApi.remove(activeSheet, match, true);
+          await window.api.sheetApi.remove(sheetName, match, true);
           notify("Đã xóa dòng");
-          await loadSheet(true);
+          await refreshNow(true);
         } catch (err) {
           notify((err && err.message) || "Không thể xóa dòng", true);
         }
       }
 
-      document.getElementById("sheetTabs").addEventListener("click", function (ev) {
-        var btn = ev.target.closest(".tab-btn");
-        if (!btn) return;
-        activeSheet = btn.dataset.sheet;
-        Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (b) {
-          b.classList.toggle("active", b === btn);
+      async function refreshNow(force) {
+        refreshBtn.classList.add("spinning");
+        try {
+          var syncFn = force && window.dongbo && window.dongbo.forceSyncNow
+            ? window.dongbo.forceSyncNow
+            : (window.dongbo && window.dongbo.syncImmediate);
+          if (syncFn) {
+            var b = await syncFn(SHEETS);
+            if (b) applyBundle(b);
+          }
+        } catch (err) {
+          notify((err && err.message) || "Không thể đồng bộ", true);
+        } finally {
+          refreshBtn.classList.remove("spinning");
+        }
+      }
+      refreshBtn.addEventListener("click", function () { refreshNow(true); });
+
+      document.getElementById("navList").addEventListener("click", function (ev) {
+        var item = ev.target.closest(".nav-item");
+        if (!item) return;
+        activeView = item.dataset.view;
+        Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (el) {
+          el.classList.toggle("active", el === item);
         });
-        loadSheet(false);
+        setDrawer(false);
+        renderView();
+      });
+
+      document.getElementById("paymentFilters").addEventListener("click", function (ev) {
+        var chip = ev.target.closest(".chip");
+        if (!chip) return;
+        paymentFilter = chip.dataset.filter;
+        Array.prototype.forEach.call(document.querySelectorAll("#paymentFilters .chip"), function (el) {
+          el.classList.toggle("active", el === chip);
+        });
+        renderSheetTable();
       });
 
       searchInput.addEventListener("input", function () {
         searchQuery = searchInput.value || "";
-        renderTable();
+        renderSheetTable();
       });
-
-      refreshBtn.addEventListener("click", function () { loadSheet(true); });
 
       var initCached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
       if (initCached) applyBundle(initCached);
