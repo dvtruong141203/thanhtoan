@@ -17,8 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
     <style>
-        :root,
-        [data-theme="dark"] {
+        :root {
             --bg: #0b0f17;
             --panel: #111724;
             --panel-2: #161f30;
@@ -36,24 +35,6 @@
             --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
         }
 
-        [data-theme="light"] {
-            --bg: #f6f8fb;
-            --panel: #ffffff;
-            --panel-2: #f1f5f9;
-            --hover: #e8eef5;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #e2e8f0;
-            --line-soft: #edf2f7;
-            --accent: #2563eb;
-            --accent-ink: #ffffff;
-            --accent-soft: rgba(37, 99, 235, 0.1);
-            --ok: #16a34a;
-            --danger: #dc2626;
-            --danger-soft: rgba(220, 38, 38, 0.1);
-            --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -62,12 +43,6 @@
             -webkit-touch-callout: none;
             -webkit-user-select: none;
             user-select: none;
-        }
-
-        input, textarea, [contenteditable="true"] {
-            -webkit-user-select: text;
-            user-select: text;
-            -webkit-touch-callout: default;
         }
 
         html, body {
@@ -79,6 +54,7 @@
             background: var(--bg);
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
+            overscroll-behavior: none;
         }
 
         #mainApp { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; }
@@ -124,9 +100,8 @@
 
         .brand {
             height: 56px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            display: flex; align-items: center; gap: 10px;
         }
-        .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .brand-mark {
             width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
             font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 600;
@@ -183,15 +158,23 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
             z-index: 25;
         }
-        .topbar-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .mobile-menu-btn { display: none; flex-shrink: 0; }
         @media (max-width: 860px) {
             .mobile-menu-btn { display: inline-flex; }
             .topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+        }
+
+        .topbar-right-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 auto;
+            justify-content: flex-end;
         }
 
         .topbar-user {
@@ -201,7 +184,6 @@
             justify-content: center;
             gap: 2px;
             min-width: 0;
-            flex: 1 1 auto;
             text-align: right;
         }
         .topbar-name {
@@ -235,6 +217,8 @@
         .btn.danger { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
         .btn.icon { width: 36px; padding: 0; flex-shrink: 0; }
         .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .btn.spinning svg { animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .home { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         .home.hidden { display: none; }
@@ -294,13 +278,8 @@
 
         <aside class="sidebar" id="sidebar">
             <div class="brand">
-                <div class="brand-left">
-                    <span class="brand-mark">WS</span>
-                    <span class="brand-name">Workspace</span>
-                </div>
-                <button id="themeDrawerBtn" class="btn icon" title="Đổi giao diện" aria-label="Đổi giao diện">
-                    <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                </button>
+                <span class="brand-mark">WS</span>
+                <span class="brand-name">Workspace</span>
             </div>
 
             <ul class="drawer-list" id="webList"></ul>
@@ -330,14 +309,17 @@
 
         <div class="workspace">
             <header class="topbar">
-                <div class="topbar-left">
-                    <button type="button" id="openMenuBtn" class="btn icon mobile-menu-btn" aria-label="Mở menu">
-                        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <button type="button" id="openMenuBtn" class="btn icon mobile-menu-btn" aria-label="Mở menu">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="topbar-right-group">
+                    <div class="topbar-user" title="Tài khoản & số dư">
+                        <span class="topbar-name" id="headerName">Người dùng</span>
+                        <span class="topbar-bal" id="headerBalance">0 đ</span>
+                    </div>
+                    <button type="button" id="refreshHomeBtn" class="btn icon" title="Đồng bộ" aria-label="Đồng bộ">
+                        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                     </button>
-                </div>
-                <div class="topbar-user" title="Tài khoản & số dư">
-                    <span class="topbar-name" id="headerName">Người dùng</span>
-                    <span class="topbar-bal" id="headerBalance">0 đ</span>
                 </div>
             </header>
 
@@ -370,41 +352,19 @@
     <script src="./Bot/dongbo.js"></script>
     <script>
         (function () {
-            document.addEventListener("contextmenu", function (e) {
-                if (e.target && e.target.closest && e.target.closest("input, textarea, [contenteditable='true']")) return;
-                e.preventDefault();
-            });
-            document.addEventListener("selectstart", function (e) {
-                if (e.target && e.target.closest && e.target.closest("input, textarea, [contenteditable='true']")) return;
-                e.preventDefault();
-            });
+            document.documentElement.setAttribute("data-theme", "dark");
+
+            // Chặn ấn đè: contextmenu, selectstart, dragstart, pinch/zoom
+            document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+            document.addEventListener("selectstart", function (e) { e.preventDefault(); });
             document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+            document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
 
             var params = new URLSearchParams(window.location.search || "");
             var rawRow = params.get("row");
             var standaloneRow = rawRow !== null && /^\d+$/.test(String(rawRow).trim()) ? Number(rawRow) : null;
             var isStandalone = Boolean(standaloneRow && standaloneRow >= 2);
             if (isStandalone) document.body.classList.add("standalone-mode");
-
-            var THEME_KEY = "ui_theme";
-            var themeDrawerBtn = document.getElementById("themeDrawerBtn");
-            var themeIcon = document.getElementById("themeIcon");
-            var metaTheme = document.querySelector('meta[name="theme-color"]');
-
-            function applyTheme(theme) {
-                var next = theme === "light" ? "light" : "dark";
-                document.documentElement.setAttribute("data-theme", next);
-                try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-                if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f6f8fb" : "#0b0f17");
-                themeIcon.innerHTML = next === "light"
-                    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>'
-                    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
-            }
-            var savedTheme = "dark";
-            try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
-            applyTheme(savedTheme);
-            function toggleTheme() { applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"); }
-            themeDrawerBtn.addEventListener("click", toggleTheme);
 
             var APP_CONFIG = {
                 sessionKey: (window.dataStore && window.dataStore.sessionKey) || "user_session",
@@ -524,6 +484,7 @@
             var resumePill = document.getElementById("resumePill");
             var appGrid = document.getElementById("appGrid");
             var webList = document.getElementById("webList");
+            var refreshHomeBtn = document.getElementById("refreshHomeBtn");
 
             var allApps = [], activeUrl = null, activeName = APP_CONFIG.homeTitle, activeRow = standaloneRow;
 
@@ -672,6 +633,17 @@
                     renderApps(allApps);
                 }
             }
+
+            function refreshNow(force) {
+                if (!guardSession(null, false)) return;
+                refreshHomeBtn.classList.add("spinning");
+                var cached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
+                if (cached) applyState(cached, false);
+                var syncFn = force && window.dongbo && window.dongbo.forceSyncNow ? window.dongbo.forceSyncNow : (window.dongbo && window.dongbo.syncImmediate);
+                if (!syncFn) { refreshHomeBtn.classList.remove("spinning"); return; }
+                syncFn(APP_CONFIG.sheets).then(function (b) { if (b) applyState(b, Boolean(force)); }, function () {}).then(function () { refreshHomeBtn.classList.remove("spinning"); });
+            }
+            refreshHomeBtn.addEventListener("click", function () { refreshNow(true); });
 
             if (isAuthenticated) {
                 var initCached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
