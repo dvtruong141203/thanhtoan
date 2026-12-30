@@ -4,94 +4,79 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Đăng ký</title>
-  <meta name="theme-color" content="#060913" />
+  <meta name="theme-color" content="#0b0f17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060913;
-      --surface: rgba(13, 19, 36, 0.9);
-      --surface-2: rgba(20, 28, 48, 0.95);
-      --ink: #f4f7fc;
-      --muted: #8b9bb8;
-      --line: rgba(148, 163, 184, 0.18);
-      --line-hi: rgba(56, 189, 248, 0.6);
-      --grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #c084fc 100%);
-      --btn-ink: #04070f;
-      --ok: #34d399;
-      --danger: #fb7185;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+      --bg: #0b0f17; --panel: #111724; --panel-2: #161f30; --hover: #1c273b;
+      --ink: #e6edf7; --muted: #8a99b3; --line: #233047;
+      --accent: #3b82f6; --accent-ink: #ffffff;
+      --ok: #22c55e; --danger: #ef4444;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 38px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(ellipse 65% 45% at 14% 0%, rgba(34, 211, 238, 0.16), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 88% 12%, rgba(168, 85, 247, 0.16), transparent 70%),
-        var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; min-height: 100dvh;
+      display: grid; place-items: center;
+      padding: calc(20px + env(safe-area-inset-top)) 16px calc(82px + env(safe-area-inset-bottom));
     }
     .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 28px 22px 24px;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 20px;
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 26px 22px 22px; box-shadow: var(--shadow); display: grid; gap: 18px;
     }
     .brand-head { display: grid; justify-items: center; text-align: center; gap: 8px; }
     .brand-mark {
-      width: 46px; height: 46px; border-radius: 15px;
-      background: var(--grad); color: var(--btn-ink);
-      font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 16px;
-      display: grid; place-items: center;
-      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.24);
+      width: 42px; height: 42px; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+      font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 14px; display: grid; place-items: center;
     }
-    .brand-head h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.025em; }
-    .brand-head p { color: var(--muted); font-size: 13px; line-height: 1.45; }
-    .alert {
-      display: none; padding: 10px 12px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; line-height: 1.45; border: 1px solid transparent;
-    }
-    .alert.show { display: block; }
-    .alert.err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
-    .alert.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.38); color: #a7f3d0; }
+    .brand-head h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-head p { color: var(--muted); font-size: 12.5px; }
     form { display: grid; gap: 13px; }
     .field { display: grid; gap: 6px; }
-    label { font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+    label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .hint { font-size: 11.5px; color: var(--muted); }
     .input-wrap { position: relative; display: flex; align-items: center; }
     input {
-      width: 100%; height: 46px; padding: 0 13px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      width: 100%; height: 44px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
       font-family: inherit; font-size: 16px; outline: none;
     }
-    .has-toggle input { padding-right: 48px; }
-    input:focus { border-color: var(--line-hi); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14); }
+    .has-toggle input { padding-right: 46px; }
+    input:focus { border-color: var(--accent); }
     .toggle-pw {
-      position: absolute; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 9px;
+      position: absolute; right: 6px; width: 34px; height: 34px; border: 0; border-radius: 8px;
       background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer;
     }
-    .toggle-pw:hover { color: var(--ink); background: rgba(148, 163, 184, 0.12); }
-    .toggle-pw svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toggle-pw:hover { color: var(--ink); background: var(--hover); }
+    .toggle-pw svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .submit-btn {
-      height: 46px; margin-top: 2px; border: 0; border-radius: 13px;
-      background: var(--grad); color: var(--btn-ink); font-family: inherit;
-      font-size: 14.5px; font-weight: 800; cursor: pointer;
+      height: 44px; margin-top: 2px; border: 0; border-radius: 10px;
+      background: var(--accent); color: var(--accent-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
     }
+    .submit-btn:hover { filter: brightness(1.07); }
     .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
     .foot-note { text-align: center; font-size: 13px; color: var(--muted); }
-    .foot-note a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+    .foot-note a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9999;
+      transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+      max-width: min(92vw, 440px); width: max-content;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.35;
+      background: var(--panel-2); border: 1px solid var(--line); box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast::before { content: ""; width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; background: currentColor; }
+    .toast.err { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .toast.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+    .toast-msg { flex: 1; min-width: 0; }
+    .toast-close { border: 0; background: transparent; color: inherit; opacity: 0.75; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px; }
+    .toast-close:hover { opacity: 1; }
   </style>
 </head>
 <body>
@@ -101,8 +86,6 @@
       <h1>Đăng ký</h1>
       <p>Tạo tài khoản mới</p>
     </div>
-
-    <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
 
     <form id="regForm" autocomplete="on">
       <div class="field">
@@ -118,154 +101,148 @@
       <div class="field">
         <label for="password">Mật khẩu</label>
         <div class="input-wrap has-toggle">
-          <input id="password" type="password" minlength="6" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required />
-          <button id="togglePw" class="toggle-pw" type="button" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
-            <svg id="eyeIcon" viewBox="0 0 24 24">
-              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
+          <input id="password" type="password" minlength="6" pattern="[a-z0-9]{6,}" placeholder="Ví dụ: abc123" autocomplete="new-password" required />
+          <button class="toggle-pw" type="button" data-target="password" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
         </div>
+        <span class="hint">Tối thiểu 6 ký tự, chỉ chữ thường không dấu và số.</span>
       </div>
 
       <div class="field">
         <label for="confirmPassword">Nhập lại mật khẩu</label>
-        <input id="confirmPassword" type="password" minlength="6" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required />
+        <div class="input-wrap has-toggle">
+          <input id="confirmPassword" type="password" minlength="6" pattern="[a-z0-9]{6,}" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required />
+          <button class="toggle-pw" type="button" data-target="confirmPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
       </div>
 
       <button id="submitBtn" class="submit-btn" type="submit">Tạo tài khoản</button>
     </form>
 
-    <div class="foot-note">
-      Đã có tài khoản? <a href="./login.html">Đăng nhập</a>
-    </div>
+    <div class="foot-note">Đã có tài khoản? <a href="./login.html">Đăng nhập</a></div>
   </main>
+
+  <div id="toastBox" class="toast" role="status" aria-live="polite">
+    <span id="toastMsg" class="toast-msg"></span>
+    <button type="button" id="toastClose" class="toast-close" aria-label="Đóng">×</button>
+  </div>
 
   <script src="./Bot/api.js"></script>
   <script src="./Bot/data.js"></script>
   <script src="./Bot/dongbo.js"></script>
   <script>
     (function () {
-      function guardAlreadyLoggedIn() {
-        var sess = window.dataStore && typeof window.dataStore.getSession === "function"
-          ? window.dataStore.getSession()
-          : null;
-        if (!sess || (!sess.id && !sess.email)) return false;
-
-        var cached = window.dataStore && typeof window.dataStore.getCachedData === "function"
-          ? window.dataStore.getCachedData()
-          : null;
-        if (cached && window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
-          if (!window.dongbo.reconcileAuthWithResponse(sess, cached, false)) {
-            window.dongbo.forceLogoutAndClear("./login.html");
-            return false;
-          }
-        }
-        window.location.replace("./home.html");
-        return true;
+      if (window.dongbo && typeof window.dongbo.redirectIfLoggedIn === "function") {
+        if (window.dongbo.redirectIfLoggedIn("./home.html")) return;
       }
-
-      if (guardAlreadyLoggedIn()) return;
-      window.addEventListener("pageshow", guardAlreadyLoggedIn);
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) guardAlreadyLoggedIn();
+      window.addEventListener("pageshow", function () {
+        if (window.dongbo && typeof window.dongbo.redirectIfLoggedIn === "function") {
+          window.dongbo.redirectIfLoggedIn("./home.html");
+        }
       });
+
+      var PASS_REGEX = /^[a-z0-9]{6,}$/;
+      var PASS_MSG = "Mật khẩu phải từ 6 ký tự trở lên, chỉ gồm chữ thường không dấu và số.";
 
       var form = document.getElementById("regForm");
       var submitBtn = document.getElementById("submitBtn");
-      var alertBox = document.getElementById("alertBox");
       var pwInput = document.getElementById("password");
       var confirmInput = document.getElementById("confirmPassword");
-      var togglePw = document.getElementById("togglePw");
-      var eyeIcon = document.getElementById("eyeIcon");
+      var toastBox = document.getElementById("toastBox");
+      var toastMsg = document.getElementById("toastMsg");
+      var toastClose = document.getElementById("toastClose");
+      var toastTimer = null;
 
       var EYE_OPEN = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>';
       var EYE_OFF = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.77 21.77 0 0 1-3.16 4.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
 
-      function showAlert(msg, type) {
-        alertBox.textContent = msg;
-        alertBox.className = "alert show " + (type || "err");
+      function hideToast() { clearTimeout(toastTimer); toastBox.className = "toast"; toastMsg.textContent = ""; }
+      function showToast(msg, type, sticky) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = String(msg || "").trim();
+        toastBox.className = "toast show " + (type || "err");
+        if (!sticky) toastTimer = setTimeout(hideToast, 3600);
       }
-      function parseNum(v) {
-        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
-        return isFinite(n) ? n : 0;
+      toastClose.addEventListener("click", hideToast);
+
+      function parseNum(v) { var n = Number(String(v || "0").replace(/[^\d.-]/g, "")); return isFinite(n) ? n : 0; }
+      function sanitizePasswordInput(el) {
+        if (!el) return;
+        el.addEventListener("input", function () {
+          var cleaned = String(el.value || "").replace(/[^a-z0-9]/g, "");
+          if (el.value !== cleaned) el.value = cleaned;
+        });
       }
-      function setPwVisible(visible) {
-        var nextType = visible ? "text" : "password";
-        pwInput.type = nextType;
-        confirmInput.type = nextType;
-        eyeIcon.innerHTML = visible ? EYE_OFF : EYE_OPEN;
+      function setButtonState(btn, visible) {
         var label = visible ? "Ẩn mật khẩu" : "Hiện mật khẩu";
-        togglePw.setAttribute("aria-label", label);
-        togglePw.setAttribute("title", label);
+        btn.setAttribute("aria-label", label); btn.setAttribute("title", label);
+        var svg = btn.querySelector("svg"); if (svg) svg.innerHTML = visible ? EYE_OFF : EYE_OPEN;
       }
       function clearSensitiveInputs() {
-        pwInput.value = "";
-        confirmInput.value = "";
-        setPwVisible(false);
+        pwInput.value = ""; confirmInput.value = "";
+        Array.prototype.forEach.call(document.querySelectorAll(".toggle-pw"), function (btn) {
+          var input = document.getElementById(btn.dataset.target);
+          if (input) input.type = "password";
+          setButtonState(btn, false);
+        });
       }
 
-      togglePw.addEventListener("click", function () { setPwVisible(pwInput.type === "password"); });
+      sanitizePasswordInput(pwInput); sanitizePasswordInput(confirmInput);
+      Array.prototype.forEach.call(document.querySelectorAll(".toggle-pw"), function (btn) {
+        btn.addEventListener("click", function () {
+          var input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          var nextVisible = input.type === "password";
+          input.type = nextVisible ? "text" : "password";
+          setButtonState(btn, nextVisible);
+        });
+      });
       window.addEventListener("pagehide", clearSensitiveInputs);
 
       form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
-        if (!window.api || !window.api.sheetApi) return showAlert("Thiếu window.api.sheetApi.", "err");
+        hideToast();
+        if (!window.api || !window.api.sheetApi) return showToast("Thiếu window.api.sheetApi.", "err");
 
         var fullName = String(document.getElementById("fullName").value || "").trim();
         var email = String(document.getElementById("email").value || "").trim().toLowerCase();
         var password = String(pwInput.value || "");
         var confirmPassword = String(confirmInput.value || "");
 
-        if (!fullName || !email || !password) return showAlert("Vui lòng nhập đầy đủ thông tin.", "err");
-        if (password !== confirmPassword) return showAlert("Mật khẩu nhập lại không khớp.", "err");
+        if (!fullName || !email || !password) return showToast("Vui lòng nhập đầy đủ thông tin.", "err");
+        if (!PASS_REGEX.test(password)) return showToast(PASS_MSG, "err");
+        if (password !== confirmPassword) return showToast("Mật khẩu nhập lại không khớp.", "err");
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Đang tạo tài khoản...";
+        submitBtn.disabled = true; submitBtn.textContent = "Đang tạo tài khoản...";
         try {
           var exists = false;
           try {
             var chk = await window.api.sheetApi.check("TaiKhoan", { C: email }, false);
             if (chk && chk.success && Array.isArray(chk.data) && chk.data.length > 0) exists = true;
           } catch (_) { exists = false; }
+          if (exists) return showToast("Email đã tồn tại.", "err");
 
-          if (exists) return showAlert("Email đã tồn tại.", "err");
-
-          var created = await window.api.sheetApi.addId(
-            "TaiKhoan",
-            { B: "<<NOW()>>", C: email, D: password, E: fullName, F: "user", G: "0" },
-            true
-          );
-
+          var created = await window.api.sheetApi.addId("TaiKhoan", { B: "<<NOW()>>", C: email, D: password, E: fullName, F: "user", G: "0" }, true);
           var rec = (created && created.data) || {};
           var session = {
-            row: created.row || rec.row || null,
-            id: created.id || rec.A || "",
-            email: rec.C || email,
-            password: password,
-            hoTen: rec.E || fullName,
-            role: rec.F || "user",
-            soDu: parseNum(rec.G || 0)
+            row: created.row || rec.row || null, id: created.id || rec.A || "", email: rec.C || email,
+            password: password, hoTen: rec.E || fullName, role: rec.F || "user", soDu: parseNum(rec.G || 0)
           };
-
-          if (window.dataStore && typeof window.dataStore.setSession === "function") {
-            window.dataStore.setSession(session, true);
-          } else {
-            localStorage.setItem("user_session", JSON.stringify(session));
-          }
+          if (window.dataStore && typeof window.dataStore.setSession === "function") window.dataStore.setSession(session, true);
+          else localStorage.setItem("user_session", JSON.stringify(session));
           if (created.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
             window.dataStore.ingestResponseAllData(created.all_data, { broadcast: true });
           }
-
-          clearSensitiveInputs();
-          form.reset();
-          showAlert("Đăng ký thành công, đang chuyển hướng...", "ok");
+          clearSensitiveInputs(); form.reset();
+          showToast("Đăng ký thành công, đang chuyển hướng...", "ok", true);
           setTimeout(function () { window.location.replace("./home.html"); }, 350);
         } catch (err) {
-          showAlert((err && err.message) || "Không thể đăng ký.", "err");
+          showToast((err && err.message) || "Không thể đăng ký.", "err");
         } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Tạo tài khoản";
+          submitBtn.disabled = false; submitBtn.textContent = "Tạo tài khoản";
         }
       });
     })();
