@@ -136,13 +136,20 @@
             padding: 9px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
         }
         .avatar {
-            width: 32px; height: 32px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+            width: 34px; height: 34px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
             color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 600;
             display: grid; place-items: center; flex-shrink: 0;
         }
-        .profile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+        .profile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
         .profile-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .profile-bal { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--ok); font-weight: 600; white-space: nowrap; }
+        .profile-email {
+            font-size: 11px; color: var(--muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .profile-bal {
+            font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
+            font-size: 11.5px; color: var(--ok); font-weight: 600; white-space: nowrap;
+        }
 
         .sidebar-actions { display: flex; align-items: center; gap: 6px; }
         .sidebar-actions .topup-btn { flex: 1; min-width: 0; }
@@ -198,6 +205,7 @@
         }
         .topbar-bal {
             font-family: "JetBrains Mono", monospace;
+            font-variant-numeric: tabular-nums;
             font-size: 12.5px;
             font-weight: 600;
             line-height: 1.2;
@@ -289,6 +297,7 @@
                     <div class="avatar" id="userAvatar">U</div>
                     <div class="profile-meta">
                         <div class="profile-name" id="userName">Người dùng</div>
+                        <div class="profile-email" id="userEmail">-</div>
                         <div class="profile-bal" id="sidebarBalance">0 đ</div>
                     </div>
                 </div>
@@ -378,8 +387,15 @@
                 fabIdleMs: 2400
             };
 
-            function formatVND(n) { var num = Number(n); return (isFinite(num) ? num : 0).toLocaleString("vi-VN") + " đ"; }
-            function parseNum(v) { var num = Number(String(v || "0").replace(/[^\d.-]/g, "")); return isFinite(num) ? num : 0; }
+            function formatVND(n) {
+                var num = Number(String(n == null ? 0 : n).replace(/[^\d.-]/g, ""));
+                if (!isFinite(num) || num === 0) return "0 đ";
+                return num.toLocaleString("vi-VN") + " đ";
+            }
+            function parseNum(v) {
+                var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+                return isFinite(num) ? num : 0;
+            }
             function readSession() { return window.dataStore && window.dataStore.getSession ? window.dataStore.getSession() : null; }
             function writeSession(val) { if (window.dataStore && window.dataStore.setSession) window.dataStore.setSession(val, false); }
             function purgeAllAppData() {
@@ -408,12 +424,14 @@
             function syncHeader(sess) {
                 var ok = Boolean(sess && (sess.email || sess.id));
                 var name = (sess && sess.hoTen) || "Người dùng";
+                var email = (sess && sess.email) || "-";
                 var role = String((sess && sess.role) || "user").trim().toLowerCase();
                 var bal = formatVND((sess && sess.soDu) || 0);
-                document.getElementById("userAvatar").textContent = initialsOf(name, sess && sess.email);
+                document.getElementById("userAvatar").textContent = initialsOf(name, email);
                 document.getElementById("headerName").textContent = name;
                 document.getElementById("headerBalance").textContent = bal;
                 document.getElementById("userName").textContent = name;
+                document.getElementById("userEmail").textContent = email;
                 document.getElementById("sidebarBalance").textContent = bal;
                 document.getElementById("sidebarPasswordBtn").style.display = ok ? "inline-flex" : "none";
                 document.getElementById("sidebarAdminBtn").style.display = ok && role === "admin" ? "inline-flex" : "none";
@@ -611,6 +629,7 @@
                         userSession = Object.assign({}, userSession, {
                             row: me.row != null ? me.row : userSession.row,
                             id: me.A || userSession.id,
+                            email: me.C || userSession.email,
                             soDu: parseNum(me.G),
                             role: me.F || userSession.role || "user",
                             hoTen: me.E || userSession.hoTen
