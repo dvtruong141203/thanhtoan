@@ -61,11 +61,12 @@
 
         .progress {
             position: fixed; top: 0; left: 0; height: 2px; width: 0;
-            background: var(--accent); z-index: 10000; opacity: 0;
+            background: var(--accent); z-index: 10000; opacity: 0; pointer-events: none;
             transition: width 0.25s ease, opacity 0.2s ease;
         }
         .progress.loading { opacity: 1; width: 78%; }
         .progress.done { opacity: 0; width: 100%; }
+        body.standalone-mode .progress { display: none !important; }
 
         .backdrop {
             display: none; position: fixed; inset: 0; z-index: 9800;
@@ -142,10 +143,7 @@
         }
         .profile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
         .profile-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .profile-email {
-            font-size: 11px; color: var(--muted);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
+        .profile-email { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .profile-bal {
             font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
             font-size: 11.5px; color: var(--ok); font-weight: 600; white-space: nowrap;
@@ -232,7 +230,6 @@
         .home.hidden { display: none; }
         .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 14px calc(88px + env(safe-area-inset-bottom)); }
 
-        /* Danh sách chỉ hiện Tên */
         .app-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 960px) { .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 540px) { .app-grid { grid-template-columns: 1fr; } }
@@ -363,7 +360,6 @@
         (function () {
             document.documentElement.setAttribute("data-theme", "dark");
 
-            // Chặn ấn đè: contextmenu, selectstart, dragstart, pinch/zoom
             document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
             document.addEventListener("selectstart", function (e) { e.preventDefault(); });
             document.addEventListener("dragstart", function (e) { e.preventDefault(); });
@@ -505,6 +501,28 @@
             var refreshHomeBtn = document.getElementById("refreshHomeBtn");
 
             var allApps = [], activeUrl = null, activeName = APP_CONFIG.homeTitle, activeRow = standaloneRow;
+            var standaloneOpenedRow = null;
+            var progressTimer = null;
+
+            function finishProgress() {
+                clearTimeout(progressTimer);
+                if (isStandalone) {
+                    topProgress.className = "progress";
+                    return;
+                }
+                topProgress.className = "progress done";
+                progressTimer = setTimeout(function () { topProgress.className = "progress"; }, 260);
+            }
+
+            function startProgress() {
+                clearTimeout(progressTimer);
+                if (isStandalone) {
+                    topProgress.className = "progress";
+                    return;
+                }
+                topProgress.className = "progress loading";
+                progressTimer = setTimeout(function () { topProgress.className = "progress"; }, 2500);
+            }
 
             function isSafeUrl(u) { return u.indexOf("http://") === 0 || u.indexOf("https://") === 0 || u.indexOf("./") === 0; }
             function hasPermission(colC) {
@@ -517,11 +535,13 @@
 
             function openStandalone(app) {
                 if (!app || !isSafeUrl(app.url)) return;
+                if (standaloneOpenedRow === app.row && iframe.src && iframe.src !== "about:blank") return;
+                standaloneOpenedRow = app.row;
                 activeRow = app.row;
                 activeUrl = app.url;
                 activeName = app.name;
                 document.title = app.name;
-                topProgress.className = "progress loading";
+                topProgress.className = "progress";
                 iframe.classList.add("active");
                 if (iframe.src !== app.url) iframe.src = app.url;
             }
@@ -542,7 +562,7 @@
                 activeName = app.name;
                 document.title = app.name;
                 resumePill.classList.remove("show");
-                topProgress.className = "progress loading";
+                startProgress();
                 homeScreen.classList.add("hidden");
                 iframe.classList.add("active");
                 iframe.src = url;
@@ -551,8 +571,7 @@
 
             iframe.addEventListener("load", function () {
                 if (iframe.src && iframe.src !== "about:blank") {
-                    topProgress.className = "progress done";
-                    setTimeout(function () { topProgress.className = "progress"; }, 260);
+                    finishProgress();
                 }
             });
 
