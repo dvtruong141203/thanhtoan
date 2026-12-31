@@ -53,7 +53,6 @@
     }
     .backdrop.open { display: block; }
 
-    /* Admin Sidebar */
     .sidebar {
       width: 248px;
       flex-shrink: 0;
@@ -155,7 +154,6 @@
     .admin-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .admin-mail { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Main */
     .main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
     .topbar {
@@ -195,6 +193,7 @@
       transition: background-color 0.14s ease, border-color 0.14s ease;
     }
     .btn:hover { background: var(--hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
     .btn.danger { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
     .btn.icon { width: 34px; padding: 0; flex-shrink: 0; }
@@ -332,7 +331,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mini-btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
     .mini-btn.del { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
 
@@ -557,6 +557,7 @@
       var bundleState = { taiKhoan: [], thanhToan: [], home: [] };
       var editingRow = null;
       var isAdding = false;
+      var busyKeys = {};
 
       var sidebar = document.getElementById("sidebar");
       var backdrop = document.getElementById("backdrop");
@@ -580,7 +581,7 @@
         toastEl.textContent = String(msg || "");
         toastEl.className = "toast show " + (isErr ? "err" : "ok");
         clearTimeout(notify._t);
-        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2500);
+        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2600);
       }
 
       function formatVND(v) {
@@ -591,6 +592,19 @@
       function parseNum(v) {
         var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
         return isFinite(n) ? n : 0;
+      }
+      function isPaidStatus(v) {
+        return /thành công|đã thanh toán|hoàn tất|done|paid/i.test(String(v || ""));
+      }
+      function buildMatch(rowObj, fallbackCol) {
+        var m = {};
+        if (rowObj && String(rowObj.A || "").trim()) m.A = String(rowObj.A).trim();
+        else if (fallbackCol && rowObj && String(rowObj[fallbackCol] || "").trim()) m[fallbackCol] = String(rowObj[fallbackCol]).trim();
+        else if (rowObj && rowObj.row != null) m.row = rowObj.row;
+        return m;
+      }
+      function rowKey(sheetName, rec) {
+        return sheetName + ":" + String((rec && (rec.A || rec.row)) || "");
       }
 
       if (window.dongbo && typeof window.dongbo.enforceAuthOnProtectedPage === "function") {
@@ -615,13 +629,19 @@
         };
       }
 
+      function ingestResponse(res) {
+        if (res && res.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
+          window.dataStore.ingestResponseAllData(res.all_data, { broadcast: true });
+        }
+      }
+
       function renderOverview() {
         var accounts = bundleState.taiKhoan || [];
         var payments = bundleState.thanhToan || [];
         var home = bundleState.home || [];
 
         var totalBal = accounts.reduce(function (sum, r) { return sum + parseNum(r && r.G); }, 0);
-        var pending = payments.filter(function (r) { return !/thành công|hoàn tất|done|paid/i.test(String((r && r.G) || "")); });
+        var pending = payments.filter(function (r) { return !isPaidStatus(r && r.G); });
 
         document.getElementById("cntAccounts").textContent = accounts.length;
         document.getElementById("cntPayments").textContent = payments.length;
@@ -638,7 +658,9 @@
           pendingRows.innerHTML = '<tr><td class="empty-cell" colspan="7">Không có đơn chờ duyệt.</td></tr>';
           return;
         }
-        pendingRows.innerHTML = pending.slice().reverse().map(function (r) {
+        pendingRows.innerHTML = pending.slice().reverse().map(function (r, idx) {
+          var key = rowKey("Thanh toán", r);
+          var locked = Boolean(busyKeys[key]);
           return "<tr>" +
             '<td class="mono">' + (r.A || "") + "</td>" +
             "<td>" + (r.B || "") + "</td>" +
@@ -647,20 +669,17 @@
             "<td>" + formatVND(r.E || 0) + "</td>" +
             '<td class="mono">' + (r.F || "") + "</td>" +
             '<td><div class="row-actions">' +
-              '<button type="button" class="mini-btn ok" data-approve="' + (r.row || "") + '">Duyệt</button>' +
-              '<button type="button" class="mini-btn del" data-del-pay="' + (r.row || "") + '">Xóa</button>' +
+              '<button type="button" class="mini-btn ok" data-approve="' + idx + '"' + (locked ? " disabled" : "") + '>' + (locked ? "Đang duyệt..." : "Duyệt") + '</button>' +
+              '<button type="button" class="mini-btn del" data-del-pay="' + idx + '"' + (locked ? " disabled" : "") + '>Xóa</button>' +
             "</div></td></tr>";
         }).join("");
 
+        var reversed = pending.slice().reverse();
         Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-approve]"), function (btn) {
-          var rowNum = Number(btn.dataset.approve);
-          var rec = pending.find(function (x) { return Number(x.row) === rowNum; });
-          btn.addEventListener("click", function () { approvePayment(rec); });
+          btn.addEventListener("click", function () { approvePayment(reversed[Number(btn.dataset.approve)]); });
         });
         Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-del-pay]"), function (btn) {
-          var rowNum = Number(btn.dataset.delPay);
-          var rec = pending.find(function (x) { return Number(x.row) === rowNum; });
-          btn.addEventListener("click", function () { deleteRow("Thanh toán", rec); });
+          btn.addEventListener("click", function () { deleteRow("Thanh toán", reversed[Number(btn.dataset.delPay)]); });
         });
       }
 
@@ -673,8 +692,8 @@
 
         if (sheetName === "Thanh toán" && paymentFilter !== "all") {
           rows = rows.filter(function (r) {
-            var isDone = /thành công|hoàn tất|done|paid/i.test(String((r && r.G) || ""));
-            return paymentFilter === "done" ? isDone : !isDone;
+            var done = isPaidStatus(r && r.G);
+            return paymentFilter === "done" ? done : !done;
           });
         }
 
@@ -698,22 +717,23 @@
 
         tbody.innerHTML = rows.map(function (r, idx) {
           var rowNum = r.row != null ? r.row : (idx + 2);
+          var key = rowKey(sheetName, r);
+          var locked = Boolean(busyKeys[key]);
+          var showApprove = sheetName === "Thanh toán" && !isPaidStatus(r.G);
           return "<tr>" +
             '<td class="mono">' + rowNum + "</td>" +
             cols.map(function (c) {
               var val = String((r && r[c]) || "");
               if (sheetName === "Thanh toán" && c === "G") {
-                var ok = /thành công|hoàn tất|done|paid/i.test(val);
+                var ok = isPaidStatus(val);
                 return '<td><span class="badge' + (ok ? " ok" : "") + '">' + (val || "Chờ thanh toán") + "</span></td>";
               }
               return '<td title="' + val.replace(/"/g, "&quot;") + '">' + val + "</td>";
             }).join("") +
             '<td><div class="row-actions">' +
-              (sheetName === "Thanh toán" && !/thành công|hoàn tất|done|paid/i.test(String(r.G || ""))
-                ? '<button type="button" class="mini-btn ok" data-app="' + idx + '">Duyệt</button>'
-                : "") +
-              '<button type="button" class="mini-btn" data-edit="' + idx + '">Sửa</button>' +
-              '<button type="button" class="mini-btn del" data-del="' + idx + '">Xóa</button>' +
+              (showApprove ? '<button type="button" class="mini-btn ok" data-app="' + idx + '"' + (locked ? " disabled" : "") + '>Duyệt</button>' : "") +
+              '<button type="button" class="mini-btn" data-edit="' + idx + '"' + (locked ? " disabled" : "") + '>Sửa</button>' +
+              '<button type="button" class="mini-btn del" data-del="' + idx + '"' + (locked ? " disabled" : "") + '>Xóa</button>' +
             "</div></td></tr>";
         }).join("");
 
@@ -746,12 +766,52 @@
 
       async function approvePayment(rec) {
         if (!rec) return;
+        if (isPaidStatus(rec.G)) {
+          return notify("Đơn này đã được duyệt trước đó.", true);
+        }
+        var key = rowKey("Thanh toán", rec);
+        if (busyKeys[key]) return;
+
+        var email = String(rec.C || "").trim().toLowerCase();
+        var addAmount = parseNum(rec.E);
+        var acc = (bundleState.taiKhoan || []).find(function (u) {
+          return String((u && u.C) || "").trim().toLowerCase() === email;
+        });
+
+        if (!acc || (!acc.A && !acc.C && acc.row == null)) {
+          return notify("Không tìm thấy tài khoản " + (rec.C || "") + " để cộng số dư.", true);
+        }
+
+        var nextBalance = parseNum(acc.G) + addAmount;
+        var accMatch = buildMatch(acc, "C");
+        var payMatch = buildMatch(rec, null);
+
+        busyKeys[key] = true;
+        renderView();
         try {
-          await window.api.sheetApi.edit("Thanh toán", { row: rec.row, A: rec.A }, { G: "Thành công" }, true);
-          notify("Đã duyệt đơn #" + (rec.A || rec.row));
+          var res = await window.api.sheetApi.editBatch(
+            [
+              {
+                sheet: "TaiKhoan",
+                data: accMatch,
+                edit_data: { G: String(nextBalance) }
+              },
+              {
+                sheet: "Thanh toán",
+                data: payMatch,
+                edit_data: { G: "Thành công" }
+              }
+            ],
+            true
+          );
+          ingestResponse(res);
+          notify("Đã duyệt đơn và cộng " + formatVND(addAmount));
           await refreshNow(true);
         } catch (err) {
           notify((err && err.message) || "Không thể duyệt đơn", true);
+        } finally {
+          delete busyKeys[key];
+          renderView();
         }
       }
 
@@ -784,15 +844,15 @@
           payload[c] = el ? el.value : "";
         });
         try {
+          var res;
           if (isAdding) {
-            await window.api.sheetApi.add(sheetName, payload, true);
+            res = await window.api.sheetApi.add(sheetName, payload, true);
             notify("Đã thêm dòng");
           } else if (editingRow) {
-            var match = { row: editingRow.row };
-            if (editingRow.A) match.A = editingRow.A;
-            await window.api.sheetApi.edit(sheetName, match, payload, true);
+            res = await window.api.sheetApi.edit(sheetName, buildMatch(editingRow, "A"), payload, true);
             notify("Đã lưu thay đổi");
           }
+          ingestResponse(res);
           closeModal();
           await refreshNow(true);
         } catch (err) {
@@ -803,14 +863,20 @@
       async function deleteRow(sheetName, rowObj) {
         if (!rowObj) return;
         if (!confirm("Xóa dòng #" + (rowObj.row || "") + " trong " + sheetName + "?")) return;
+        var key = rowKey(sheetName, rowObj);
+        if (busyKeys[key]) return;
+        busyKeys[key] = true;
+        renderView();
         try {
-          var match = { row: rowObj.row };
-          if (rowObj.A) match.A = rowObj.A;
-          await window.api.sheetApi.remove(sheetName, match, true);
+          var res = await window.api.sheetApi.remove(sheetName, buildMatch(rowObj, "A"), true);
+          ingestResponse(res);
           notify("Đã xóa dòng");
           await refreshNow(true);
         } catch (err) {
           notify((err && err.message) || "Không thể xóa dòng", true);
+        } finally {
+          delete busyKeys[key];
+          renderView();
         }
       }
 
