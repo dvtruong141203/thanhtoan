@@ -4,10 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Quản trị</title>
+
+  <link rel="manifest" href="./Bot/manifest.json" />
+  <link rel="icon" type="image/png" href="./Bot/icon-192.png" />
+  <link rel="apple-touch-icon" href="./Bot/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Đinh Trường" />
   <meta name="theme-color" content="#0b0f17" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b0f17;
@@ -34,6 +41,7 @@
 
     html, body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: normal;
       background: var(--bg);
       color: var(--ink);
       height: 100vh;
@@ -45,111 +53,59 @@
     .app { display: flex; width: 100%; height: 100%; overflow: hidden; }
 
     .backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 80;
+      display: none; position: fixed; inset: 0; z-index: 80;
       background: rgba(2, 6, 23, 0.6);
     }
     .backdrop.open { display: block; }
 
     .sidebar {
-      width: 248px;
-      flex-shrink: 0;
-      background: var(--panel);
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      width: 248px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
       z-index: 90;
     }
     @media (max-width: 900px) {
       .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-        box-shadow: var(--shadow);
+        position: fixed; top: 0; bottom: 0; left: 0;
+        transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: var(--shadow);
       }
       .sidebar.open { transform: translateX(0); }
     }
 
     .brand {
-      height: 56px;
-      padding: 0 14px;
-      border-bottom: 1px solid var(--line-soft);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      height: 56px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
+      display: flex; align-items: center; gap: 10px;
     }
     .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px;
-      font-weight: 600;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
+      font-size: 11.5px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
     }
     .brand-meta { display: flex; flex-direction: column; min-width: 0; }
     .brand-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
     .brand-sub { font-size: 10.5px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 
     .nav-list {
-      list-style: none;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex: 1;
-      overflow-y: auto;
+      list-style: none; padding: 10px; display: flex; flex-direction: column; gap: 3px;
+      flex: 1; overflow-y: auto;
     }
     .nav-item {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
+      height: 38px; padding: 0 12px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
     .nav-item:hover { background: var(--hover); color: var(--ink); }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .nav-badge {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+      background: var(--panel-2); color: var(--muted);
     }
     .nav-item.active .nav-badge { background: rgba(59, 130, 246, 0.22); color: var(--accent); }
 
-    .sidebar-foot {
-      padding: 12px;
-      border-top: 1px solid var(--line-soft);
-      display: grid;
-      gap: 8px;
-    }
+    .sidebar-foot { padding: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 8px; }
     .admin-card {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--line-soft);
-      display: grid;
-      gap: 2px;
+      padding: 9px 11px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
+      display: grid; gap: 2px;
     }
     .admin-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .admin-mail { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -157,248 +113,148 @@
     .main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
     .topbar {
-      min-height: 56px;
-      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
+      min-height: 56px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: var(--panel); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
     .mobile-btn { display: none; }
     @media (max-width: 900px) { .mobile-btn { display: inline-flex; } }
-    .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .topbar-title {
+      font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--ink);
-      text-decoration: none;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+      height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); text-decoration: none;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; white-space: nowrap; transition: background-color 0.14s ease, border-color 0.14s ease;
     }
     .btn:hover { background: var(--hover); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-    .btn.danger { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
+    .btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
+    .btn.ok:hover { background: rgba(34, 197, 94, 0.22); }
     .btn.icon { width: 34px; padding: 0; flex-shrink: 0; }
     .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .btn.spinning svg { animation: spin 0.75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .content {
-      flex: 1;
-      overflow-y: auto;
+      flex: 1; overflow-y: auto;
       padding: 16px 14px calc(84px + env(safe-area-inset-bottom));
-      display: grid;
-      align-content: start;
-      gap: 14px;
+      display: grid; align-content: start; gap: 14px;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
 
     .kpi {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: grid;
-      gap: 5px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: grid; gap: 5px;
     }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 700; }
     .kpi-val.ok { color: var(--ok); }
     .kpi-val.warn { color: var(--warn); }
 
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
     .search-input {
-      height: 36px;
-      width: min(300px, 100%);
-      padding: 0 12px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
+      height: 36px; width: min(300px, 100%); padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+      font-family: inherit; font-size: 14px; outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: var(--shadow); overflow: hidden;
     }
     .card-head {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line-soft);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 12px 16px; border-bottom: 1px solid var(--line-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; font-weight: 700;
     }
-    .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .mono { font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line-soft);
-      text-align: left;
-      white-space: nowrap;
-      max-width: 240px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      padding: 10px 12px; border-bottom: 1px solid var(--line-soft);
+      text-align: left; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
     }
-    th {
-      background: var(--panel-2);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    th { background: var(--panel-2); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     tbody tr:last-child td { border-bottom: 0; }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: var(--warn-soft);
-      color: var(--warn);
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--warn-soft); color: var(--warn);
     }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
 
     .row-actions { display: inline-flex; gap: 6px; }
     .mini-btn {
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 7px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .mini-btn:hover:not(:disabled) { border-color: var(--accent); }
     .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mini-btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
-    .mini-btn.del { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); color: var(--danger); }
 
     .empty-cell { text-align: center; color: var(--muted); padding: 28px 14px; }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(2, 6, 23, 0.68);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 1000; background: rgba(2, 6, 23, 0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 12px;
+      width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow); display: grid; gap: 12px;
     }
     .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .confirm-list { display: grid; gap: 7px; }
+    .confirm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line-soft);
+      font-size: 12.5px;
+    }
+    .confirm-row span { color: var(--muted); }
+    .confirm-row strong { color: var(--ink); font-weight: 600; text-align: right; word-break: break-all; }
+    .confirm-row strong.ok { color: var(--ok); }
+
     .grid-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 480px) { .grid-cols { grid-template-columns: 1fr; } }
     .field { display: grid; gap: 5px; }
     label { font-size: 12px; font-weight: 600; color: var(--muted); }
     input {
-      width: 100%;
-      height: 40px;
-      padding: 0 11px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
+      width: 100%; height: 40px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+      font-family: inherit; font-size: 14px; outline: none;
     }
     input:focus { border-color: var(--accent); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      z-index: 9999;
-      transform: translate(-50%, 12px);
-      opacity: 0;
-      pointer-events: none;
-      max-width: min(92vw, 440px);
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: var(--shadow);
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9999;
+      transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+      max-width: min(92vw, 440px); padding: 10px 14px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+      font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow);
       transition: opacity 0.18s ease, transform 0.2s ease;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -526,6 +382,20 @@
     </div>
   </div>
 
+  <!-- Modal xác nhận duyệt đơn -->
+  <div id="approveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <h2 id="approveModalTitle" class="modal-title">Xác nhận duyệt đơn nạp</h2>
+      <p class="modal-sub">Kiểm tra thông tin trước khi cộng số dư cho tài khoản.</p>
+      <div class="confirm-list" id="approveConfirmList"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelApproveBtn" class="btn">Hủy</button>
+        <button type="button" id="confirmApproveBtn" class="btn ok">Xác nhận duyệt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal thêm / sửa dòng -->
   <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <form id="editForm" class="modal-card">
       <h2 id="modalTitle" class="modal-title">Sửa dòng</h2>
@@ -544,12 +414,12 @@
   <script src="./Bot/dongbo.js"></script>
   <script>
     (function () {
-      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
       var COLS_MAP = {
         "TaiKhoan": ["A", "B", "C", "D", "E", "F", "G"],
         "Thanh toán": ["A", "B", "C", "D", "E", "F", "G", "H"],
         "Home": ["A", "B", "C"]
       };
+      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
 
       var activeView = "overview";
       var paymentFilter = "all";
@@ -558,6 +428,7 @@
       var editingRow = null;
       var isAdding = false;
       var busyKeys = {};
+      var pendingApproveRec = null;
 
       var sidebar = document.getElementById("sidebar");
       var backdrop = document.getElementById("backdrop");
@@ -569,6 +440,9 @@
       var editForm = document.getElementById("editForm");
       var modalFields = document.getElementById("modalFields");
       var modalTitle = document.getElementById("modalTitle");
+      var approveModal = document.getElementById("approveModal");
+      var approveConfirmList = document.getElementById("approveConfirmList");
+      var confirmApproveBtn = document.getElementById("confirmApproveBtn");
 
       function setDrawer(open) {
         sidebar.classList.toggle("open", Boolean(open));
@@ -584,14 +458,15 @@
         notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2600);
       }
 
+      function parseNum(v) {
+        var digits = String(v == null ? "" : v).replace(/[^\d-]/g, "");
+        var n = Number(digits);
+        return isFinite(n) ? n : 0;
+      }
       function formatVND(v) {
-        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+        var n = parseNum(v);
         if (!isFinite(n) || n === 0) return "0 đ";
         return n.toLocaleString("vi-VN") + " đ";
-      }
-      function parseNum(v) {
-        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
-        return isFinite(n) ? n : 0;
       }
       function isPaidStatus(v) {
         return /thành công|đã thanh toán|hoàn tất|done|paid/i.test(String(v || ""));
@@ -603,8 +478,19 @@
         else if (rowObj && rowObj.row != null) m.row = rowObj.row;
         return m;
       }
-      function rowKey(sheetName, rec) {
-        return sheetName + ":" + String((rec && (rec.A || rec.row)) || "");
+      function rowKey(sheetName, rec) { return sheetName + ":" + String((rec && (rec.A || rec.row)) || ""); }
+
+      async function runEditBatchOrFallback(edits, allData) {
+        var sheetApi = window.api && window.api.sheetApi;
+        if (!sheetApi) throw new Error("Thiếu window.api.sheetApi.");
+        if (typeof sheetApi.editBatch === "function") return sheetApi.editBatch(edits, allData);
+        if (typeof sheetApi.edit !== "function") throw new Error("Thiếu phương thức edit trên window.api.sheetApi.");
+        var lastRes = null;
+        for (var i = 0; i < edits.length; i++) {
+          var item = edits[i] || {};
+          lastRes = await sheetApi.edit(item.sheet, item.data || {}, item.edit_data || {}, i === edits.length - 1 ? Boolean(allData) : false);
+        }
+        return lastRes;
       }
 
       if (window.dongbo && typeof window.dongbo.enforceAuthOnProtectedPage === "function") {
@@ -619,34 +505,82 @@
       document.getElementById("adminEmail").textContent = sess.email || "-";
 
       function normalizeBundle(bundle) {
-        var norm = window.dataStore && typeof window.dataStore.normalizeBundle === "function"
-          ? window.dataStore.normalizeBundle(bundle)
-          : (bundle || {});
+        var norm = window.dataStore && typeof window.dataStore.normalizeBundle === "function" ? window.dataStore.normalizeBundle(bundle) : (bundle || {});
         return {
           taiKhoan: norm.taiKhoan || (bundle && (bundle.taiKhoan || bundle.TaiKhoan)) || [],
           thanhToan: norm.thanhToan || (bundle && (bundle.thanhToan || bundle["Thanh toán"])) || [],
           home: norm.home || (bundle && (bundle.home || bundle.Home)) || []
         };
       }
-
       function ingestResponse(res) {
         if (res && res.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
           window.dataStore.ingestResponseAllData(res.all_data, { broadcast: true });
         }
       }
 
+      function findAccountForPayment(rec) {
+        var email = String((rec && rec.C) || "").trim().toLowerCase();
+        return (bundleState.taiKhoan || []).find(function (u) {
+          return String((u && u.C) || "").trim().toLowerCase() === email;
+        }) || null;
+      }
+
+      function openApproveConfirm(rec) {
+        if (!rec) return;
+        if (isPaidStatus(rec.G)) return notify("Đơn này đã được duyệt trước đó.", true);
+        if (busyKeys[rowKey("Thanh toán", rec)]) return;
+
+        var acc = findAccountForPayment(rec);
+        if (!acc || (!acc.A && !acc.C && acc.row == null)) {
+          return notify("Không tìm thấy tài khoản " + (rec.C || "") + " để cộng số dư.", true);
+        }
+
+        var addAmount = parseNum(rec.E);
+        var curBal = parseNum(acc.G);
+        var nextBal = curBal + addAmount;
+        pendingApproveRec = rec;
+
+        approveConfirmList.innerHTML = [
+          ["Mã đơn", String(rec.A || "-"), ""],
+          ["Email", String(rec.C || "-"), ""],
+          ["Họ tên", String(rec.D || acc.E || "-"), ""],
+          ["Số tiền cộng", "+" + formatVND(addAmount), "ok"],
+          ["Số dư hiện tại", formatVND(curBal), ""],
+          ["Số dư sau duyệt", formatVND(nextBal), "ok"]
+        ].map(function (row) {
+          return '<div class="confirm-row"><span>' + row[0] + '</span><strong' + (row[2] ? ' class="' + row[2] + '"' : "") + ">" + row[1] + "</strong></div>";
+        }).join("");
+
+        approveModal.classList.add("open");
+      }
+
+      function closeApproveConfirm() {
+        approveModal.classList.remove("open");
+        pendingApproveRec = null;
+      }
+
+      document.getElementById("cancelApproveBtn").addEventListener("click", closeApproveConfirm);
+      approveModal.addEventListener("click", function (ev) {
+        if (ev.target === approveModal) closeApproveConfirm();
+      });
+
+      confirmApproveBtn.addEventListener("click", async function () {
+        if (!pendingApproveRec) return;
+        var rec = pendingApproveRec;
+        closeApproveConfirm();
+        await approvePayment(rec);
+      });
+
       function renderOverview() {
         var accounts = bundleState.taiKhoan || [];
         var payments = bundleState.thanhToan || [];
         var home = bundleState.home || [];
-
         var totalBal = accounts.reduce(function (sum, r) { return sum + parseNum(r && r.G); }, 0);
         var pending = payments.filter(function (r) { return !isPaidStatus(r && r.G); });
 
         document.getElementById("cntAccounts").textContent = accounts.length;
         document.getElementById("cntPayments").textContent = payments.length;
         document.getElementById("cntHome").textContent = home.length;
-
         document.getElementById("kpiAccounts").textContent = accounts.length;
         document.getElementById("kpiBalance").textContent = formatVND(totalBal);
         document.getElementById("kpiPending").textContent = pending.length;
@@ -658,9 +592,9 @@
           pendingRows.innerHTML = '<tr><td class="empty-cell" colspan="7">Không có đơn chờ duyệt.</td></tr>';
           return;
         }
-        pendingRows.innerHTML = pending.slice().reverse().map(function (r, idx) {
-          var key = rowKey("Thanh toán", r);
-          var locked = Boolean(busyKeys[key]);
+        var reversed = pending.slice().reverse();
+        pendingRows.innerHTML = reversed.map(function (r, idx) {
+          var locked = Boolean(busyKeys[rowKey("Thanh toán", r)]);
           return "<tr>" +
             '<td class="mono">' + (r.A || "") + "</td>" +
             "<td>" + (r.B || "") + "</td>" +
@@ -669,82 +603,61 @@
             "<td>" + formatVND(r.E || 0) + "</td>" +
             '<td class="mono">' + (r.F || "") + "</td>" +
             '<td><div class="row-actions">' +
-              '<button type="button" class="mini-btn ok" data-approve="' + idx + '"' + (locked ? " disabled" : "") + '>' + (locked ? "Đang duyệt..." : "Duyệt") + '</button>' +
-              '<button type="button" class="mini-btn del" data-del-pay="' + idx + '"' + (locked ? " disabled" : "") + '>Xóa</button>' +
+              '<button type="button" class="mini-btn ok" data-approve="' + idx + '"' + (locked ? " disabled" : "") + ">" + (locked ? "Đang duyệt..." : "Duyệt") + "</button>" +
             "</div></td></tr>";
         }).join("");
 
-        var reversed = pending.slice().reverse();
         Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-approve]"), function (btn) {
-          btn.addEventListener("click", function () { approvePayment(reversed[Number(btn.dataset.approve)]); });
-        });
-        Array.prototype.forEach.call(pendingRows.querySelectorAll("[data-del-pay]"), function (btn) {
-          btn.addEventListener("click", function () { deleteRow("Thanh toán", reversed[Number(btn.dataset.delPay)]); });
+          btn.addEventListener("click", function () { openApproveConfirm(reversed[Number(btn.dataset.approve)]); });
         });
       }
 
       function renderSheetTable() {
         var sheetName = activeView;
         var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
-        var rows = sheetName === "TaiKhoan" ? bundleState.taiKhoan
-          : sheetName === "Thanh toán" ? bundleState.thanhToan
-          : bundleState.home;
+        var rows = sheetName === "TaiKhoan" ? bundleState.taiKhoan : sheetName === "Thanh toán" ? bundleState.thanhToan : bundleState.home;
 
         if (sheetName === "Thanh toán" && paymentFilter !== "all") {
-          rows = rows.filter(function (r) {
-            var done = isPaidStatus(r && r.G);
-            return paymentFilter === "done" ? done : !done;
-          });
+          rows = rows.filter(function (r) { return paymentFilter === "done" ? isPaidStatus(r && r.G) : !isPaidStatus(r && r.G); });
         }
-
         var q = String(searchQuery || "").trim().toLowerCase();
         if (q) {
-          rows = rows.filter(function (r) {
-            return cols.some(function (c) { return String((r && r[c]) || "").toLowerCase().indexOf(q) !== -1; });
-          });
+          rows = rows.filter(function (r) { return cols.some(function (c) { return String((r && r[c]) || "").toLowerCase().indexOf(q) !== -1; }); });
         }
 
         document.getElementById("activeSheetLabel").textContent = sheetName;
         document.getElementById("rowCountLabel").textContent = rows.length + " dòng";
-        document.getElementById("thead").innerHTML =
-          "<tr><th>Row</th>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th>Thao tác</th></tr>";
+        document.getElementById("thead").innerHTML = "<tr><th>Row</th>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th>Thao tác</th></tr>";
 
         var tbody = document.getElementById("tbody");
         if (!rows.length) {
           tbody.innerHTML = '<tr><td class="empty-cell" colspan="' + (cols.length + 2) + '">Không có dữ liệu.</td></tr>';
           return;
         }
-
         tbody.innerHTML = rows.map(function (r, idx) {
           var rowNum = r.row != null ? r.row : (idx + 2);
-          var key = rowKey(sheetName, r);
-          var locked = Boolean(busyKeys[key]);
+          var locked = Boolean(busyKeys[rowKey(sheetName, r)]);
           var showApprove = sheetName === "Thanh toán" && !isPaidStatus(r.G);
           return "<tr>" +
             '<td class="mono">' + rowNum + "</td>" +
             cols.map(function (c) {
               var val = String((r && r[c]) || "");
               if (sheetName === "Thanh toán" && c === "G") {
-                var ok = isPaidStatus(val);
-                return '<td><span class="badge' + (ok ? " ok" : "") + '">' + (val || "Chờ thanh toán") + "</span></td>";
+                return '<td><span class="badge' + (isPaidStatus(val) ? " ok" : "") + '">' + (val || "Chờ thanh toán") + "</span></td>";
               }
               return '<td title="' + val.replace(/"/g, "&quot;") + '">' + val + "</td>";
             }).join("") +
             '<td><div class="row-actions">' +
-              (showApprove ? '<button type="button" class="mini-btn ok" data-app="' + idx + '"' + (locked ? " disabled" : "") + '>Duyệt</button>' : "") +
-              '<button type="button" class="mini-btn" data-edit="' + idx + '"' + (locked ? " disabled" : "") + '>Sửa</button>' +
-              '<button type="button" class="mini-btn del" data-del="' + idx + '"' + (locked ? " disabled" : "") + '>Xóa</button>' +
+              (showApprove ? '<button type="button" class="mini-btn ok" data-app="' + idx + '"' + (locked ? " disabled" : "") + ">" + (locked ? "Đang duyệt..." : "Duyệt") + "</button>" : "") +
+              '<button type="button" class="mini-btn" data-edit="' + idx + '"' + (locked ? " disabled" : "") + ">Sửa</button>" +
             "</div></td></tr>";
         }).join("");
 
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-app]"), function (btn) {
-          btn.addEventListener("click", function () { approvePayment(rows[Number(btn.dataset.app)]); });
+          btn.addEventListener("click", function () { openApproveConfirm(rows[Number(btn.dataset.app)]); });
         });
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-edit]"), function (btn) {
           btn.addEventListener("click", function () { openModal(sheetName, rows[Number(btn.dataset.edit)], false); });
-        });
-        Array.prototype.forEach.call(tbody.querySelectorAll("[data-del]"), function (btn) {
-          btn.addEventListener("click", function () { deleteRow(sheetName, rows[Number(btn.dataset.del)]); });
         });
       }
 
@@ -758,52 +671,27 @@
         renderOverview();
         if (!isOverview) renderSheetTable();
       }
-
-      function applyBundle(bundle) {
-        bundleState = normalizeBundle(bundle);
-        renderView();
-      }
+      function applyBundle(bundle) { bundleState = normalizeBundle(bundle); renderView(); }
 
       async function approvePayment(rec) {
         if (!rec) return;
-        if (isPaidStatus(rec.G)) {
-          return notify("Đơn này đã được duyệt trước đó.", true);
-        }
+        if (isPaidStatus(rec.G)) return notify("Đơn này đã được duyệt trước đó.", true);
         var key = rowKey("Thanh toán", rec);
         if (busyKeys[key]) return;
 
-        var email = String(rec.C || "").trim().toLowerCase();
-        var addAmount = parseNum(rec.E);
-        var acc = (bundleState.taiKhoan || []).find(function (u) {
-          return String((u && u.C) || "").trim().toLowerCase() === email;
-        });
-
+        var acc = findAccountForPayment(rec);
         if (!acc || (!acc.A && !acc.C && acc.row == null)) {
           return notify("Không tìm thấy tài khoản " + (rec.C || "") + " để cộng số dư.", true);
         }
 
-        var nextBalance = parseNum(acc.G) + addAmount;
-        var accMatch = buildMatch(acc, "C");
-        var payMatch = buildMatch(rec, null);
-
+        var addAmount = parseNum(rec.E);
         busyKeys[key] = true;
         renderView();
         try {
-          var res = await window.api.sheetApi.editBatch(
-            [
-              {
-                sheet: "TaiKhoan",
-                data: accMatch,
-                edit_data: { G: String(nextBalance) }
-              },
-              {
-                sheet: "Thanh toán",
-                data: payMatch,
-                edit_data: { G: "Thành công" }
-              }
-            ],
-            true
-          );
+          var res = await runEditBatchOrFallback([
+            { sheet: "TaiKhoan", data: buildMatch(acc, "C"), edit_data: { G: String(parseNum(acc.G) + addAmount) } },
+            { sheet: "Thanh toán", data: buildMatch(rec, null), edit_data: { G: "Thành công" } }
+          ], true);
           ingestResponse(res);
           notify("Đã duyệt đơn và cộng " + formatVND(addAmount));
           await refreshNow(true);
@@ -822,14 +710,11 @@
         var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
         modalFields.innerHTML = cols.map(function (c) {
           var val = isAdding ? "" : String((rowObj && rowObj[c]) || "");
-          return '<div class="field"><label for="col_' + c + '">Cột ' + c + '</label>' +
-            '<input id="col_' + c + '" name="' + c + '" value="' + val.replace(/"/g, "&quot;") + '" /></div>';
+          return '<div class="field"><label for="col_' + c + '">Cột ' + c + '</label><input id="col_' + c + '" name="' + c + '" value="' + val.replace(/"/g, "&quot;") + '" /></div>';
         }).join("");
         editModal.classList.add("open");
       }
-
       function closeModal() { editModal.classList.remove("open"); editingRow = null; isAdding = false; }
-
       addBtn.addEventListener("click", function () { openModal(activeView, null, true); });
       document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
       editModal.addEventListener("click", function (ev) { if (ev.target === editModal) closeModal(); });
@@ -839,20 +724,13 @@
         var sheetName = activeView;
         var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
         var payload = {};
-        cols.forEach(function (c) {
-          var el = document.getElementById("col_" + c);
-          payload[c] = el ? el.value : "";
-        });
+        cols.forEach(function (c) { var el = document.getElementById("col_" + c); payload[c] = el ? el.value : ""; });
         try {
-          var res;
-          if (isAdding) {
-            res = await window.api.sheetApi.add(sheetName, payload, true);
-            notify("Đã thêm dòng");
-          } else if (editingRow) {
-            res = await window.api.sheetApi.edit(sheetName, buildMatch(editingRow, "A"), payload, true);
-            notify("Đã lưu thay đổi");
-          }
+          var res = isAdding
+            ? await window.api.sheetApi.add(sheetName, payload, true)
+            : await window.api.sheetApi.edit(sheetName, buildMatch(editingRow, "A"), payload, true);
           ingestResponse(res);
+          notify(isAdding ? "Đã thêm dòng" : "Đã lưu thay đổi");
           closeModal();
           await refreshNow(true);
         } catch (err) {
@@ -860,32 +738,10 @@
         }
       });
 
-      async function deleteRow(sheetName, rowObj) {
-        if (!rowObj) return;
-        if (!confirm("Xóa dòng #" + (rowObj.row || "") + " trong " + sheetName + "?")) return;
-        var key = rowKey(sheetName, rowObj);
-        if (busyKeys[key]) return;
-        busyKeys[key] = true;
-        renderView();
-        try {
-          var res = await window.api.sheetApi.remove(sheetName, buildMatch(rowObj, "A"), true);
-          ingestResponse(res);
-          notify("Đã xóa dòng");
-          await refreshNow(true);
-        } catch (err) {
-          notify((err && err.message) || "Không thể xóa dòng", true);
-        } finally {
-          delete busyKeys[key];
-          renderView();
-        }
-      }
-
       async function refreshNow(force) {
         refreshBtn.classList.add("spinning");
         try {
-          var syncFn = force && window.dongbo && window.dongbo.forceSyncNow
-            ? window.dongbo.forceSyncNow
-            : (window.dongbo && window.dongbo.syncImmediate);
+          var syncFn = force && window.dongbo && window.dongbo.forceSyncNow ? window.dongbo.forceSyncNow : (window.dongbo && window.dongbo.syncImmediate);
           if (syncFn) {
             var b = await syncFn(SHEETS);
             if (b) applyBundle(b);
@@ -902,35 +758,28 @@
         var item = ev.target.closest(".nav-item");
         if (!item) return;
         activeView = item.dataset.view;
-        Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (el) {
-          el.classList.toggle("active", el === item);
-        });
+        Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (el) { el.classList.toggle("active", el === item); });
         setDrawer(false);
         renderView();
       });
-
       document.getElementById("paymentFilters").addEventListener("click", function (ev) {
         var chip = ev.target.closest(".chip");
         if (!chip) return;
         paymentFilter = chip.dataset.filter;
-        Array.prototype.forEach.call(document.querySelectorAll("#paymentFilters .chip"), function (el) {
-          el.classList.toggle("active", el === chip);
-        });
+        Array.prototype.forEach.call(document.querySelectorAll("#paymentFilters .chip"), function (el) { el.classList.toggle("active", el === chip); });
         renderSheetTable();
       });
-
-      searchInput.addEventListener("input", function () {
-        searchQuery = searchInput.value || "";
-        renderSheetTable();
-      });
+      searchInput.addEventListener("input", function () { searchQuery = searchInput.value || ""; renderSheetTable(); });
 
       var initCached = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
       if (initCached) applyBundle(initCached);
-      if (window.dataStore && typeof window.dataStore.subscribe === "function") {
-        window.dataStore.subscribe(applyBundle);
-      }
-      if (window.dongbo && typeof window.dongbo.start === "function") {
-        window.dongbo.start({ sheets: SHEETS, immediate: true });
+      if (window.dataStore && typeof window.dataStore.subscribe === "function") window.dataStore.subscribe(applyBundle);
+      if (window.dongbo && typeof window.dongbo.start === "function") window.dongbo.start({ sheets: SHEETS, immediate: true });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(function () {});
+        });
       }
     })();
   </script>
