@@ -24,10 +24,8 @@
       --ink: #e6edf7;
       --muted: #8a99b3;
       --line: #233047;
-      --line-soft: #1a2436;
       --accent: #3b82f6;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(59, 130, 246, 0.14);
       --ok: #22c55e;
       --danger: #ef4444;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
@@ -65,19 +63,6 @@
       justify-items: center;
       gap: 6px;
       text-align: center;
-    }
-
-    .auth-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
     }
 
     .auth-title { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
@@ -131,7 +116,6 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.14s ease, background-color 0.14s ease;
     }
     .submit-btn:hover { background: #2563eb; }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -171,7 +155,6 @@
 <body>
   <main class="auth-card">
     <div class="auth-head">
-      <div class="auth-mark">ID</div>
       <h1 class="auth-title">Đăng nhập</h1>
       <p class="auth-sub">Xác thực tài khoản</p>
     </div>
@@ -189,7 +172,7 @@
         <div class="input-wrap">
           <input id="passwordInput" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
           <button type="button" id="togglePassBtn" class="eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện hoặc ẩn mật khẩu">
-            <svg id="eyeIcon" viewBox="0 0 24 24">
+            <svg viewBox="0 0 24 24">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
