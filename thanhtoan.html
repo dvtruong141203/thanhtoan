@@ -29,7 +29,15 @@
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
     html, body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -39,9 +47,9 @@
       min-height: 100vh;
       min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
     }
 
-    /* Thanh trên đồng bộ home.html */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       min-height: 60px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
@@ -62,9 +70,7 @@
       font-size: 13.5px; font-weight: 600; line-height: 1.25; color: var(--ink);
       max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .topbar-bal {
-      font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ok); white-space: nowrap;
-    }
+    .topbar-bal { font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ok); white-space: nowrap; }
 
     .btn {
       height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
@@ -76,7 +82,6 @@
     .btn:hover { background: var(--hover); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-    .btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
     .btn.icon { width: 36px; padding: 0; flex-shrink: 0; }
     .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .btn.spinning svg { animation: spin 0.75s linear infinite; }
@@ -106,14 +111,11 @@
     .stat-pill span { font-size: 11px; color: var(--muted); }
     .stat-pill strong { font-size: 14px; font-weight: 600; }
 
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: start; }
-    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
-
     .card {
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
       padding: 16px; box-shadow: var(--shadow); display: grid; gap: 14px;
     }
-    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .preset-btn {
@@ -131,31 +133,9 @@
       width: 100%; height: 44px; padding: 0 12px; border-radius: 10px;
       border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
       font-family: inherit; font-size: 15px; outline: none;
+      -webkit-user-select: text; user-select: text;
     }
     input:focus { border-color: var(--accent); }
-
-    .qr-box {
-      border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
-      padding: 14px; display: grid; justify-items: center; gap: 10px; text-align: center;
-    }
-    .qr-frame {
-      width: 196px; height: 196px; border-radius: 10px; background: #ffffff;
-      padding: 8px; display: grid; place-items: center; overflow: hidden;
-    }
-    .qr-frame img { width: 100%; height: 100%; object-fit: contain; display: none; }
-    .qr-frame img.show { display: block; }
-    .qr-placeholder { font-size: 12px; color: #334155; font-weight: 600; }
-
-    .info-list { width: 100%; display: grid; gap: 6px; }
-    .info-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line-soft);
-      font-size: 12.5px;
-    }
-    .info-row span { color: var(--muted); }
-    .info-row strong { font-weight: 600; color: var(--ink); text-align: right; word-break: break-all; }
-
-    .copy-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -165,13 +145,47 @@
     }
     .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 11px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
-    th { background: var(--panel-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--warn-soft); color: var(--warn); }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
+    th { background: var(--panel-2); color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--warn-soft); color: var(--warn);
+    }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
-    .empty-cell { text-align: center; color: var(--muted); padding: 24px 12px; }
+
+    .detail-btn {
+      height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--accent); font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+    .detail-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .empty-cell { text-align: center; color: var(--muted); padding: 26px 12px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(2, 6, 23, 0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 18px; box-shadow: var(--shadow); display: grid; gap: 12px;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .detail-list { display: grid; gap: 7px; }
+    .detail-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line-soft);
+      font-size: 12.5px;
+    }
+    .detail-row span { color: var(--muted); }
+    .detail-row strong { color: var(--ink); font-weight: 600; text-align: right; word-break: break-all; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9999;
@@ -224,67 +238,35 @@
       </div>
     </section>
 
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-title">
-          <span>Tạo lệnh nạp tiền</span>
-          <span style="font-size:12px;color:var(--muted);font-weight:500;">VietQR · Timo</span>
+    <section class="card">
+      <div class="card-title">
+        <span>Tạo lệnh nạp tiền</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:500;">Ví điện tử</span>
+      </div>
+
+      <div class="presets" id="presets">
+        <button type="button" class="preset-btn" data-amt="20000">20.000</button>
+        <button type="button" class="preset-btn active" data-amt="50000">50.000</button>
+        <button type="button" class="preset-btn" data-amt="100000">100.000</button>
+        <button type="button" class="preset-btn" data-amt="200000">200.000</button>
+        <button type="button" class="preset-btn" data-amt="500000">500.000</button>
+        <button type="button" class="preset-btn" data-amt="1000000">1.000.000</button>
+      </div>
+
+      <form id="orderForm" style="display:grid;gap:12px;">
+        <div class="field">
+          <label for="amountInput">Số tiền nạp (VNĐ)</label>
+          <input id="amountInput" type="text" inputmode="numeric" value="50.000" required />
         </div>
-
-        <div class="presets" id="presets">
-          <button type="button" class="preset-btn" data-amt="20000">20.000</button>
-          <button type="button" class="preset-btn active" data-amt="50000">50.000</button>
-          <button type="button" class="preset-btn" data-amt="100000">100.000</button>
-          <button type="button" class="preset-btn" data-amt="200000">200.000</button>
-          <button type="button" class="preset-btn" data-amt="500000">500.000</button>
-          <button type="button" class="preset-btn" data-amt="1000000">1.000.000</button>
-        </div>
-
-        <form id="orderForm" style="display:grid;gap:12px;">
-          <div class="field">
-            <label for="amountInput">Số tiền nạp (VNĐ)</label>
-            <input id="amountInput" type="text" inputmode="numeric" value="50.000" required />
-          </div>
-          <button id="createOrderBtn" class="btn primary" type="submit" style="height:44px;font-size:13.5px;">
-            Tạo mã QR nạp tiền
-          </button>
-        </form>
-      </section>
-
-      <section class="card">
-        <div class="card-title">
-          <span>Quét QR chuyển khoản</span>
-          <span id="orderStatusTag" style="font-size:12px;color:var(--muted);font-weight:500;">Chưa tạo</span>
-        </div>
-
-        <div class="qr-box">
-          <div class="qr-frame">
-            <img id="qrImg" alt="VietQR" />
-            <div id="qrPlaceholder" class="qr-placeholder">Chọn số tiền và bấm Tạo mã QR</div>
-          </div>
-
-          <div class="info-list">
-            <div class="info-row"><span>Ngân hàng</span><strong>Timo (963388)</strong></div>
-            <div class="info-row"><span>STK</span><strong id="stkText">0342839952</strong></div>
-            <div class="info-row"><span>Chủ TK</span><strong>DINH VIET TRUONG</strong></div>
-            <div class="info-row"><span>Mã đơn</span><strong id="orderIdText">-</strong></div>
-            <div class="info-row"><span>Nội dung CK</span><strong id="memoText">-</strong></div>
-          </div>
-
-          <div class="copy-actions">
-            <button type="button" id="copyStkBtn" class="btn">Copy STK</button>
-            <button type="button" id="copyMemoBtn" class="btn">Copy nội dung</button>
-          </div>
-          <button type="button" id="checkPaidBtn" class="btn ok" style="width:100%;height:40px;" disabled>
-            Tôi đã chuyển khoản · Kiểm tra
-          </button>
-        </div>
-      </section>
-    </div>
+        <button id="createOrderBtn" class="btn primary" type="submit" style="height:44px;font-size:13.5px;">
+          Nạp tiền
+        </button>
+      </form>
+    </section>
 
     <section id="historyCard" class="card">
       <div class="filter-bar">
-        <div class="card-title"><span>Lịch sử nạp tiền</span></div>
+        <div class="card-title"><span>Lịch sử</span></div>
         <div class="chips" id="statusChips">
           <button type="button" class="chip active" data-status="all">Tất cả</button>
           <button type="button" class="chip" data-status="pending">Chờ thanh toán</button>
@@ -299,8 +281,8 @@
               <th>Mã đơn</th>
               <th>Thời gian</th>
               <th>Số tiền</th>
-              <th>Nội dung</th>
               <th>Trạng thái</th>
+              <th>Thời gian thanh toán</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -309,6 +291,17 @@
     </section>
   </main>
 
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card">
+      <h2 id="detailModalTitle" class="modal-title">Chi tiết đơn nạp</h2>
+      <div class="detail-list" id="detailList"></div>
+      <div class="modal-actions">
+        <a id="openQrLink" class="btn primary" href="./qr.html">Mở mã QR</a>
+        <button type="button" id="closeDetailBtn" class="btn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./Bot/api.js"></script>
@@ -316,20 +309,26 @@
   <script src="./Bot/dongbo.js"></script>
   <script>
     (function () {
-      var BANK_BIN = "963388";
-      var STK = "0342839952";
-      var ACCOUNT_NAME = "DINH VIET TRUONG";
-      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
+      document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      document.addEventListener("selectstart", function (e) {
+        if (e.target && e.target.tagName === "INPUT") return;
+        e.preventDefault();
+      });
+      document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
 
+      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
       var toastEl = document.getElementById("toast");
       var amountInput = document.getElementById("amountInput");
       var createOrderBtn = document.getElementById("createOrderBtn");
-      var checkPaidBtn = document.getElementById("checkPaidBtn");
       var refreshBtn = document.getElementById("refreshBtn");
+      var detailModal = document.getElementById("detailModal");
+      var detailList = document.getElementById("detailList");
+      var openQrLink = document.getElementById("openQrLink");
 
-      var currentOrder = null;
       var statusFilter = "all";
       var paymentsList = [];
+      var filteredRows = [];
 
       function notify(msg, isErr) {
         toastEl.textContent = String(msg || "");
@@ -380,35 +379,6 @@
         return yy + mm + dd + rnd;
       }
 
-      function buildQrUrl(amount, memo) {
-        var vietQrUrl = "https://img.vietqr.io/image/" + BANK_BIN + "-" + STK + "-compact2.png" +
-          "?amount=" + encodeURIComponent(String(amount)) +
-          "&addInfo=" + encodeURIComponent(memo) +
-          "&accountName=" + encodeURIComponent(ACCOUNT_NAME);
-        return "https://images.weserv.nl/?url=" + encodeURIComponent(vietQrUrl.replace(/^https?:\/\//, "")) + "&output=jpg";
-      }
-
-      function renderQr(order) {
-        var img = document.getElementById("qrImg");
-        var ph = document.getElementById("qrPlaceholder");
-        if (!order) {
-          img.classList.remove("show");
-          ph.style.display = "block";
-          document.getElementById("orderIdText").textContent = "-";
-          document.getElementById("memoText").textContent = "-";
-          document.getElementById("orderStatusTag").textContent = "Chưa tạo";
-          checkPaidBtn.disabled = true;
-          return;
-        }
-        img.src = buildQrUrl(order.amount, order.memo);
-        img.classList.add("show");
-        ph.style.display = "none";
-        document.getElementById("orderIdText").textContent = order.id;
-        document.getElementById("memoText").textContent = order.memo;
-        document.getElementById("orderStatusTag").textContent = order.status || "Chờ thanh toán";
-        checkPaidBtn.disabled = false;
-      }
-
       function navigateToQr(order) {
         var url = "./qr.html" +
           "?id=" + encodeURIComponent(order.id) +
@@ -424,33 +394,79 @@
         window.location.href = url;
       }
 
-      function renderHistory() {
-        var myEmail = String(sess.email || "").trim().toLowerCase();
-        var mine = (paymentsList || []).filter(function (r) {
-          return String((r && r.C) || "").trim().toLowerCase() === myEmail;
-        });
+      function openDetailModal(rec) {
+        if (!rec) return;
+        var orderId = String(rec.A || "").trim();
+        var amt = parseNum(rec.E);
+        var memo = String(rec.F || (orderId ? "NAP" + orderId : "")).trim();
+        var paidTime = String(rec.H || "").trim();
 
+        detailList.innerHTML = [
+          ["Mã đơn", orderId || "-"],
+          ["Thời gian", String(rec.B || "-")],
+          ["Số tiền", formatVND(amt)],
+          ["Trạng thái", String(rec.G || "Chờ thanh toán")],
+          ["Thời gian thanh toán", paidTime || "Chưa thanh toán"]
+        ].map(function (pair) {
+          return '<div class="detail-row"><span>' + pair[0] + "</span><strong>" + pair[1] + "</strong></div>";
+        }).join("");
+
+        openQrLink.href = "./qr.html" +
+          "?id=" + encodeURIComponent(orderId) +
+          "&orderId=" + encodeURIComponent(orderId) +
+          "&amount=" + encodeURIComponent(String(amt)) +
+          "&memo=" + encodeURIComponent(memo);
+
+        detailModal.classList.add("open");
+      }
+
+      function closeDetailModal() { detailModal.classList.remove("open"); }
+      document.getElementById("closeDetailBtn").addEventListener("click", closeDetailModal);
+      detailModal.addEventListener("click", function (ev) { if (ev.target === detailModal) closeDetailModal(); });
+
+      function belongsToCurrentAccount(rec) {
+        var myEmail = String((sess && sess.email) || "").trim().toLowerCase();
+        var myId = String((sess && sess.id) || "").trim();
+        var rowEmail = String((rec && rec.C) || "").trim().toLowerCase();
+        var rowId = String((rec && (rec.userId || rec.accountId)) || "").trim();
+        if (myEmail && rowEmail) return rowEmail === myEmail;
+        if (myId && rowId) return rowId === myId;
+        return false;
+      }
+
+      function renderHistory() {
+        var mine = (paymentsList || []).filter(belongsToCurrentAccount);
         var pending = mine.filter(function (r) { return !isPaidStatus(r && r.G); });
         var done = mine.filter(function (r) { return isPaidStatus(r && r.G); });
+
         document.getElementById("pendingCount").textContent = pending.length;
         document.getElementById("successCount").textContent = done.length;
 
-        var rows = statusFilter === "all" ? mine : statusFilter === "done" ? done : pending;
+        var rows = (statusFilter === "all" ? mine : statusFilter === "done" ? done : pending).slice().reverse();
+        filteredRows = rows;
+
         var tbody = document.getElementById("historyBody");
         if (!rows.length) {
           tbody.innerHTML = '<tr><td class="empty-cell" colspan="5">Chưa có giao dịch nào.</td></tr>';
           return;
         }
-        tbody.innerHTML = rows.slice().reverse().map(function (r) {
+
+        tbody.innerHTML = rows.map(function (r, idx) {
           var ok = isPaidStatus(r && r.G);
           return "<tr>" +
             "<td>" + (r.A || "") + "</td>" +
             "<td>" + (r.B || "") + "</td>" +
             "<td>" + formatVND(r.E || 0) + "</td>" +
-            "<td>" + (r.F || "") + "</td>" +
             '<td><span class="badge' + (ok ? " ok" : "") + '">' + (r.G || "Chờ thanh toán") + "</span></td>" +
+            '<td><button type="button" class="detail-btn" data-detail="' + idx + '">Xem chi tiết</button></td>' +
           "</tr>";
         }).join("");
+
+        Array.prototype.forEach.call(tbody.querySelectorAll("[data-detail]"), function (btn) {
+          btn.addEventListener("click", function () {
+            openDetailModal(filteredRows[Number(btn.dataset.detail)]);
+          });
+        });
       }
 
       function applyBundle(bundle) {
@@ -460,10 +476,17 @@
           : bundle;
         var accounts = norm.taiKhoan || bundle.taiKhoan || bundle.TaiKhoan || [];
         var me = accounts.find(function (u) {
-          return String((u && u.C) || "").trim().toLowerCase() === String(sess.email || "").trim().toLowerCase();
+          var rid = String((u && u.A) || "").trim();
+          var rem = String((u && u.C) || "").trim().toLowerCase();
+          return (sess.id && rid === String(sess.id).trim()) || (sess.email && rem === String(sess.email).trim().toLowerCase());
         });
         if (me) {
-          sess = Object.assign({}, sess, { soDu: parseNum(me.G), hoTen: me.E || sess.hoTen });
+          sess = Object.assign({}, sess, {
+            id: me.A || sess.id,
+            email: me.C || sess.email,
+            soDu: parseNum(me.G),
+            hoTen: me.E || sess.hoTen
+          });
           if (window.dataStore && typeof window.dataStore.setSession === "function") {
             window.dataStore.setSession(sess, false);
           }
@@ -471,15 +494,6 @@
         }
         paymentsList = norm.thanhToan || bundle.thanhToan || bundle["Thanh toán"] || [];
         renderHistory();
-
-        if (currentOrder) {
-          var matched = paymentsList.find(function (r) { return String((r && r.A) || "").trim() === currentOrder.id; });
-          if (matched && isPaidStatus(matched.G)) {
-            currentOrder.status = "Thành công";
-            document.getElementById("orderStatusTag").textContent = "Thành công";
-            notify("Đơn nạp " + currentOrder.id + " đã được duyệt!");
-          }
-        }
       }
 
       amountInput.addEventListener("input", function () {
@@ -525,31 +539,17 @@
 
           var createdId = String((res && (res.id || (res.data && res.data.A))) || orderId).trim();
           var createdMemo = "NAP" + createdId;
-          currentOrder = { id: createdId, amount: amt, memo: createdMemo, status: "Chờ thanh toán" };
-          try { localStorage.setItem("last_qr_order", JSON.stringify(currentOrder)); } catch (_) {}
+          var orderPayload = { id: createdId, amount: amt, memo: createdMemo, status: "Chờ thanh toán" };
+          try { localStorage.setItem("last_qr_order", JSON.stringify(orderPayload)); } catch (_) {}
 
-          renderQr(currentOrder);
           notify("Đã tạo đơn #" + createdId + ", đang mở mã QR...");
-          navigateToQr(currentOrder);
+          navigateToQr(orderPayload);
         } catch (err) {
           notify((err && err.message) || "Không thể tạo đơn nạp", true);
         } finally {
           createOrderBtn.disabled = false;
-          createOrderBtn.textContent = "Tạo mã QR nạp tiền";
+          createOrderBtn.textContent = "Nạp tiền";
         }
-      });
-
-      function copyText(val, label) {
-        if (!val || val === "-") return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).then(function () { notify("Đã copy " + label); });
-        } else {
-          notify(label + ": " + val);
-        }
-      }
-      document.getElementById("copyStkBtn").addEventListener("click", function () { copyText(STK, "STK"); });
-      document.getElementById("copyMemoBtn").addEventListener("click", function () {
-        copyText(currentOrder ? currentOrder.memo : "", "nội dung CK");
       });
 
       async function refreshNow(force) {
@@ -568,7 +568,6 @@
           refreshBtn.classList.remove("spinning");
         }
       }
-      checkPaidBtn.addEventListener("click", function () { refreshNow(true); });
       refreshBtn.addEventListener("click", function () { refreshNow(true); });
 
       document.getElementById("statusChips").addEventListener("click", function (ev) {
