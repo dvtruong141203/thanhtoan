@@ -100,25 +100,6 @@
       display: grid; gap: 14px;
     }
 
-    .wallet-hero {
-      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 52%),
-                  linear-gradient(145deg, #131c30 0%, #0e1420 100%);
-      border: 1px solid var(--line); border-radius: 16px; padding: 18px;
-      box-shadow: var(--shadow);
-      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    }
-    .wallet-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .wallet-bal { font-size: 28px; font-weight: 700; color: var(--ok); margin-top: 4px; letter-spacing: -0.02em; }
-    .wallet-mail { font-size: 12px; color: var(--muted); margin-top: 5px; }
-    .wallet-stats { display: flex; gap: 10px; flex-wrap: wrap; }
-    .stat-pill {
-      padding: 9px 13px; border-radius: 11px;
-      background: rgba(11, 15, 23, 0.62); border: 1px solid var(--line-soft);
-      display: grid; gap: 2px; min-width: 116px;
-    }
-    .stat-pill span { font-size: 11px; color: var(--muted); }
-    .stat-pill strong { font-size: 14.5px; font-weight: 700; }
-
     .card {
       background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
       padding: 16px; box-shadow: var(--shadow); display: grid; gap: 14px;
@@ -234,24 +215,6 @@
   </header>
 
   <main class="wrap">
-    <section class="wallet-hero">
-      <div>
-        <div class="wallet-label">Số dư ví hiện tại</div>
-        <div class="wallet-bal" id="walletBalance">0 đ</div>
-        <div class="wallet-mail" id="walletEmail">-</div>
-      </div>
-      <div class="wallet-stats">
-        <div class="stat-pill">
-          <span>Đơn chờ duyệt</span>
-          <strong id="pendingCount">0</strong>
-        </div>
-        <div class="stat-pill">
-          <span>Đã nạp thành công</span>
-          <strong id="successCount">0</strong>
-        </div>
-      </div>
-    </section>
-
     <section class="card">
       <div class="card-title">
         <span>Tạo lệnh nạp tiền</span>
@@ -379,8 +342,6 @@
         var bal = formatVND(cur.soDu || 0);
         document.getElementById("headerName").textContent = cur.hoTen || "Người dùng";
         document.getElementById("headerBalance").textContent = bal;
-        document.getElementById("walletBalance").textContent = bal;
-        document.getElementById("walletEmail").textContent = (cur.hoTen ? cur.hoTen + " · " : "") + (cur.email || "-");
         document.getElementById("accountFilterTag").textContent = cur.email || cur.id || "-";
       }
       renderWallet(sess);
@@ -395,11 +356,7 @@
       }
 
       function navigateToQr(order) {
-        var url = "./qr.html" +
-          "?id=" + encodeURIComponent(order.id) +
-          "&orderId=" + encodeURIComponent(order.id) +
-          "&amount=" + encodeURIComponent(String(order.amount)) +
-          "&memo=" + encodeURIComponent(order.memo);
+        var url = "./qr.html?id=" + encodeURIComponent(order.id);
         try {
           if (window.top && window.top !== window && window.top.location.origin === window.location.origin) {
             window.top.location.href = url;
@@ -426,12 +383,7 @@
           return '<div class="detail-row"><span>' + pair[0] + "</span><strong>" + pair[1] + "</strong></div>";
         }).join("");
 
-        openQrLink.href = "./qr.html" +
-          "?id=" + encodeURIComponent(orderId) +
-          "&orderId=" + encodeURIComponent(orderId) +
-          "&amount=" + encodeURIComponent(String(amt)) +
-          "&memo=" + encodeURIComponent(memo);
-
+        openQrLink.href = "./qr.html?id=" + encodeURIComponent(orderId);
         detailModal.classList.add("open");
       }
 
@@ -453,9 +405,6 @@
         var mine = (paymentsList || []).filter(belongsToCurrentAccount);
         var pending = mine.filter(function (r) { return !isPaidStatus(r && r.G); });
         var done = mine.filter(function (r) { return isPaidStatus(r && r.G); });
-
-        document.getElementById("pendingCount").textContent = pending.length;
-        document.getElementById("successCount").textContent = done.length;
 
         var rows = (statusFilter === "all" ? mine : statusFilter === "done" ? done : pending).slice().reverse();
         filteredRows = rows;
