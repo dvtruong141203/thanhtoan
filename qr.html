@@ -4,10 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mã QR thanh toán</title>
+
+  <link rel="manifest" href="./Bot/manifest.json" />
+  <link rel="icon" type="image/png" href="./Bot/icon-192.png" />
+  <link rel="apple-touch-icon" href="./Bot/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Đinh Trường" />
   <meta name="theme-color" content="#0b0f17" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b0f17;
@@ -23,6 +30,8 @@
       --accent-soft: rgba(59, 130, 246, 0.14);
       --ok: #22c55e;
       --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
       --danger: #ef4444;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
     }
@@ -39,6 +48,7 @@
 
     html, body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: normal;
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
@@ -49,12 +59,13 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      min-height: 56px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      min-height: 60px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
       background: var(--panel); border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
 
     .btn {
       height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
@@ -65,60 +76,70 @@
     }
     .btn:hover { background: var(--hover); }
     .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-    .btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
     .btn.icon { width: 36px; padding: 0; flex-shrink: 0; }
     .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn.spinning svg { animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .wrap {
-      max-width: 480px; margin: 0 auto;
-      padding: 18px 14px calc(86px + env(safe-area-inset-bottom));
+      max-width: 500px; margin: 0 auto;
+      padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
       display: grid; gap: 14px;
     }
 
     .qr-card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
-      padding: 18px; box-shadow: var(--shadow); display: grid; gap: 14px;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 52%),
+                  var(--panel);
+      border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px; box-shadow: var(--shadow); display: grid; gap: 15px;
     }
 
-    .qr-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .qr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .order-pill {
+      display: grid; gap: 2px;
     }
-    .bank-tag {
-      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
+    .order-pill span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .order-pill strong { font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--warn-soft); color: var(--warn);
+      white-space: nowrap;
     }
-    .amount-box { text-align: right; }
-    .amount-label { font-size: 11px; color: var(--muted); }
-    .amount-val {
-      font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
-      font-size: 18px; font-weight: 700; color: var(--ok);
-    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
 
     .qr-stage {
-      background: #ffffff; border-radius: 14px; padding: 14px;
-      display: grid; place-items: center; min-height: 256px; position: relative;
+      background: #ffffff; border-radius: 16px; padding: 16px;
+      display: grid; place-items: center; min-height: 264px; position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .qr-stage img {
-      width: 228px; height: 228px; object-fit: contain; display: none; border-radius: 8px;
-    }
+    .qr-stage img { width: 232px; height: 232px; object-fit: contain; display: none; border-radius: 8px; }
     .qr-stage img.show { display: block; }
     .qr-hint { font-size: 12.5px; color: #334155; font-weight: 600; text-align: center; }
 
-    .meta-list { display: grid; gap: 7px; }
+    .meta-list { display: grid; gap: 8px; }
     .meta-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
-      font-size: 12.5px;
+      padding: 10px 12px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line-soft);
     }
-    .meta-row span { color: var(--muted); }
-    .meta-row strong {
-      font-family: "JetBrains Mono", monospace; color: var(--ink);
-      text-align: right; word-break: break-all;
+    .meta-info { display: grid; gap: 2px; min-width: 0; flex: 1; }
+    .meta-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .meta-val {
+      font-size: 13.5px; font-weight: 600; color: var(--ink);
+      word-break: break-all;
     }
+    .meta-val.ok { color: var(--ok); font-weight: 700; }
 
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .actions .full { grid-column: 1 / -1; }
+    .copy-btn {
+      height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--accent); font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .copy-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .copy-btn.copied { border-color: rgba(34, 197, 94, 0.4); background: var(--ok-soft); color: var(--ok); }
+
+    .download-btn { width: 100%; height: 44px; font-size: 13.5px; }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9999;
@@ -141,41 +162,80 @@
       </a>
       <h1 class="topbar-title">Mã QR thanh toán</h1>
     </div>
-    <a class="btn" href="./home.html">Trang chủ</a>
+    <div class="topbar-right">
+      <button id="refreshBtn" class="btn icon" type="button" title="Đồng bộ" aria-label="Đồng bộ">
+        <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      </button>
+      <a class="btn" href="./home.html">Trang chủ</a>
+    </div>
   </header>
 
   <main class="wrap">
     <section class="qr-card">
       <div class="qr-head">
-        <span class="bank-tag">TIMO · 963388</span>
-        <div class="amount-box">
-          <div class="amount-label">Số tiền</div>
-          <div class="amount-val" id="amountText">0 đ</div>
+        <div class="order-pill">
+          <span>Mã đơn</span>
+          <strong id="orderText">-</strong>
         </div>
+        <span class="badge" id="statusBadge">Đang tải</span>
       </div>
 
       <div class="qr-stage">
         <img id="qrImg" alt="VietQR" crossorigin="anonymous" />
-        <div id="qrHint" class="qr-hint">Đang tạo mã QR...</div>
+        <div id="qrHint" class="qr-hint">Đang lấy thông tin đơn...</div>
       </div>
 
       <div class="meta-list">
-        <div class="meta-row"><span>Số tài khoản</span><strong id="stkText">0342839952</strong></div>
-        <div class="meta-row"><span>Chủ tài khoản</span><strong>DINH VIET TRUONG</strong></div>
-        <div class="meta-row"><span>Mã đơn</span><strong id="orderText">-</strong></div>
-        <div class="meta-row"><span>Nội dung CK</span><strong id="memoText">-</strong></div>
+        <div class="meta-row">
+          <div class="meta-info">
+            <span class="meta-label">Ngân hàng</span>
+            <span class="meta-val" id="bankText">Timo (963388)</span>
+          </div>
+          <button type="button" class="copy-btn" data-copy="bank">Sao chép</button>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-info">
+            <span class="meta-label">Số tài khoản</span>
+            <span class="meta-val" id="stkText">0342839952</span>
+          </div>
+          <button type="button" class="copy-btn" data-copy="stk">Sao chép</button>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-info">
+            <span class="meta-label">Chủ tài khoản</span>
+            <span class="meta-val" id="holderText">DINH VIET TRUONG</span>
+          </div>
+          <button type="button" class="copy-btn" data-copy="holder">Sao chép</button>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-info">
+            <span class="meta-label">Số tiền</span>
+            <span class="meta-val ok" id="amountText">0 đ</span>
+          </div>
+          <button type="button" class="copy-btn" data-copy="amount">Sao chép</button>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-info">
+            <span class="meta-label">Nội dung</span>
+            <span class="meta-val" id="memoText">-</span>
+          </div>
+          <button type="button" class="copy-btn" data-copy="memo">Sao chép</button>
+        </div>
       </div>
 
-      <div class="actions">
-        <button type="button" id="copyStkBtn" class="btn">Copy STK</button>
-        <button type="button" id="copyMemoBtn" class="btn">Copy nội dung</button>
-        <button type="button" id="downloadBtn" class="btn primary full">Lưu ảnh QR (JPG)</button>
-      </div>
+      <button type="button" id="downloadBtn" class="btn primary download-btn">Lưu ảnh QR (JPG)</button>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="./Bot/api.js"></script>
+  <script src="./Bot/data.js"></script>
+  <script src="./Bot/dongbo.js"></script>
   <script>
     (function () {
       document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
@@ -184,12 +244,19 @@
       document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
 
       var BANK_BIN = "963388";
+      var BANK_NAME = "Timo (963388)";
       var STK = "0342839952";
       var ACCOUNT_NAME = "DINH VIET TRUONG";
 
       var toastEl = document.getElementById("toast");
       var qrImg = document.getElementById("qrImg");
       var qrHint = document.getElementById("qrHint");
+      var refreshBtn = document.getElementById("refreshBtn");
+
+      var params = new URLSearchParams(window.location.search || "");
+      var orderId = String(params.get("id") || "").trim();
+      var currentOrder = { id: orderId, amount: 0, memo: "", status: "Đang tải" };
+      var lastRenderedQrKey = "";
 
       function notify(msg, isErr) {
         toastEl.textContent = String(msg || "");
@@ -199,7 +266,8 @@
       }
 
       function parseNum(v) {
-        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+        var digits = String(v == null ? "" : v).replace(/[^\d]/g, "");
+        var n = Number(digits);
         return isFinite(n) ? n : 0;
       }
       function formatVND(v) {
@@ -207,51 +275,174 @@
         if (!isFinite(n) || n === 0) return "0 đ";
         return n.toLocaleString("vi-VN") + " đ";
       }
+      function isPaidStatus(v) {
+        return /thành công|đã thanh toán|hoàn tất|done|paid/i.test(String(v || ""));
+      }
 
-      var params = new URLSearchParams(window.location.search || "");
-      var lastOrder = null;
-      try {
-        lastOrder = JSON.parse(localStorage.getItem("last_qr_order") || "null");
-      } catch (_) {}
+      function readLocalOrder(id) {
+        if (!id) return null;
+        try {
+          var last = JSON.parse(localStorage.getItem("last_qr_order") || "null");
+          if (last && String(last.id || "").trim() === id) return last;
+        } catch (_) {}
+        return null;
+      }
 
-      var amount = parseNum(params.get("amount") || (lastOrder && lastOrder.amount) || 0);
-      var orderId = String(params.get("orderId") || (lastOrder && lastOrder.id) || "").trim();
-      var memo = String(params.get("memo") || (lastOrder && lastOrder.memo) || (orderId ? "NAP" + orderId : "NAPTIEN")).trim();
+      function extractPayments(source) {
+        if (!source) return [];
+        if (Array.isArray(source)) return source;
+        if (Array.isArray(source.data)) return source.data;
+        var bundle = source.all_data || source;
+        if (window.dataStore && typeof window.dataStore.normalizeBundle === "function") {
+          var norm = window.dataStore.normalizeBundle(bundle);
+          if (Array.isArray(norm.thanhToan)) return norm.thanhToan;
+        }
+        return bundle.thanhToan || bundle["Thanh toán"] || bundle.thanh_toan || [];
+      }
 
-      document.getElementById("amountText").textContent = formatVND(amount);
-      document.getElementById("orderText").textContent = orderId || "-";
-      document.getElementById("memoText").textContent = memo || "-";
+      function renderOrder(order) {
+        var id = String((order && order.id) || "").trim();
+        var amount = parseNum(order && order.amount);
+        var memo = String((order && order.memo) || (id ? "NAP" + id : "")).trim();
+        var status = String((order && order.status) || (id ? "Chờ thanh toán" : "Thiếu mã đơn")).trim();
 
-      var vietQrUrl = "https://img.vietqr.io/image/" + BANK_BIN + "-" + STK + "-compact2.png" +
-        "?amount=" + encodeURIComponent(String(amount)) +
-        "&addInfo=" + encodeURIComponent(memo) +
-        "&accountName=" + encodeURIComponent(ACCOUNT_NAME);
-      var jpgQrUrl = "https://images.weserv.nl/?url=" + encodeURIComponent(vietQrUrl.replace(/^https?:\/\//, "")) + "&output=jpg";
+        document.getElementById("orderText").textContent = id || "-";
+        document.getElementById("amountText").textContent = formatVND(amount);
+        document.getElementById("memoText").textContent = memo || "-";
 
-      qrImg.onload = function () {
-        qrImg.classList.add("show");
-        qrHint.style.display = "none";
-      };
-      qrImg.onerror = function () {
-        qrHint.textContent = "Không tải được ảnh QR. Vui lòng chuyển khoản thủ công.";
-      };
-      qrImg.src = jpgQrUrl;
+        var badge = document.getElementById("statusBadge");
+        badge.textContent = status;
+        badge.className = "badge" + (isPaidStatus(status) ? " ok" : "");
 
-      function copyText(val, label) {
-        if (!val || val === "-") return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).then(function () { notify("Đã copy " + label); });
-        } else {
-          notify(label + ": " + val);
+        if (!id) {
+          qrImg.classList.remove("show");
+          qrHint.style.display = "block";
+          qrHint.textContent = "Không có mã đơn (?id=).";
+          return;
+        }
+
+        var qrKey = amount + "|" + memo;
+        if (qrKey !== lastRenderedQrKey) {
+          lastRenderedQrKey = qrKey;
+          var vietQrUrl = "https://img.vietqr.io/image/" + BANK_BIN + "-" + STK + "-compact2.png" +
+            "?amount=" + encodeURIComponent(String(amount)) +
+            "&addInfo=" + encodeURIComponent(memo || ("NAP" + id)) +
+            "&accountName=" + encodeURIComponent(ACCOUNT_NAME);
+          var jpgQrUrl = "https://images.weserv.nl/?url=" + encodeURIComponent(vietQrUrl.replace(/^https?:\/\//, "")) + "&output=jpg";
+
+          qrImg.dataset.downloadUrl = jpgQrUrl;
+          qrImg.onload = function () { qrImg.classList.add("show"); qrHint.style.display = "none"; };
+          qrImg.onerror = function () { qrHint.textContent = "Không tải được ảnh QR. Vui lòng chuyển khoản thủ công."; };
+          qrImg.src = jpgQrUrl;
         }
       }
 
-      document.getElementById("copyStkBtn").addEventListener("click", function () { copyText(STK, "STK"); });
-      document.getElementById("copyMemoBtn").addEventListener("click", function () { copyText(memo, "nội dung CK"); });
+      function applyPaymentsList(list) {
+        if (!orderId || !Array.isArray(list) || !list.length) return false;
+        var rec = list.find(function (r) { return String((r && r.A) || "").trim() === orderId; });
+        if (!rec) return false;
+
+        currentOrder = {
+          id: orderId,
+          amount: parseNum(rec.E),
+          memo: String(rec.F || ("NAP" + orderId)).trim(),
+          status: String(rec.G || "Chờ thanh toán").trim()
+        };
+        try { localStorage.setItem("last_qr_order", JSON.stringify(currentOrder)); } catch (_) {}
+        renderOrder(currentOrder);
+        return true;
+      }
+
+      var cachedOrder = readLocalOrder(orderId);
+      if (cachedOrder) {
+        currentOrder = Object.assign({ id: orderId, amount: 0, memo: "", status: "Chờ thanh toán" }, cachedOrder);
+      }
+      renderOrder(currentOrder);
+
+      var cachedBundle = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
+      if (cachedBundle) applyPaymentsList(extractPayments(cachedBundle));
+
+      if (window.dataStore && typeof window.dataStore.subscribe === "function") {
+        window.dataStore.subscribe(function (b) { applyPaymentsList(extractPayments(b)); });
+      }
+
+      async function fetchOrderFromApi(showErr) {
+        if (!orderId) return;
+        refreshBtn.classList.add("spinning");
+        try {
+          if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
+            var res = await window.api.sheetApi.get("Thanh toán", false);
+            if (res && res.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
+              window.dataStore.ingestResponseAllData(res.all_data, { broadcast: true });
+            }
+            var found = applyPaymentsList(extractPayments(res));
+            if (!found && showErr) notify("Không tìm thấy đơn #" + orderId, true);
+          }
+        } catch (err) {
+          if (showErr) notify((err && err.message) || "Không thể tải thông tin đơn", true);
+        } finally {
+          refreshBtn.classList.remove("spinning");
+        }
+      }
+
+      refreshBtn.addEventListener("click", function () { fetchOrderFromApi(true); });
+      fetchOrderFromApi(false);
+
+      function getCopyValue(key) {
+        if (key === "bank") return { val: BANK_NAME, label: "Ngân hàng" };
+        if (key === "stk") return { val: STK, label: "Số tài khoản" };
+        if (key === "holder") return { val: ACCOUNT_NAME, label: "Chủ tài khoản" };
+        if (key === "amount") return { val: String(parseNum(currentOrder.amount)), label: "Số tiền" };
+        if (key === "memo") return { val: String(currentOrder.memo || (orderId ? "NAP" + orderId : "")).trim(), label: "Nội dung" };
+        return { val: "", label: "" };
+      }
+
+      function writeClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = document.execCommand("copy");
+            ta.remove();
+            ok ? resolve() : reject(new Error("copy failed"));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-btn"), function (btn) {
+        btn.addEventListener("click", function () {
+          var item = getCopyValue(btn.dataset.copy);
+          if (!item.val || item.val === "-") return notify("Chưa có " + item.label.toLowerCase(), true);
+          writeClipboard(item.val).then(function () {
+            btn.textContent = "Đã chép";
+            btn.classList.add("copied");
+            notify("Đã sao chép " + item.label);
+            clearTimeout(btn._t);
+            btn._t = setTimeout(function () {
+              btn.textContent = "Sao chép";
+              btn.classList.remove("copied");
+            }, 1500);
+          }, function () {
+            notify(item.label + ": " + item.val);
+          });
+        });
+      });
 
       document.getElementById("downloadBtn").addEventListener("click", function () {
+        var url = qrImg.dataset.downloadUrl || qrImg.src;
+        if (!url) return;
         var a = document.createElement("a");
-        a.href = jpgQrUrl;
+        a.href = url;
         a.download = "vietqr-" + (orderId || "nap-tien") + ".jpg";
         a.target = "_blank";
         a.rel = "noopener";
@@ -260,6 +451,12 @@
         a.remove();
         notify("Đang tải ảnh QR...");
       });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./Bot/sw.js", { scope: "./" }).catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
