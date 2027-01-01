@@ -1,590 +1,266 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Thanh toán QR</title>
-    <link rel="manifest" href="./Bot/manifest.json">
-    <link rel="icon" type="image/png" href="./Bot/icon-192.png">
-    <link rel="apple-touch-icon" href="./Bot/icon-192.png">
-    <meta name="theme-color" content="#070a12">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        :root,
-        [data-theme="dark"] {
-            --bg: #070a12;
-            --surface: #0e1424;
-            --surface-2: #161f36;
-            --surface-glass: rgba(14, 20, 36, 0.95);
-            --ink: #f6f8fc;
-            --muted: #8c97b3;
-            --line: rgba(148, 163, 184, 0.16);
-            --line-hi: rgba(56, 189, 248, 0.62);
-            --glow-a: rgba(56, 189, 248, 0.18);
-            --glow-b: rgba(168, 85, 247, 0.18);
-            --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 52%, #d946ef 100%);
-            --btn-ink: #060911;
-            --ok: #34d399;
-            --warn: #fbbf24;
-            --err: #fb7185;
-            --shadow: 0 28px 68px rgba(0, 0, 0, 0.58);
-        }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mã QR thanh toán</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111724;
+      --panel-2: #161f30;
+      --hover: #1c273b;
+      --ink: #e6edf7;
+      --muted: #8a99b3;
+      --line: #233047;
+      --line-soft: #1a2436;
+      --accent: #3b82f6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
 
-        [data-theme="light"] {
-            --bg: #f4f7fb;
-            --surface: #ffffff;
-            --surface-2: #edf2f8;
-            --surface-glass: rgba(255, 255, 255, 0.96);
-            --ink: #0f172a;
-            --muted: #596784;
-            --line: rgba(15, 23, 42, 0.12);
-            --line-hi: rgba(37, 99, 235, 0.52);
-            --glow-a: rgba(56, 189, 248, 0.16);
-            --glow-b: rgba(168, 85, 247, 0.13);
-            --accent-grad: linear-gradient(135deg, #0284c7 0%, #4f46e5 52%, #c026d3 100%);
-            --btn-ink: #ffffff;
-            --ok: #0f766e;
-            --warn: #b45309;
-            --err: #be123c;
-            --shadow: 0 22px 54px rgba(15, 23, 42, 0.09);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
 
-        html, body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            background-image:
-                radial-gradient(ellipse 72% 48% at 12% 8%, var(--glow-a), transparent 72%),
-                radial-gradient(ellipse 68% 52% at 90% 92%, var(--glow-b), transparent 72%);
-            background-repeat: no-repeat;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 22px 14px 82px;
-            padding: calc(22px + env(safe-area-inset-top)) 14px calc(82px + env(safe-area-inset-bottom));
-            -webkit-font-smoothing: antialiased;
-        }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      min-height: 56px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: var(--panel); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 
-        .frame {
-            width: 100%;
-            max-width: 456px;
-            border-radius: 26px;
-            padding: 1px;
-            background-image: linear-gradient(140deg, rgba(56, 189, 248, 0.42), var(--line) 50%, rgba(217, 70, 239, 0.42));
-            box-shadow: var(--shadow);
-        }
+    .btn {
+      height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); text-decoration: none;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; white-space: nowrap; transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
+    .btn.icon { width: 36px; padding: 0; flex-shrink: 0; }
+    .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-        .card {
-            width: 100%;
-            padding: 24px 22px 22px;
-            border-radius: 25px;
-            background-color: var(--surface-glass);
-            -webkit-backdrop-filter: blur(22px);
-            backdrop-filter: blur(22px);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+    .wrap {
+      max-width: 480px; margin: 0 auto;
+      padding: 18px 14px calc(86px + env(safe-area-inset-bottom));
+      display: grid; gap: 14px;
+    }
 
-        .top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
+    .qr-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow); display: grid; gap: 14px;
+    }
 
-        .brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            height: 32px;
-            padding: 0 12px;
-            border-radius: 999px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
+    .qr-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bank-tag {
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .amount-box { text-align: right; }
+    .amount-label { font-size: 11px; color: var(--muted); }
+    .amount-val {
+      font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
+      font-size: 18px; font-weight: 700; color: var(--ok);
+    }
 
-        .brand-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background-image: var(--accent-grad);
-        }
+    .qr-stage {
+      background: #ffffff; border-radius: 14px; padding: 14px;
+      display: grid; place-items: center; min-height: 256px; position: relative;
+    }
+    .qr-stage img {
+      width: 228px; height: 228px; object-fit: contain; display: none; border-radius: 8px;
+    }
+    .qr-stage img.show { display: block; }
+    .qr-hint { font-size: 12.5px; color: #334155; font-weight: 600; text-align: center; }
 
-        .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .meta-list { display: grid; gap: 7px; }
+    .meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
+      font-size: 12.5px;
+    }
+    .meta-row span { color: var(--muted); }
+    .meta-row strong {
+      font-family: "JetBrains Mono", monospace; color: var(--ink);
+      text-align: right; word-break: break-all;
+    }
 
-        .btn-mini {
-            height: 32px;
-            padding: 0 11px;
-            border-radius: 999px;
-            border: 1px solid var(--line);
-            background-color: var(--surface-2);
-            color: var(--ink);
-            text-decoration: none;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .btn-mini:hover { border-color: var(--line-hi); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .actions .full { grid-column: 1 / -1; }
 
-        .head-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .head-row h1 {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            line-height: 1.2;
-        }
-
-        .status-chip {
-            height: 28px;
-            padding: 0 11px;
-            border-radius: 999px;
-            border: 1px solid rgba(251, 191, 36, 0.36);
-            background-color: rgba(251, 191, 36, 0.12);
-            color: var(--warn);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .status-chip.done {
-            border-color: rgba(52, 211, 153, 0.4);
-            background-color: rgba(52, 211, 153, 0.12);
-            color: var(--ok);
-        }
-
-        .qr-stage {
-            padding: 16px;
-            border-radius: 18px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .qr-frame {
-            width: 224px;
-            height: 224px;
-            padding: 10px;
-            border-radius: 16px;
-            background-color: #ffffff;
-            border: 1px solid var(--line);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .qr-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 8px;
-        }
-
-        .amount-banner {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--ok);
-            letter-spacing: -0.02em;
-        }
-
-        .info-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding: 13px 14px;
-            border-radius: 16px;
-            background-color: var(--surface);
-            border: 1px solid var(--line);
-        }
-
-        .info-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 12.5px;
-        }
-        .info-row span { color: var(--muted); flex-shrink: 0; }
-        .info-val-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-        }
-        .info-row strong {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 12.5px;
-            text-align: right;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .copy-btn {
-            height: 26px;
-            padding: 0 9px;
-            border-radius: 8px;
-            border: 1px solid var(--line);
-            background-color: var(--surface-2);
-            color: var(--ink);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .copy-btn:hover { border-color: var(--line-hi); }
-
-        .actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            height: 46px;
-            border: 0;
-            border-radius: 13px;
-            background-image: var(--accent-grad);
-            color: var(--btn-ink);
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .btn-primary:hover { filter: brightness(1.06); }
-        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-ghost {
-            height: 46px;
-            border-radius: 13px;
-            border: 1px solid var(--line);
-            background-color: var(--surface-2);
-            color: var(--ink);
-            text-decoration: none;
-            font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .btn-ghost:hover { border-color: var(--line-hi); }
-
-        .toast-msg {
-            position: fixed;
-            left: 50%;
-            bottom: 20px;
-            bottom: calc(20px + env(safe-area-inset-bottom));
-            z-index: 10100;
-            width: calc(100% - 32px);
-            max-width: 420px;
-            padding: 11px 14px;
-            border-radius: 13px;
-            border: 1px solid rgba(251, 113, 133, 0.42);
-            background-color: var(--surface-glass);
-            box-shadow: var(--shadow);
-            color: var(--err);
-            font-size: 13px;
-            font-weight: 600;
-            display: none;
-            align-items: center;
-            gap: 10px;
-            transform: translateX(-50%) translateY(12px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.2s ease;
-        }
-        .toast-msg.show { display: flex; opacity: 1; transform: translateX(-50%) translateY(0); }
-        .toast-msg.ok { border-color: rgba(52, 211, 153, 0.42); color: var(--ok); }
-        .toast-msg.info { border-color: var(--line-hi); color: var(--ink); }
-    </style>
+    .toast {
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 9999;
+      transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+      max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+      font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.err { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .toast.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+  </style>
 </head>
 <body>
-    <div class="frame">
-        <main class="card">
-            <div class="top-row">
-                <span class="brand-pill"><span class="brand-dot"></span>PRISM STUDIO</span>
-                <div class="top-actions">
-                    <a href="./thanhtoan.html" class="btn-mini">← Nạp tiền</a>
-                    <button type="button" id="themeBtn" class="btn-mini">Sáng</button>
-                </div>
-            </div>
-
-            <div class="head-row">
-                <h1>Quét mã QR</h1>
-                <span id="orderStatusChip" class="status-chip">Chờ duyệt</span>
-            </div>
-
-            <div class="qr-stage">
-                <div class="qr-frame">
-                    <img id="qrImage" src="" alt="Mã QR VietQR">
-                </div>
-                <div id="amountBanner" class="amount-banner">0 đ</div>
-            </div>
-
-            <div class="info-list">
-                <div class="info-row">
-                    <span>Ngân hàng</span>
-                    <strong id="bankName">TIMO</strong>
-                </div>
-                <div class="info-row">
-                    <span>Chủ tài khoản</span>
-                    <strong id="accountName">DINH VIET TRUONG</strong>
-                </div>
-                <div class="info-row">
-                    <span>Số tài khoản</span>
-                    <div class="info-val-wrap">
-                        <strong id="accountNo">963388</strong>
-                        <button type="button" class="copy-btn" data-copy="accountNo">Chép</button>
-                    </div>
-                </div>
-                <div class="info-row">
-                    <span>Nội dung CK</span>
-                    <div class="info-val-wrap">
-                        <strong id="orderCode">-</strong>
-                        <button type="button" class="copy-btn" data-copy="orderCode">Chép</button>
-                    </div>
-                </div>
-                <div class="info-row">
-                    <span>Mã đơn</span>
-                    <strong id="orderId">-</strong>
-                </div>
-                <div class="info-row">
-                    <span>Thời gian</span>
-                    <strong id="orderTime">-</strong>
-                </div>
-            </div>
-
-            <div class="actions">
-                <button type="button" id="checkStatusBtn" class="btn-primary">Kiểm tra duyệt</button>
-                <a href="./home.html" class="btn-ghost">Về trang chủ</a>
-            </div>
-        </main>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn icon" href="./thanhtoan.html" title="Quay lại" aria-label="Quay lại">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <h1 class="topbar-title">Mã QR thanh toán</h1>
     </div>
+    <a class="btn" href="./home.html">Trang chủ</a>
+  </header>
 
-    <div id="statusMsg" class="toast-msg" role="alert" aria-live="polite"></div>
+  <main class="wrap">
+    <section class="qr-card">
+      <div class="qr-head">
+        <span class="bank-tag">TIMO · 963388</span>
+        <div class="amount-box">
+          <div class="amount-label">Số tiền</div>
+          <div class="amount-val" id="amountText">0 đ</div>
+        </div>
+      </div>
 
-    <script src="./Bot/thanhtoan.js"></script>
-    <script src="./Bot/dongbo.js"></script>
-    <script>
-        var THEME_KEY = "ui_theme";
-        var SESSION_KEY = (window.dongbo && window.dongbo.sessionKey) || "user_session";
-        var ORDER_KEYS = ["pending_qr_order", "selected_payment_order"];
-        var DEFAULT_BANK = "TIMO";
-        var DEFAULT_ACC = "963388";
-        var DEFAULT_NAME = "DINH VIET TRUONG";
+      <div class="qr-stage">
+        <img id="qrImg" alt="VietQR" crossorigin="anonymous" />
+        <div id="qrHint" class="qr-hint">Đang tạo mã QR...</div>
+      </div>
 
-        var themeBtn = document.getElementById("themeBtn");
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
+      <div class="meta-list">
+        <div class="meta-row"><span>Số tài khoản</span><strong id="stkText">0342839952</strong></div>
+        <div class="meta-row"><span>Chủ tài khoản</span><strong>DINH VIET TRUONG</strong></div>
+        <div class="meta-row"><span>Mã đơn</span><strong id="orderText">-</strong></div>
+        <div class="meta-row"><span>Nội dung CK</span><strong id="memoText">-</strong></div>
+      </div>
 
-        function applyTheme(theme) {
-            var next = theme === "light" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", next);
-            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-            if (metaTheme) metaTheme.setAttribute("content", next === "light" ? "#f4f7fb" : "#070a12");
-            themeBtn.textContent = next === "light" ? "Tối" : "Sáng";
+      <div class="actions">
+        <button type="button" id="copyStkBtn" class="btn">Copy STK</button>
+        <button type="button" id="copyMemoBtn" class="btn">Copy nội dung</button>
+        <button type="button" id="downloadBtn" class="btn primary full">Lưu ảnh QR (JPG)</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      document.addEventListener("selectstart", function (e) { e.preventDefault(); });
+      document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+
+      var BANK_BIN = "963388";
+      var STK = "0342839952";
+      var ACCOUNT_NAME = "DINH VIET TRUONG";
+
+      var toastEl = document.getElementById("toast");
+      var qrImg = document.getElementById("qrImg");
+      var qrHint = document.getElementById("qrHint");
+
+      function notify(msg, isErr) {
+        toastEl.textContent = String(msg || "");
+        toastEl.className = "toast show " + (isErr ? "err" : "ok");
+        clearTimeout(notify._t);
+        notify._t = setTimeout(function () { toastEl.className = "toast"; }, 2600);
+      }
+
+      function parseNum(v) {
+        var n = Number(String(v || "0").replace(/[^\d.-]/g, ""));
+        return isFinite(n) ? n : 0;
+      }
+      function formatVND(v) {
+        var n = parseNum(v);
+        if (!isFinite(n) || n === 0) return "0 đ";
+        return n.toLocaleString("vi-VN") + " đ";
+      }
+
+      var params = new URLSearchParams(window.location.search || "");
+      var lastOrder = null;
+      try {
+        lastOrder = JSON.parse(localStorage.getItem("last_qr_order") || "null");
+      } catch (_) {}
+
+      var amount = parseNum(params.get("amount") || (lastOrder && lastOrder.amount) || 0);
+      var orderId = String(params.get("orderId") || (lastOrder && lastOrder.id) || "").trim();
+      var memo = String(params.get("memo") || (lastOrder && lastOrder.memo) || (orderId ? "NAP" + orderId : "NAPTIEN")).trim();
+
+      document.getElementById("amountText").textContent = formatVND(amount);
+      document.getElementById("orderText").textContent = orderId || "-";
+      document.getElementById("memoText").textContent = memo || "-";
+
+      var vietQrUrl = "https://img.vietqr.io/image/" + BANK_BIN + "-" + STK + "-compact2.png" +
+        "?amount=" + encodeURIComponent(String(amount)) +
+        "&addInfo=" + encodeURIComponent(memo) +
+        "&accountName=" + encodeURIComponent(ACCOUNT_NAME);
+      var jpgQrUrl = "https://images.weserv.nl/?url=" + encodeURIComponent(vietQrUrl.replace(/^https?:\/\//, "")) + "&output=jpg";
+
+      qrImg.onload = function () {
+        qrImg.classList.add("show");
+        qrHint.style.display = "none";
+      };
+      qrImg.onerror = function () {
+        qrHint.textContent = "Không tải được ảnh QR. Vui lòng chuyển khoản thủ công.";
+      };
+      qrImg.src = jpgQrUrl;
+
+      function copyText(val, label) {
+        if (!val || val === "-") return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () { notify("Đã copy " + label); });
+        } else {
+          notify(label + ": " + val);
         }
-        var savedTheme = "dark";
-        try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
-        applyTheme(savedTheme);
-        themeBtn.addEventListener("click", function () {
-            applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
-        });
+      }
 
-        var statusTimer = null;
-        function showStatus(text, type, ms) {
-            var el = document.getElementById("statusMsg");
-            if (!el) return;
-            clearTimeout(statusTimer);
-            var kind = type || "err";
-            el.textContent = text;
-            el.className = "toast-msg show" + (kind === "err" ? "" : " " + kind);
-            var delay = ms !== undefined ? ms : (kind === "info" ? 0 : 2000);
-            if (delay > 0) statusTimer = setTimeout(function () { el.className = "toast-msg"; }, delay);
-        }
+      document.getElementById("copyStkBtn").addEventListener("click", function () { copyText(STK, "STK"); });
+      document.getElementById("copyMemoBtn").addEventListener("click", function () { copyText(memo, "nội dung CK"); });
 
-        function formatVND(n) {
-            var num = Number(n);
-            return (isFinite(num) ? num : 0).toLocaleString("vi-VN") + " đ";
-        }
-        function parseNum(v) {
-            var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
-            return isFinite(num) ? num : 0;
-        }
-        function readJson(key) {
-            try {
-                var raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) { return null; }
-        }
-        function purgeAndLogin() {
-            if (window.dongbo && typeof window.dongbo.forceLogoutAndClear === "function") {
-                window.dongbo.forceLogoutAndClear("./login.html");
-                return;
-            }
-            try { localStorage.clear(); } catch (e) {}
-            try { window.location.replace("./login.html"); } catch (e) { window.location.href = "./login.html"; }
-        }
-
-        var sess = readJson(SESSION_KEY);
-        var ok = Boolean(sess && (sess.email || sess.id));
-        if (ok && window.dongbo && typeof window.dongbo.ensureAuthenticated === "function") {
-            ok = window.dongbo.ensureAuthenticated("./login.html");
-        }
-        if (!ok) { purgeAndLogin(); }
-
-        function buildQrUrl(bank, acc, name, amount, memo) {
-            return "https://img.vietqr.io/image/" +
-                encodeURIComponent(bank || DEFAULT_BANK) + "-" +
-                encodeURIComponent(acc || DEFAULT_ACC) + "-compact2.jpg?amount=" +
-                encodeURIComponent(amount || 0) + "&addInfo=" +
-                encodeURIComponent(memo || "") + "&accountName=" +
-                encodeURIComponent(name || DEFAULT_NAME);
-        }
-
-        function getQueryOrderRef() {
-            try {
-                return String(new URLSearchParams(window.location.search).get("order") || "").trim();
-            } catch (e) { return ""; }
-        }
-
-        var currentOrder = readJson(ORDER_KEYS[0]) || readJson(ORDER_KEYS[1]) || null;
-
-        function renderOrder(order) {
-            if (!order) return;
-            var bank = String(order.bankCode || DEFAULT_BANK).trim();
-            var acc = String(order.accountNo || DEFAULT_ACC).trim();
-            var accName = String(order.accountName || DEFAULT_NAME).trim();
-            var code = String(order.code || order.D || order.id || order.A || "").trim();
-            var id = String(order.id || order.A || code || "").trim();
-            var amount = parseNum(order.amount !== undefined ? order.amount : order.C);
-            var status = String(order.status || order.E || "Chờ duyệt").trim();
-            var time = String(order.time || order.B || "-").trim();
-            var qrUrl = order.qrUrl || buildQrUrl(bank, acc, accName, amount, code);
-
-            document.getElementById("bankName").textContent = bank;
-            document.getElementById("accountName").textContent = accName;
-            document.getElementById("accountNo").textContent = acc;
-            document.getElementById("orderCode").textContent = code || "-";
-            document.getElementById("orderId").textContent = id || "-";
-            document.getElementById("orderTime").textContent = time;
-            document.getElementById("amountBanner").textContent = formatVND(amount);
-            document.getElementById("qrImage").src = qrUrl;
-
-            var chip = document.getElementById("orderStatusChip");
-            chip.textContent = status;
-            chip.classList.toggle("done", /duyệt|thanh toán|thành công|done|ok/i.test(status));
-        }
-
-        function applyBundle(bundle) {
-            var freshSess = readJson(SESSION_KEY);
-            if (!freshSess) { purgeAndLogin(); return; }
-            if (bundle && window.dongbo && typeof window.dongbo.ingestResponseAllData === "function") {
-                window.dongbo.ingestResponseAllData(bundle, { fromServer: false });
-            }
-            if (window.dongbo && typeof window.dongbo.reconcileAuthWithResponse === "function") {
-                if (!window.dongbo.reconcileAuthWithResponse(freshSess, bundle, false)) return;
-            }
-
-            var ref = getQueryOrderRef() || (currentOrder && (currentOrder.code || currentOrder.id)) || "";
-            var pays = (bundle && (bundle.thanhToan || bundle.thanh_toan)) || [];
-            for (var i = pays.length - 1; i >= 0; i--) {
-                var r = pays[i] || {};
-                var rId = String(r.A || "").trim();
-                var rCode = String(r.D || "").trim();
-                if (ref && (rId === ref || rCode === ref)) {
-                    currentOrder = {
-                        id: rId || ref,
-                        code: rCode || ref,
-                        amount: parseNum(r.C),
-                        status: String(r.E || "Chờ duyệt").trim(),
-                        time: String(r.B || "").trim(),
-                        bankCode: DEFAULT_BANK,
-                        accountNo: DEFAULT_ACC,
-                        accountName: DEFAULT_NAME
-                    };
-                    try { localStorage.setItem(ORDER_KEYS[0], JSON.stringify(currentOrder)); } catch (e) {}
-                    renderOrder(currentOrder);
-                    break;
-                }
-            }
-        }
-
-        var copyButtons = Array.prototype.slice.call(document.querySelectorAll(".copy-btn"));
-        for (var c = 0; c < copyButtons.length; c++) {
-            (function (btn) {
-                btn.addEventListener("click", function () {
-                    var target = document.getElementById(btn.getAttribute("data-copy"));
-                    var val = target ? String(target.textContent || "").trim() : "";
-                    if (!val || val === "-") return;
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(val).then(function () { showStatus("Đã sao chép: " + val, "ok"); });
-                    }
-                });
-            })(copyButtons[c]);
-        }
-
-        var checkBtn = document.getElementById("checkStatusBtn");
-        checkBtn.addEventListener("click", function () {
-            checkBtn.disabled = true;
-            showStatus("Đang kiểm tra trạng thái...", "info");
-            var syncPromise = (window.dongbo && typeof window.dongbo.forceSyncNow === "function")
-                ? window.dongbo.forceSyncNow()
-                : Promise.resolve(window.dongbo && window.dongbo.getCachedData ? window.dongbo.getCachedData() : null);
-
-            syncPromise.then(function (bundle) {
-                if (bundle) applyBundle(bundle);
-                var isDone = currentOrder && /duyệt|thanh toán|thành công|done|ok/i.test(String(currentOrder.status || ""));
-                showStatus(isDone ? "Đơn đã được duyệt." : "Đơn vẫn đang chờ duyệt.", isDone ? "ok" : "info");
-                checkBtn.disabled = false;
-            }).catch(function () {
-                showStatus("Không thể kiểm tra trạng thái.", "err");
-                checkBtn.disabled = false;
-            });
-        });
-
-        if (ok) {
-            if (!currentOrder && getQueryOrderRef()) {
-                currentOrder = { id: getQueryOrderRef(), code: getQueryOrderRef(), amount: 0, status: "Chờ duyệt" };
-            }
-            renderOrder(currentOrder);
-            var cached = window.dongbo && typeof window.dongbo.getCachedData === "function" ? window.dongbo.getCachedData() : null;
-            if (cached) applyBundle(cached);
-            if (window.dongbo && typeof window.dongbo.subscribe === "function") window.dongbo.subscribe(applyBundle);
-            if (window.dongbo && typeof window.dongbo.start === "function") {
-                window.dongbo.start({ sheets: ["TaiKhoan", "Thanh toán", "Home"], immediate: true });
-            }
-        }
-    </script>
+      document.getElementById("downloadBtn").addEventListener("click", function () {
+        var a = document.createElement("a");
+        a.href = jpgQrUrl;
+        a.download = "vietqr-" + (orderId || "nap-tien") + ".jpg";
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        notify("Đang tải ảnh QR...");
+      });
+    })();
+  </script>
 </body>
 </html>
