@@ -1,35 +1,24 @@
-// Đường dẫn: Bot/sw.js
-const SW_VERSION = "v8";
-const CACHE_NAME = `dinh-truong-cache-system-${SW_VERSION}`;
+const CACHE_VERSION = "ws-v2027-01-01-1";
+const STATIC_CACHE = "static-" + CACHE_VERSION;
 
-const CORE_ASSETS = [
-  "../index.html",
+const STATIC_ASSETS = [
   "../home.html",
-  "../login.html",
-  "../register.html",
-  "../password.html",
   "../thanhtoan.html",
   "../qr.html",
   "../admin.html",
-  "../storage.html",
-  "../localstorage.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
+  "../login.html",
+  "../register.html",
+  "../password.html",
   "./api.js",
   "./data.js",
-  "./dongbo.js"
+  "./dongbo.js",
+  "./manifest.json",
+  "./icon-192.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: "reload" })).catch(() => {})
-        )
-      )
-    )
+    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -39,69 +28,57 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("dinh-truong-cache-system-") && key !== CACHE_NAME)
+          .filter((key) => key !== STATIC_CACHE)
           .map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (event && event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const url = new URL(request.url);
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation (HTML): trả ngay từ cache để chuyển trang tức thì, cập nhật nền
-  if (request.mode === "navigate") {
+  // Luôn ưu tiên mạng cho file HTML để tránh kẹt bản cũ hoặc query ?row=
+  if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request, { ignoreSearch: true });
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.ok && response.type === "basic") {
-              cache.put(request, response.clone()).catch(() => {});
-            }
-            return response;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
-        }
-
-        const fresh = await networkPromise;
-        return (
-          fresh ||
-          (await cache.match("../home.html", { ignoreSearch: true })) ||
-          (await cache.match("../index.html", { ignoreSearch: true }))
-        );
-      })
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(url.pathname).then((hit) => hit || caches.match("../home.html")))
     );
     return;
   }
 
-  // Tài nguyên tĩnh (JS/CSS/ảnh): Stale-While-Revalidate
+  // Stale-while-revalidate cho JS / manifest / icon
   event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const networkPromise = fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === "basic") {
-            cache.put(request, response.clone()).catch(() => {});
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
-          return response;
+          return res;
         })
-        .catch(() => null);
+        .catch(() => cached);
 
-      if (cached) {
-        event.waitUntil(networkPromise);
-        return cached;
-      }
-
-      return (await networkPromise) || Response.error();
+      return cached || networkFetch;
     })
   );
 });
