@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -47,6 +47,7 @@
 
         html, body {
             font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-variant-numeric: normal;
             width: 100%;
             height: 100vh;
             height: 100dvh;
@@ -105,8 +106,7 @@
         }
         .brand-mark {
             width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
-            font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 600;
-            display: grid; place-items: center; flex-shrink: 0;
+            font-size: 11.5px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
         }
         .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 
@@ -138,15 +138,16 @@
         }
         .avatar {
             width: 34px; height: 34px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
-            color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 600;
+            color: var(--ink); font-size: 11.5px; font-weight: 700;
             display: grid; place-items: center; flex-shrink: 0;
         }
         .profile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
         .profile-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .profile-email { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .profile-bal {
-            font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
-            font-size: 11.5px; color: var(--ok); font-weight: 600; white-space: nowrap;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-variant-numeric: normal;
+            font-size: 12px; color: var(--ok); font-weight: 600; white-space: nowrap;
         }
 
         .sidebar-actions { display: flex; align-items: center; gap: 6px; }
@@ -202,8 +203,8 @@
             text-overflow: ellipsis;
         }
         .topbar-bal {
-            font-family: "JetBrains Mono", monospace;
-            font-variant-numeric: tabular-nums;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-variant-numeric: normal;
             font-size: 12.5px;
             font-weight: 600;
             line-height: 1.2;
@@ -259,7 +260,7 @@
             display: none; position: fixed; top: 0; left: 0; z-index: 9999;
             width: 46px; height: 46px; border-radius: 14px;
             border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
-            font-family: "JetBrains Mono", monospace; font-size: 18px; font-weight: 600;
+            font-size: 18px; font-weight: 700;
             box-shadow: var(--shadow); align-items: center; justify-content: center;
             cursor: pointer; touch-action: none; transition: opacity 0.2s ease, transform 0.14s ease;
         }
@@ -270,9 +271,9 @@
 
         .modal-backdrop { position: fixed; inset: 0; z-index: 10050; background: rgba(2, 6, 23, 0.65); display: none; align-items: center; justify-content: center; padding: 18px; }
         .modal-backdrop.open { display: flex; }
-        .modal-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+        .modal-card { width: 100%; max-width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
         .modal-title { font-size: 15px; font-weight: 700; }
-        .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
     </style>
 </head>
@@ -343,8 +344,8 @@
 
         <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
             <div class="modal-card">
-                <h2 id="logoutModalTitle" class="modal-title">Xác nhận đăng xuất</h2>
-                <p class="modal-desc">Phiên làm việc hiện tại sẽ kết thúc và toàn bộ dữ liệu bộ nhớ đệm trên thiết bị này sẽ bị xóa.</p>
+                <h2 id="logoutModalTitle" class="modal-title">Đăng xuất khỏi thiết bị này?</h2>
+                <p class="modal-desc">Xóa bộ nhớ đệm cục bộ và kết thúc phiên.</p>
                 <div class="modal-actions">
                     <button type="button" id="cancelLogoutBtn" class="btn">Hủy</button>
                     <button type="button" id="confirmLogoutBtn" class="btn danger">Đăng xuất</button>
@@ -383,14 +384,15 @@
                 fabIdleMs: 2400
             };
 
+            function parseNum(v) {
+                var digits = String(v == null ? "" : v).replace(/[^\d-]/g, "");
+                var num = Number(digits);
+                return isFinite(num) ? num : 0;
+            }
             function formatVND(n) {
-                var num = Number(String(n == null ? 0 : n).replace(/[^\d.-]/g, ""));
+                var num = parseNum(n);
                 if (!isFinite(num) || num === 0) return "0 đ";
                 return num.toLocaleString("vi-VN") + " đ";
-            }
-            function parseNum(v) {
-                var num = Number(String(v || "0").replace(/[^\d.-]/g, ""));
-                return isFinite(num) ? num : 0;
             }
             function readSession() { return window.dataStore && window.dataStore.getSession ? window.dataStore.getSession() : null; }
             function writeSession(val) { if (window.dataStore && window.dataStore.setSession) window.dataStore.setSession(val, false); }
