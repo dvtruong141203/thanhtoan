@@ -73,7 +73,7 @@
     .topbar-bal { font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ok); white-space: nowrap; }
 
     .btn {
-      height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+      height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--ink); text-decoration: none;
       font-family: inherit; font-size: 12.5px; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -94,32 +94,39 @@
     }
 
     .wallet-hero {
-      background: linear-gradient(135deg, #131c30 0%, #0f1624 65%, #111f36 100%);
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 52%),
+                  linear-gradient(145deg, #131c30 0%, #0e1420 100%);
       border: 1px solid var(--line); border-radius: 16px; padding: 18px;
       box-shadow: var(--shadow);
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
     .wallet-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .wallet-bal { font-size: 26px; font-weight: 700; color: var(--ok); margin-top: 4px; }
-    .wallet-mail { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .wallet-bal { font-size: 28px; font-weight: 700; color: var(--ok); margin-top: 4px; letter-spacing: -0.02em; }
+    .wallet-mail { font-size: 12px; color: var(--muted); margin-top: 5px; }
     .wallet-stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .stat-pill {
-      padding: 8px 12px; border-radius: 10px;
-      background: rgba(11, 15, 23, 0.55); border: 1px solid var(--line-soft);
-      display: grid; gap: 2px; min-width: 112px;
+      padding: 9px 13px; border-radius: 11px;
+      background: rgba(11, 15, 23, 0.62); border: 1px solid var(--line-soft);
+      display: grid; gap: 2px; min-width: 116px;
     }
     .stat-pill span { font-size: 11px; color: var(--muted); }
-    .stat-pill strong { font-size: 14px; font-weight: 600; }
+    .stat-pill strong { font-size: 14.5px; font-weight: 700; }
 
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
       padding: 16px; box-shadow: var(--shadow); display: grid; gap: 14px;
     }
     .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .account-tag {
+      font-size: 11.5px; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 3px 9px; border-radius: 999px; max-width: 240px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     .presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .preset-btn {
-      height: 38px; border-radius: 9px; border: 1px solid var(--line);
+      height: 40px; border-radius: 10px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--ink);
       font-family: inherit; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: border-color 0.14s ease, background-color 0.14s ease;
@@ -130,9 +137,9 @@
     .field { display: grid; gap: 6px; }
     label { font-size: 12px; font-weight: 600; color: var(--muted); }
     input {
-      width: 100%; height: 44px; padding: 0 12px; border-radius: 10px;
+      width: 100%; height: 46px; padding: 0 13px; border-radius: 11px;
       border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
-      font-family: inherit; font-size: 15px; outline: none;
+      font-family: inherit; font-size: 15.5px; font-weight: 600; outline: none;
       -webkit-user-select: text; user-select: text;
     }
     input:focus { border-color: var(--accent); }
@@ -140,16 +147,16 @@
     .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      height: 31px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
     th { background: var(--panel-2); color: var(--muted); font-size: 11.5px; font-weight: 600; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
     tbody tr:last-child td { border-bottom: 0; }
 
     .badge {
@@ -159,13 +166,13 @@
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
 
     .detail-btn {
-      height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+      height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--accent); font-family: inherit; font-size: 12px; font-weight: 600;
-      cursor: pointer;
+      cursor: pointer; transition: background-color 0.14s ease, border-color 0.14s ease;
     }
     .detail-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 
-    .empty-cell { text-align: center; color: var(--muted); padding: 26px 12px; }
+    .empty-cell { text-align: center; color: var(--muted); padding: 28px 12px; }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 1000; background: rgba(2, 6, 23, 0.68);
@@ -241,7 +248,7 @@
     <section class="card">
       <div class="card-title">
         <span>Tạo lệnh nạp tiền</span>
-        <span style="font-size:12px;color:var(--muted);font-weight:500;">Ví điện tử</span>
+        <span class="account-tag" id="accountFilterTag">-</span>
       </div>
 
       <div class="presets" id="presets">
@@ -258,7 +265,7 @@
           <label for="amountInput">Số tiền nạp (VNĐ)</label>
           <input id="amountInput" type="text" inputmode="numeric" value="50.000" required />
         </div>
-        <button id="createOrderBtn" class="btn primary" type="submit" style="height:44px;font-size:13.5px;">
+        <button id="createOrderBtn" class="btn primary" type="submit" style="height:46px;font-size:14px;">
           Nạp tiền
         </button>
       </form>
@@ -367,6 +374,7 @@
         document.getElementById("headerBalance").textContent = bal;
         document.getElementById("walletBalance").textContent = bal;
         document.getElementById("walletEmail").textContent = (cur.hoTen ? cur.hoTen + " · " : "") + (cur.email || "-");
+        document.getElementById("accountFilterTag").textContent = cur.email || cur.id || "-";
       }
       renderWallet(sess);
 
@@ -447,7 +455,7 @@
 
         var tbody = document.getElementById("historyBody");
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td class="empty-cell" colspan="5">Chưa có giao dịch nào.</td></tr>';
+          tbody.innerHTML = '<tr><td class="empty-cell" colspan="5">Chưa có giao dịch nào cho tài khoản này.</td></tr>';
           return;
         }
 
