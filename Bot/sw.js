@@ -1,4 +1,4 @@
-const CACHE_VERSION = "ws-v2027-01-01-1";
+const CACHE_VERSION = "ws-v2027-01-01-2";
 const STATIC_CACHE = "static-" + CACHE_VERSION;
 
 const STATIC_ASSETS = [
@@ -13,12 +13,21 @@ const STATIC_ASSETS = [
   "./data.js",
   "./dongbo.js",
   "./manifest.json",
-  "./icon-192.png"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
+    caches.open(STATIC_CACHE).then((cache) =>
+      Promise.allSettled(
+        STATIC_ASSETS.map((url) =>
+          fetch(url, { cache: "no-cache" }).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -49,7 +58,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Luôn ưu tiên mạng cho file HTML để tránh kẹt bản cũ hoặc query ?row=
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(req)
@@ -65,7 +73,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate cho JS / manifest / icon
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
@@ -77,7 +84,6 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => cached);
-
       return cached || networkFetch;
     })
   );
