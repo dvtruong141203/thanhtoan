@@ -54,9 +54,10 @@
     }
     .auth-head { display: grid; justify-items: center; gap: 6px; text-align: center; }
     .auth-title { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
-    .auth-sub { font-size: 13px; color: var(--muted); }
+    .auth-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
     form { display: grid; gap: 13px; }
+    form.hidden { display: none; }
     .field { display: grid; gap: 6px; }
     label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
@@ -67,18 +68,13 @@
       font-family: inherit; font-size: 14.5px; outline: none; transition: border-color 0.14s ease;
     }
     input.has-eye { padding-right: 42px; }
-    input:focus { border-color: var(--accent); }
-
-    .otp-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .otp-btn {
-      height: 44px; padding: 0 14px; border-radius: 10px;
-      border: 1px solid var(--line); background: var(--panel-2); color: var(--accent);
-      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+    input.otp-code {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 6px;
     }
-    .otp-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-    .otp-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .otp-note { font-size: 11.5px; color: var(--muted); }
+    input:focus { border-color: var(--accent); }
 
     .eye-btn {
       position: absolute; right: 6px; width: 34px; height: 34px;
@@ -95,6 +91,32 @@
     }
     .submit-btn:hover { background: #2563eb; }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .otp-meta {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .otp-meta strong { color: var(--ink); }
+
+    .otp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ghost-btn {
+      height: 40px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .ghost-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .ghost-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .auth-foot { text-align: center; font-size: 13px; color: var(--muted); }
     .auth-foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
@@ -116,10 +138,11 @@
 <body>
   <main class="auth-card">
     <div class="auth-head">
-      <h1 class="auth-title">Đăng ký</h1>
-      <p class="auth-sub">Tạo tài khoản mới</p>
+      <h1 class="auth-title" id="cardTitle">Đăng ký</h1>
+      <p class="auth-sub" id="cardSub">Tạo tài khoản mới</p>
     </div>
 
+    <!-- Form 1: Nhập thông tin đăng ký -->
     <form id="registerForm" novalidate>
       <div class="field">
         <label for="nameInput">Họ và tên</label>
@@ -129,15 +152,6 @@
       <div class="field">
         <label for="emailInput">Email</label>
         <input id="emailInput" name="email" type="email" placeholder="name@example.com" autocomplete="email" required />
-      </div>
-
-      <div class="field">
-        <label for="otpInput">Mã OTP</label>
-        <div class="otp-row">
-          <input id="otpInput" name="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập 6 số OTP" autocomplete="one-time-code" required />
-          <button type="button" id="sendOtpBtn" class="otp-btn">Gửi OTP</button>
-        </div>
-        <div id="otpNote" class="otp-note">Mã OTP có hiệu lực trong 5 phút.</div>
       </div>
 
       <div class="field">
@@ -160,7 +174,27 @@
         </div>
       </div>
 
-      <button type="submit" id="registerBtn" class="submit-btn">Đăng ký</button>
+      <button type="submit" id="nextStepBtn" class="submit-btn">Tiếp tục & gửi OTP</button>
+    </form>
+
+    <!-- Form 2: Xác thực OTP -->
+    <form id="otpForm" class="hidden" novalidate>
+      <div class="otp-meta">
+        Mã xác thực gồm 6 số đã được gửi tới<br />
+        <strong id="otpEmailLabel">-</strong>
+      </div>
+
+      <div class="field">
+        <label for="otpInput">Mã OTP</label>
+        <input id="otpInput" class="otp-code" name="otp" type="text" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code" required />
+      </div>
+
+      <button type="submit" id="verifyOtpBtn" class="submit-btn">Xác nhận & Tạo tài khoản</button>
+
+      <div class="otp-actions">
+        <button type="button" id="backBtn" class="ghost-btn">Quay lại</button>
+        <button type="button" id="resendOtpBtn" class="ghost-btn">Gửi lại OTP</button>
+      </div>
     </form>
 
     <div class="auth-foot">
@@ -180,17 +214,26 @@
       var OTP_TTL_MS = 5 * 60 * 1000;
       var OTP_COOLDOWN_SEC = 60;
 
-      var form = document.getElementById("registerForm");
+      var cardTitle = document.getElementById("cardTitle");
+      var cardSub = document.getElementById("cardSub");
+      var registerForm = document.getElementById("registerForm");
+      var otpForm = document.getElementById("otpForm");
+
       var nameInput = document.getElementById("nameInput");
       var emailInput = document.getElementById("emailInput");
-      var otpInput = document.getElementById("otpInput");
-      var sendOtpBtn = document.getElementById("sendOtpBtn");
-      var otpNote = document.getElementById("otpNote");
       var passwordInput = document.getElementById("passwordInput");
       var confirmPasswordInput = document.getElementById("confirmPasswordInput");
-      var registerBtn = document.getElementById("registerBtn");
+      var nextStepBtn = document.getElementById("nextStepBtn");
+
+      var otpEmailLabel = document.getElementById("otpEmailLabel");
+      var otpInput = document.getElementById("otpInput");
+      var verifyOtpBtn = document.getElementById("verifyOtpBtn");
+      var backBtn = document.getElementById("backBtn");
+      var resendOtpBtn = document.getElementById("resendOtpBtn");
       var toastEl = document.getElementById("toast");
+
       var cooldownTimer = null;
+      var pendingProfile = null;
 
       function notify(msg, isErr) {
         toastEl.textContent = String(msg || "");
@@ -215,11 +258,7 @@
       }
 
       function readOtpState() {
-        try {
-          return JSON.parse(sessionStorage.getItem(OTP_KEY) || "null");
-        } catch (_) {
-          return null;
-        }
+        try { return JSON.parse(sessionStorage.getItem(OTP_KEY) || "null"); } catch (_) { return null; }
       }
 
       function writeOtpState(state) {
@@ -229,24 +268,37 @@
         } catch (_) {}
       }
 
+      function showStep(step) {
+        var isOtp = step === "otp";
+        registerForm.classList.toggle("hidden", isOtp);
+        otpForm.classList.toggle("hidden", !isOtp);
+        cardTitle.textContent = isOtp ? "Xác thực OTP" : "Đăng ký";
+        cardSub.textContent = isOtp ? "Nhập mã OTP để hoàn tất đăng ký" : "Tạo tài khoản mới";
+        if (isOtp) {
+          otpEmailLabel.textContent = (pendingProfile && pendingProfile.email) || "-";
+          otpInput.value = "";
+          setTimeout(function () { otpInput.focus(); }, 60);
+        }
+      }
+
       function startCooldown(sec) {
         clearInterval(cooldownTimer);
         var remain = Math.max(0, Number(sec) || 0);
         if (remain <= 0) {
-          sendOtpBtn.disabled = false;
-          sendOtpBtn.textContent = "Gửi OTP";
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.textContent = "Gửi lại OTP";
           return;
         }
-        sendOtpBtn.disabled = true;
-        sendOtpBtn.textContent = "Gửi lại (" + remain + "s)";
+        resendOtpBtn.disabled = true;
+        resendOtpBtn.textContent = "Gửi lại (" + remain + "s)";
         cooldownTimer = setInterval(function () {
           remain -= 1;
           if (remain <= 0) {
             clearInterval(cooldownTimer);
-            sendOtpBtn.disabled = false;
-            sendOtpBtn.textContent = "Gửi OTP";
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = "Gửi lại OTP";
           } else {
-            sendOtpBtn.textContent = "Gửi lại (" + remain + "s)";
+            resendOtpBtn.textContent = "Gửi lại (" + remain + "s)";
           }
         }, 1000);
       }
@@ -271,81 +323,41 @@
         return bundle.taiKhoan || bundle.TaiKhoan || bundle.tai_khoan || [];
       }
 
-      sendOtpBtn.addEventListener("click", async function () {
-        var email = String(emailInput.value || "").trim().toLowerCase();
-        var hoTen = String(nameInput.value || "").trim();
-        if (!isValidEmail(email)) {
-          return notify("Vui lòng nhập email hợp lệ trước khi gửi OTP.", true);
-        }
+      async function sendOtpEmail(email, hoTen) {
         if (typeof receiveDataAndSend !== "function") {
-          return notify("Thiếu hàm gửi email OTP.", true);
+          throw new Error("Thiếu hàm gửi email OTP.");
         }
+        var code = genOtpCode();
+        var subject = "Mã OTP xác thực đăng ký: " + code;
+        var htmlBody =
+          '<div style="font-family:Inter,Arial,sans-serif;line-height:1.5;color:#0f172a;">' +
+          "<h3>Xác thực đăng ký tài khoản</h3>" +
+          "<p>Xin chào " + (hoTen || email) + ",</p>" +
+          '<p>Mã OTP của bạn là: <strong style="font-size:20px;letter-spacing:3px;">' + code + "</strong></p>" +
+          "<p>Mã có hiệu lực trong 5 phút.</p>" +
+          "</div>";
 
-        sendOtpBtn.disabled = true;
-        sendOtpBtn.textContent = "Đang gửi...";
+        var sent = await receiveDataAndSend(subject, email, "Workspace", email, htmlBody);
+        if (!sent) throw new Error("Không thể gửi OTP, thử lại sau.");
 
-        try {
-          if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
-            var curRes = await window.api.sheetApi.get("TaiKhoan", false);
-            var existing = extractAccounts(curRes);
-            var existed = existing.some(function (r) {
-              return String((r && r.C) || "").trim().toLowerCase() === email;
-            });
-            if (existed) {
-              sendOtpBtn.disabled = false;
-              sendOtpBtn.textContent = "Gửi OTP";
-              return notify("Email này đã được đăng ký.", true);
-            }
-          }
-
-          var code = genOtpCode();
-          var subject = "Mã OTP xác thực đăng ký: " + code;
-          var htmlBody =
-            '<div style="font-family:Inter,Arial,sans-serif;line-height:1.5;color:#0f172a;">' +
-            "<h3>Xác thực đăng ký tài khoản</h3>" +
-            "<p>Xin chào " + (hoTen || email) + ",</p>" +
-            "<p>Mã OTP của bạn là: <strong style=\"font-size:20px;letter-spacing:3px;\">" + code + "</strong></p>" +
-            "<p>Mã có hiệu lực trong 5 phút.</p>" +
-            "</div>";
-
-          var sent = await receiveDataAndSend(subject, email, "Workspace", email, htmlBody);
-          if (!sent) {
-            sendOtpBtn.disabled = false;
-            sendOtpBtn.textContent = "Gửi OTP";
-            return notify("Không thể gửi OTP, thử lại sau.", true);
-          }
-
-          writeOtpState({
-            email: email,
-            code: code,
-            expiresAt: Date.now() + OTP_TTL_MS,
-            cooldownUntil: Date.now() + OTP_COOLDOWN_SEC * 1000
-          });
-          otpNote.textContent = "Đã gửi OTP tới " + email + " (hiệu lực 5 phút).";
-          notify("Đã gửi mã OTP tới email của bạn.");
-          startCooldown(OTP_COOLDOWN_SEC);
-        } catch (err) {
-          sendOtpBtn.disabled = false;
-          sendOtpBtn.textContent = "Gửi OTP";
-          notify((err && err.message) || "Lỗi khi gửi OTP.", true);
-        }
-      });
-
-      var savedOtp = readOtpState();
-      if (savedOtp && savedOtp.cooldownUntil > Date.now()) {
-        startCooldown(Math.ceil((savedOtp.cooldownUntil - Date.now()) / 1000));
-        if (savedOtp.email) otpNote.textContent = "Đã gửi OTP tới " + savedOtp.email + " (hiệu lực 5 phút).";
+        writeOtpState({
+          email: email,
+          code: code,
+          expiresAt: Date.now() + OTP_TTL_MS,
+          cooldownUntil: Date.now() + OTP_COOLDOWN_SEC * 1000
+        });
+        startCooldown(OTP_COOLDOWN_SEC);
       }
 
-      form.addEventListener("submit", async function (ev) {
+      // Bước 1: Kiểm tra thông tin & gửi OTP -> chuyển sang Form 2
+      registerForm.addEventListener("submit", async function (ev) {
         ev.preventDefault();
         var hoTen = String(nameInput.value || "").trim();
         var email = String(emailInput.value || "").trim().toLowerCase();
-        var otp = String(otpInput.value || "").trim();
         var password = String(passwordInput.value || "");
         var confirmPassword = String(confirmPasswordInput.value || "");
 
-        if (!hoTen || !email || !otp || !password || !confirmPassword) {
+        if (!hoTen || !email || !password || !confirmPassword) {
           return notify("Vui lòng nhập đầy đủ thông tin.", true);
         }
         if (!isValidEmail(email)) {
@@ -358,9 +370,66 @@
           return notify("Xác nhận mật khẩu không khớp.", true);
         }
 
+        nextStepBtn.disabled = true;
+        nextStepBtn.textContent = "Đang gửi OTP...";
+
+        try {
+          if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
+            var curRes = await window.api.sheetApi.get("TaiKhoan", false);
+            var existing = extractAccounts(curRes);
+            var existed = existing.some(function (r) {
+              return String((r && r.C) || "").trim().toLowerCase() === email;
+            });
+            if (existed) {
+              return notify("Email này đã được đăng ký.", true);
+            }
+          }
+
+          pendingProfile = { hoTen: hoTen, email: email, password: password };
+          await sendOtpEmail(email, hoTen);
+          notify("Đã gửi mã OTP tới " + email);
+          showStep("otp");
+        } catch (err) {
+          notify((err && err.message) || "Không thể gửi OTP.", true);
+        } finally {
+          nextStepBtn.disabled = false;
+          nextStepBtn.textContent = "Tiếp tục & gửi OTP";
+        }
+      });
+
+      // Quay lại Form 1
+      backBtn.addEventListener("click", function () {
+        showStep("register");
+      });
+
+      // Gửi lại OTP ở Form 2
+      resendOtpBtn.addEventListener("click", async function () {
+        if (!pendingProfile || !pendingProfile.email) return showStep("register");
+        resendOtpBtn.disabled = true;
+        resendOtpBtn.textContent = "Đang gửi...";
+        try {
+          await sendOtpEmail(pendingProfile.email, pendingProfile.hoTen);
+          notify("Đã gửi lại mã OTP.");
+        } catch (err) {
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.textContent = "Gửi lại OTP";
+          notify((err && err.message) || "Không thể gửi lại OTP.", true);
+        }
+      });
+
+      // Bước 2: Xác nhận OTP -> Tạo tài khoản
+      otpForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        if (!pendingProfile) return showStep("register");
+
+        var otp = String(otpInput.value || "").replace(/\D/g, "").trim();
+        if (otp.length !== 6) {
+          return notify("Vui lòng nhập đủ 6 số OTP.", true);
+        }
+
         var otpState = readOtpState();
-        if (!otpState || otpState.email !== email) {
-          return notify("Vui lòng bấm Gửi OTP cho email này.", true);
+        if (!otpState || otpState.email !== pendingProfile.email) {
+          return notify("Phiên OTP không hợp lệ, vui lòng gửi lại.", true);
         }
         if (Date.now() > Number(otpState.expiresAt || 0)) {
           writeOtpState(null);
@@ -373,28 +442,17 @@
           return notify("Thiếu kết nối API.", true);
         }
 
-        registerBtn.disabled = true;
-        registerBtn.textContent = "Đang tạo tài khoản...";
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.textContent = "Đang tạo tài khoản...";
 
         try {
-          if (typeof window.api.sheetApi.get === "function") {
-            var curRes = await window.api.sheetApi.get("TaiKhoan", false);
-            var existing = extractAccounts(curRes);
-            var existed = existing.some(function (r) {
-              return String((r && r.C) || "").trim().toLowerCase() === email;
-            });
-            if (existed) {
-              return notify("Email này đã được đăng ký.", true);
-            }
-          }
-
           var id = genUserId();
           var res = await window.api.sheetApi.addId("TaiKhoan", {
             A: id,
             B: "<<NOW()>>",
-            C: email,
-            D: password,
-            E: hoTen,
+            C: pendingProfile.email,
+            D: pendingProfile.password,
+            E: pendingProfile.hoTen,
             F: "user",
             G: "0"
           }, true);
@@ -407,11 +465,15 @@
           notify("Đăng ký thành công, chuyển sang đăng nhập...");
           setTimeout(function () { window.location.replace("./login.html"); }, 600);
         } catch (err) {
-          notify((err && err.message) || "Không thể đăng ký.", true);
+          notify((err && err.message) || "Không thể tạo tài khoản.", true);
         } finally {
-          registerBtn.disabled = false;
-          registerBtn.textContent = "Đăng ký";
+          verifyOtpBtn.disabled = false;
+          verifyOtpBtn.textContent = "Xác nhận & Tạo tài khoản";
         }
+      });
+
+      otpInput.addEventListener("input", function () {
+        otpInput.value = String(otpInput.value || "").replace(/\D/g, "").slice(0, 6);
       });
 
       if ("serviceWorker" in navigator) {
