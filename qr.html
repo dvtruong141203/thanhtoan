@@ -107,7 +107,6 @@
     }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
 
-    /* Khung QR gọn đẹp */
     .qr-frame-outer {
       position: relative;
       background: rgba(11, 15, 23, 0.58);
@@ -156,7 +155,6 @@
     .copy-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
     .copy-btn.copied { border-color: rgba(34, 197, 94, 0.4); background: var(--ok-soft); color: var(--ok); }
 
-    /* Giao diện Đã thanh toán */
     .paid-card {
       display: none;
       background: radial-gradient(circle at top right, rgba(34, 197, 94, 0.18), transparent 55%),
@@ -210,7 +208,6 @@
   </header>
 
   <main class="wrap">
-    <!-- Giao diện Đã thanh toán -->
     <section id="paidCard" class="paid-card" aria-live="polite">
       <div class="paid-icon">
         <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -257,7 +254,6 @@
       </div>
     </section>
 
-    <!-- Giao diện Quét QR -->
     <section id="qrCard" class="qr-card">
       <div class="qr-head">
         <div class="order-pill">
@@ -339,7 +335,7 @@
       var BANK_NAME = "Timo (963388)";
       var STK = "0342839952";
       var ACCOUNT_NAME = "DINH VIET TRUONG";
-      var POLL_MS = 4000;
+      var SHEETS = ["TaiKhoan", "Thanh toán", "Home"];
 
       var toastEl = document.getElementById("toast");
       var qrCard = document.getElementById("qrCard");
@@ -354,8 +350,6 @@
       var currentOrder = { id: orderId, amount: 0, memo: "", status: "Đang tải", paidTime: "" };
       var lastRenderedQrKey = "";
       var forceShowQr = false;
-      var pollTimer = null;
-      var isFetching = false;
 
       function notify(msg, isErr) {
         toastEl.textContent = String(msg || "");
@@ -397,26 +391,6 @@
           if (Array.isArray(norm.thanhToan) && norm.thanhToan.length) return norm.thanhToan;
         }
         return bundle.thanhToan || bundle["Thanh toán"] || bundle.thanh_toan || [];
-      }
-
-      function scanLocalStoragePayments() {
-        if (!orderId) return [];
-        var collected = [];
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k === "last_qr_order") continue;
-            if (!/cache|data|store|sheet|bundle|thanh/i.test(k)) continue;
-            var raw = localStorage.getItem(k);
-            if (!raw || raw.charAt(0) !== "{") continue;
-            var parsed = JSON.parse(raw);
-            var rows = extractPaymentsFromObj(parsed);
-            if (Array.isArray(rows) && rows.length) {
-              collected = collected.concat(rows);
-            }
-          }
-        } catch (_) {}
-        return collected;
       }
 
       function renderOrder(order) {
@@ -502,16 +476,14 @@
         return true;
       }
 
-      function syncFromLocalStorage() {
+      function applySharedCache() {
         var localOrder = readLocalOrder(orderId);
         if (localOrder) {
           currentOrder = Object.assign({ id: orderId, amount: 0, memo: "", status: "Chờ thanh toán", paidTime: "" }, localOrder);
           renderOrder(currentOrder);
         }
         var cachedBundle = window.dataStore && window.dataStore.getCachedData ? window.dataStore.getCachedData() : null;
-        if (cachedBundle && applyPaymentsList(extractPaymentsFromObj(cachedBundle))) return;
-        var scanned = scanLocalStoragePayments();
-        if (scanned.length) applyPaymentsList(scanned);
+        if (cachedBundle) applyPaymentsList(extractPaymentsFromObj(cachedBundle));
       }
 
       document.getElementById("showQrAgainBtn").addEventListener("click", function () {
@@ -519,15 +491,15 @@
         renderOrder(currentOrder);
       });
 
-      syncFromLocalStorage();
+      applySharedCache();
 
       if (window.dataStore && typeof window.dataStore.subscribe === "function") {
         window.dataStore.subscribe(function (b) { applyPaymentsList(extractPaymentsFromObj(b)); });
       }
 
       window.addEventListener("storage", function (ev) {
-        if (!ev || !ev.key || ev.key === "last_qr_order" || /cache|data|store|sheet|bundle|thanh/i.test(ev.key)) {
-          syncFromLocalStorage();
+        if (!ev || !ev.key || ev.key === "last_qr_order" || /cache|data|store|sheet|bundle|dongbo/i.test(ev.key)) {
+          applySharedCache();
         }
       });
 
@@ -537,56 +509,37 @@
           bc.onmessage = function (ev) {
             var d = ev && ev.data;
             if (d && d.all_data) applyPaymentsList(extractPaymentsFromObj(d.all_data));
-            else syncFromLocalStorage();
+            else applySharedCache();
           };
         }
       } catch (_) {}
 
-      async function fetchOrderFromApi(showErr) {
-        if (!orderId || isFetching) return;
-        isFetching = true;
-        if (showErr) refreshBtn.classList.add("spinning");
+      async function forceSyncShared() {
+        refreshBtn.classList.add("spinning");
         try {
-          if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
+          var syncFn = (window.dongbo && window.dongbo.forceSyncNow) || (window.dongbo && window.dongbo.syncImmediate);
+          if (syncFn) {
+            var b = await syncFn(SHEETS);
+            if (b) applyPaymentsList(extractPaymentsFromObj(b));
+          } else if (window.api && window.api.sheetApi && typeof window.api.sheetApi.get === "function") {
             var res = await window.api.sheetApi.get("Thanh toán", false);
             if (res && res.all_data && window.dataStore && typeof window.dataStore.ingestResponseAllData === "function") {
               window.dataStore.ingestResponseAllData(res.all_data, { broadcast: true });
             }
-            var found = applyPaymentsList(extractPaymentsFromObj(res));
-            if (!found && showErr) notify("Không tìm thấy đơn #" + orderId, true);
+            applyPaymentsList(extractPaymentsFromObj(res));
           }
         } catch (err) {
-          if (showErr) notify((err && err.message) || "Không thể đồng bộ", true);
+          notify((err && err.message) || "Không thể đồng bộ", true);
         } finally {
-          isFetching = false;
           refreshBtn.classList.remove("spinning");
         }
       }
 
-      function startContinuousSync() {
-        clearInterval(pollTimer);
-        fetchOrderFromApi(false);
-        pollTimer = setInterval(function () {
-          syncFromLocalStorage();
-          if (document.visibilityState === "visible" && !isPaidStatus(currentOrder.status)) {
-            fetchOrderFromApi(false);
-          }
-        }, POLL_MS);
+      refreshBtn.addEventListener("click", forceSyncShared);
+
+      if (window.dongbo && typeof window.dongbo.start === "function") {
+        window.dongbo.start({ sheets: SHEETS, immediate: true });
       }
-
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") {
-          syncFromLocalStorage();
-          fetchOrderFromApi(false);
-        }
-      });
-
-      refreshBtn.addEventListener("click", function () {
-        syncFromLocalStorage();
-        fetchOrderFromApi(true);
-      });
-
-      startContinuousSync();
 
       function getCopyValue(key) {
         if (key === "order") return { val: String(orderId || ""), label: "Mã đơn" };
