@@ -33,7 +33,6 @@
       --warn: #eab308;
       --warn-soft: rgba(234, 179, 8, 0.14);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
     }
 
@@ -54,7 +53,7 @@
 
     .backdrop {
       display: none; position: fixed; inset: 0; z-index: 80;
-      background: rgba(2, 6, 23, 0.6);
+      background: rgba(2, 6, 23, 0.62);
     }
     .backdrop.open { display: block; }
 
@@ -73,38 +72,38 @@
     }
 
     .brand {
-      height: 56px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
+      height: 60px; padding: 0 14px; border-bottom: 1px solid var(--line-soft);
       display: flex; align-items: center; gap: 10px;
     }
     .brand-mark {
-      width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
-      font-size: 11.5px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--accent-ink);
+      font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
     }
     .brand-meta { display: flex; flex-direction: column; min-width: 0; }
     .brand-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
     .brand-sub { font-size: 10.5px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 
     .nav-list {
-      list-style: none; padding: 10px; display: flex; flex-direction: column; gap: 3px;
+      list-style: none; padding: 10px; display: flex; flex-direction: column; gap: 4px;
       flex: 1; overflow-y: auto;
     }
     .nav-item {
-      height: 38px; padding: 0 12px; border-radius: 9px;
+      height: 40px; padding: 0 12px; border-radius: 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+      font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
     .nav-item:hover { background: var(--hover); color: var(--ink); }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .nav-badge {
-      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
       background: var(--panel-2); color: var(--muted);
     }
     .nav-item.active .nav-badge { background: rgba(59, 130, 246, 0.22); color: var(--accent); }
 
     .sidebar-foot { padding: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 8px; }
     .admin-card {
-      padding: 9px 11px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
+      padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-soft);
       display: grid; gap: 2px;
     }
     .admin-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -113,7 +112,7 @@
     .main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
     .topbar {
-      min-height: 56px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      min-height: 60px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
       background: var(--panel); border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
@@ -127,7 +126,7 @@
     .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn {
-      height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+      height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
       background: var(--panel-2); color: var(--ink); text-decoration: none;
       font-family: inherit; font-size: 12.5px; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -138,7 +137,7 @@
     .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
     .btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
     .btn.ok:hover { background: rgba(34, 197, 94, 0.22); }
-    .btn.icon { width: 34px; padding: 0; flex-shrink: 0; }
+    .btn.icon { width: 36px; padding: 0; flex-shrink: 0; }
     .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .btn.spinning svg { animation: spin 0.75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -154,18 +153,19 @@
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
 
     .kpi {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-      padding: 14px 16px; display: grid; gap: 5px;
+      background: linear-gradient(145deg, var(--panel) 0%, #0e1420 100%);
+      border: 1px solid var(--line); border-radius: 14px;
+      padding: 15px 16px; display: grid; gap: 5px;
     }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 18px; font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 700; }
     .kpi-val.ok { color: var(--ok); }
     .kpi-val.warn { color: var(--warn); }
 
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
-      height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
       background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
@@ -173,45 +173,48 @@
     .search-input {
       height: 36px; width: min(300px, 100%); padding: 0 12px; border-radius: 9px;
       border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-      font-family: inherit; font-size: 14px; outline: none;
+      font-family: inherit; font-size: 13.5px; outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
       box-shadow: var(--shadow); overflow: hidden;
     }
     .card-head {
-      padding: 12px 16px; border-bottom: 1px solid var(--line-soft);
+      padding: 13px 16px; border-bottom: 1px solid var(--line-soft);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 13px; font-weight: 700;
+      font-size: 13.5px; font-weight: 700;
     }
-    .mono { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .meta-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
-      padding: 10px 12px; border-bottom: 1px solid var(--line-soft);
+      padding: 11px 13px; border-bottom: 1px solid var(--line-soft);
       text-align: left; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
     }
-    th { background: var(--panel-2); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    th { background: var(--panel-2); color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
     tbody tr:last-child td { border-bottom: 0; }
 
     .badge {
-      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
       font-size: 11.5px; font-weight: 600; background: var(--warn-soft); color: var(--warn);
     }
     .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.role-admin { background: var(--accent-soft); color: var(--accent); }
+    .badge.role-user { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
 
     .row-actions { display: inline-flex; gap: 6px; }
     .mini-btn {
-      height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line);
-      background: var(--panel-2); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+      height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .mini-btn:hover:not(:disabled) { border-color: var(--accent); }
     .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mini-btn.ok { border-color: rgba(34, 197, 94, 0.35); background: var(--ok-soft); color: var(--ok); }
+    .mini-btn.role { border-color: rgba(59, 130, 246, 0.35); background: var(--accent-soft); color: var(--accent); }
 
     .empty-cell { text-align: center; color: var(--muted); padding: 28px 14px; }
 
@@ -221,11 +224,11 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      width: 100%; max-width: 440px; max-height: 88dvh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
       padding: 18px; box-shadow: var(--shadow); display: grid; gap: 12px;
     }
-    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-title { font-size: 15.5px; font-weight: 700; }
     .modal-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
     .confirm-list { display: grid; gap: 7px; }
     .confirm-row {
@@ -237,16 +240,24 @@
     .confirm-row strong { color: var(--ink); font-weight: 600; text-align: right; word-break: break-all; }
     .confirm-row strong.ok { color: var(--ok); }
 
+    .role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .role-opt {
+      height: 44px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); font-family: inherit;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .role-opt.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
     .grid-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 480px) { .grid-cols { grid-template-columns: 1fr; } }
     .field { display: grid; gap: 5px; }
     label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    input {
+    input, select {
       width: 100%; height: 40px; padding: 0 11px; border-radius: 9px;
       border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
       font-family: inherit; font-size: 14px; outline: none;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus, select:focus { border-color: var(--accent); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
     .toast {
@@ -322,7 +333,7 @@
               <span class="kpi-val ok" id="kpiBalance">0 đ</span>
             </div>
             <div class="kpi">
-              <span class="kpi-label">Đơn chờ duyệt</span>
+              <span class="kpi-label">Đơn chờ thanh toán</span>
               <span class="kpi-val warn" id="kpiPending">0</span>
             </div>
             <div class="kpi">
@@ -333,19 +344,19 @@
 
           <div class="card">
             <div class="card-head">
-              <span>Đơn nạp tiền chờ xử lý</span>
-              <span class="mono" id="pendingMeta">0 đơn</span>
+              <span>Đơn nạp tiền chờ thanh toán</span>
+              <span class="meta-sub" id="pendingMeta">0 đơn</span>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>Mã đơn</th>
                     <th>Thời gian</th>
                     <th>Email</th>
                     <th>Họ tên</th>
                     <th>Số tiền</th>
-                    <th>Mã CK</th>
+                    <th>Nội dung</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -359,8 +370,8 @@
           <div class="toolbar">
             <div class="filter-group" id="paymentFilters" style="display:none;">
               <button class="chip active" type="button" data-filter="all">Tất cả</button>
-              <button class="chip" type="button" data-filter="pending">Chờ duyệt</button>
-              <button class="chip" type="button" data-filter="done">Thành công</button>
+              <button class="chip" type="button" data-filter="pending">Chờ thanh toán</button>
+              <button class="chip" type="button" data-filter="done">Đã thanh toán</button>
             </div>
             <input id="searchInput" class="search-input" type="search" placeholder="Tìm nhanh..." autocomplete="off" />
           </div>
@@ -368,7 +379,7 @@
           <div class="card">
             <div class="card-head">
               <span id="activeSheetLabel">TaiKhoan</span>
-              <span class="mono" id="rowCountLabel">0 dòng</span>
+              <span class="meta-sub" id="rowCountLabel">0 dòng</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -384,13 +395,29 @@
 
   <!-- Modal xác nhận duyệt đơn -->
   <div id="approveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
-    <div class="modal-card" style="max-width:420px;">
-      <h2 id="approveModalTitle" class="modal-title">Xác nhận duyệt đơn nạp</h2>
-      <p class="modal-sub">Kiểm tra thông tin trước khi cộng số dư cho tài khoản.</p>
+    <div class="modal-card">
+      <h2 id="approveModalTitle" class="modal-title">Xác nhận duyệt đơn</h2>
+      <p class="modal-sub">Đơn sẽ chuyển sang <strong>Đã thanh toán</strong>, ghi thời gian thanh toán và cộng số dư cho tài khoản.</p>
       <div class="confirm-list" id="approveConfirmList"></div>
       <div class="modal-actions">
         <button type="button" id="cancelApproveBtn" class="btn">Hủy</button>
         <button type="button" id="confirmApproveBtn" class="btn ok">Xác nhận duyệt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal chỉnh sửa quyền tài khoản -->
+  <div id="roleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+    <div class="modal-card">
+      <h2 id="roleModalTitle" class="modal-title">Chỉnh sửa quyền tài khoản</h2>
+      <p class="modal-sub" id="roleModalSub">-</p>
+      <div class="role-options">
+        <button type="button" class="role-opt" data-role="user">user</button>
+        <button type="button" class="role-opt" data-role="admin">admin</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelRoleBtn" class="btn">Hủy</button>
+        <button type="button" id="saveRoleBtn" class="btn primary">Lưu quyền</button>
       </div>
     </div>
   </div>
@@ -429,6 +456,8 @@
       var isAdding = false;
       var busyKeys = {};
       var pendingApproveRec = null;
+      var pendingRoleAcc = null;
+      var selectedRoleValue = "user";
 
       var sidebar = document.getElementById("sidebar");
       var backdrop = document.getElementById("backdrop");
@@ -436,13 +465,19 @@
       var refreshBtn = document.getElementById("refreshBtn");
       var addBtn = document.getElementById("addBtn");
       var searchInput = document.getElementById("searchInput");
+
       var editModal = document.getElementById("editModal");
       var editForm = document.getElementById("editForm");
       var modalFields = document.getElementById("modalFields");
       var modalTitle = document.getElementById("modalTitle");
+
       var approveModal = document.getElementById("approveModal");
       var approveConfirmList = document.getElementById("approveConfirmList");
       var confirmApproveBtn = document.getElementById("confirmApproveBtn");
+
+      var roleModal = document.getElementById("roleModal");
+      var roleModalSub = document.getElementById("roleModalSub");
+      var saveRoleBtn = document.getElementById("saveRoleBtn");
 
       function setDrawer(open) {
         sidebar.classList.toggle("open", Boolean(open));
@@ -468,8 +503,18 @@
         if (!isFinite(n) || n === 0) return "0 đ";
         return n.toLocaleString("vi-VN") + " đ";
       }
+      function nowTimestamp() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mi = String(d.getMinutes()).padStart(2, "0");
+        var ss = String(d.getSeconds()).padStart(2, "0");
+        var dd = String(d.getDate()).padStart(2, "0");
+        var mm = String(d.getMonth() + 1).padStart(2, "0");
+        var yyyy = d.getFullYear();
+        return hh + ":" + mi + ":" + ss + " " + dd + "/" + mm + "/" + yyyy;
+      }
       function isPaidStatus(v) {
-        return /thành công|đã thanh toán|hoàn tất|done|paid/i.test(String(v || ""));
+        return /đã thanh toán|thành công|hoàn tất|done|paid/i.test(String(v || ""));
       }
       function buildMatch(rowObj, fallbackCol) {
         var m = {};
@@ -525,9 +570,58 @@
         }) || null;
       }
 
+      /* --- Modal chỉnh sửa quyền TaiKhoan --- */
+      function syncRoleOptionUI() {
+        Array.prototype.forEach.call(document.querySelectorAll(".role-opt"), function (btn) {
+          btn.classList.toggle("selected", btn.dataset.role === selectedRoleValue);
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".role-opt"), function (btn) {
+        btn.addEventListener("click", function () {
+          selectedRoleValue = btn.dataset.role;
+          syncRoleOptionUI();
+        });
+      });
+
+      function openRoleModal(acc) {
+        if (!acc) return;
+        pendingRoleAcc = acc;
+        selectedRoleValue = String(acc.F || "user").trim().toLowerCase() === "admin" ? "admin" : "user";
+        roleModalSub.textContent = (acc.E ? acc.E + " · " : "") + (acc.C || acc.A || "-");
+        syncRoleOptionUI();
+        roleModal.classList.add("open");
+      }
+      function closeRoleModal() {
+        roleModal.classList.remove("open");
+        pendingRoleAcc = null;
+      }
+      document.getElementById("cancelRoleBtn").addEventListener("click", closeRoleModal);
+      roleModal.addEventListener("click", function (ev) { if (ev.target === roleModal) closeRoleModal(); });
+
+      saveRoleBtn.addEventListener("click", async function () {
+        if (!pendingRoleAcc) return;
+        var acc = pendingRoleAcc;
+        var nextRole = selectedRoleValue;
+        saveRoleBtn.disabled = true;
+        saveRoleBtn.textContent = "Đang lưu...";
+        try {
+          var res = await window.api.sheetApi.edit("TaiKhoan", buildMatch(acc, "C"), { F: nextRole }, true);
+          ingestResponse(res);
+          notify("Đã cập nhật quyền thành " + nextRole);
+          closeRoleModal();
+          await refreshNow(true);
+        } catch (err) {
+          notify((err && err.message) || "Không thể cập nhật quyền", true);
+        } finally {
+          saveRoleBtn.disabled = false;
+          saveRoleBtn.textContent = "Lưu quyền";
+        }
+      });
+
+      /* --- Modal xác nhận duyệt đơn --- */
       function openApproveConfirm(rec) {
         if (!rec) return;
-        if (isPaidStatus(rec.G)) return notify("Đơn này đã được duyệt trước đó.", true);
+        if (isPaidStatus(rec.G)) return notify("Đơn này đã thanh toán.", true);
         if (busyKeys[rowKey("Thanh toán", rec)]) return;
 
         var acc = findAccountForPayment(rec);
@@ -538,6 +632,7 @@
         var addAmount = parseNum(rec.E);
         var curBal = parseNum(acc.G);
         var nextBal = curBal + addAmount;
+        var payTime = nowTimestamp();
         pendingApproveRec = rec;
 
         approveConfirmList.innerHTML = [
@@ -546,7 +641,9 @@
           ["Họ tên", String(rec.D || acc.E || "-"), ""],
           ["Số tiền cộng", "+" + formatVND(addAmount), "ok"],
           ["Số dư hiện tại", formatVND(curBal), ""],
-          ["Số dư sau duyệt", formatVND(nextBal), "ok"]
+          ["Số dư sau duyệt", formatVND(nextBal), "ok"],
+          ["Trạng thái mới", "Đã thanh toán", "ok"],
+          ["Thời gian thanh toán", payTime, ""]
         ].map(function (row) {
           return '<div class="confirm-row"><span>' + row[0] + '</span><strong' + (row[2] ? ' class="' + row[2] + '"' : "") + ">" + row[1] + "</strong></div>";
         }).join("");
@@ -558,12 +655,10 @@
         approveModal.classList.remove("open");
         pendingApproveRec = null;
       }
-
       document.getElementById("cancelApproveBtn").addEventListener("click", closeApproveConfirm);
       approveModal.addEventListener("click", function (ev) {
         if (ev.target === approveModal) closeApproveConfirm();
       });
-
       confirmApproveBtn.addEventListener("click", async function () {
         if (!pendingApproveRec) return;
         var rec = pendingApproveRec;
@@ -589,19 +684,19 @@
 
         var pendingRows = document.getElementById("pendingRows");
         if (!pending.length) {
-          pendingRows.innerHTML = '<tr><td class="empty-cell" colspan="7">Không có đơn chờ duyệt.</td></tr>';
+          pendingRows.innerHTML = '<tr><td class="empty-cell" colspan="7">Không có đơn chờ thanh toán.</td></tr>';
           return;
         }
         var reversed = pending.slice().reverse();
         pendingRows.innerHTML = reversed.map(function (r, idx) {
           var locked = Boolean(busyKeys[rowKey("Thanh toán", r)]);
           return "<tr>" +
-            '<td class="mono">' + (r.A || "") + "</td>" +
+            "<td>" + (r.A || "") + "</td>" +
             "<td>" + (r.B || "") + "</td>" +
             "<td>" + (r.C || "") + "</td>" +
             "<td>" + (r.D || "") + "</td>" +
             "<td>" + formatVND(r.E || 0) + "</td>" +
-            '<td class="mono">' + (r.F || "") + "</td>" +
+            "<td>" + (r.F || "") + "</td>" +
             '<td><div class="row-actions">' +
               '<button type="button" class="mini-btn ok" data-approve="' + idx + '"' + (locked ? " disabled" : "") + ">" + (locked ? "Đang duyệt..." : "Duyệt") + "</button>" +
             "</div></td></tr>";
@@ -638,23 +733,36 @@
           var rowNum = r.row != null ? r.row : (idx + 2);
           var locked = Boolean(busyKeys[rowKey(sheetName, r)]);
           var showApprove = sheetName === "Thanh toán" && !isPaidStatus(r.G);
+          var isAcc = sheetName === "TaiKhoan";
+
           return "<tr>" +
-            '<td class="mono">' + rowNum + "</td>" +
+            '<td class="meta-sub">' + rowNum + "</td>" +
             cols.map(function (c) {
               var val = String((r && r[c]) || "");
               if (sheetName === "Thanh toán" && c === "G") {
                 return '<td><span class="badge' + (isPaidStatus(val) ? " ok" : "") + '">' + (val || "Chờ thanh toán") + "</span></td>";
               }
+              if (sheetName === "TaiKhoan" && c === "F") {
+                var isAdmin = val.trim().toLowerCase() === "admin";
+                return '<td><span class="badge ' + (isAdmin ? "role-admin" : "role-user") + '">' + (val || "user") + "</span></td>";
+              }
+              if (sheetName === "TaiKhoan" && c === "G") {
+                return "<td>" + formatVND(val) + "</td>";
+              }
               return '<td title="' + val.replace(/"/g, "&quot;") + '">' + val + "</td>";
             }).join("") +
             '<td><div class="row-actions">' +
               (showApprove ? '<button type="button" class="mini-btn ok" data-app="' + idx + '"' + (locked ? " disabled" : "") + ">" + (locked ? "Đang duyệt..." : "Duyệt") + "</button>" : "") +
+              (isAcc ? '<button type="button" class="mini-btn role" data-role-idx="' + idx + '">Sửa quyền</button>' : "") +
               '<button type="button" class="mini-btn" data-edit="' + idx + '"' + (locked ? " disabled" : "") + ">Sửa</button>" +
             "</div></td></tr>";
         }).join("");
 
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-app]"), function (btn) {
           btn.addEventListener("click", function () { openApproveConfirm(rows[Number(btn.dataset.app)]); });
+        });
+        Array.prototype.forEach.call(tbody.querySelectorAll("[data-role-idx]"), function (btn) {
+          btn.addEventListener("click", function () { openRoleModal(rows[Number(btn.dataset.roleIdx)]); });
         });
         Array.prototype.forEach.call(tbody.querySelectorAll("[data-edit]"), function (btn) {
           btn.addEventListener("click", function () { openModal(sheetName, rows[Number(btn.dataset.edit)], false); });
@@ -675,7 +783,7 @@
 
       async function approvePayment(rec) {
         if (!rec) return;
-        if (isPaidStatus(rec.G)) return notify("Đơn này đã được duyệt trước đó.", true);
+        if (isPaidStatus(rec.G)) return notify("Đơn này đã thanh toán.", true);
         var key = rowKey("Thanh toán", rec);
         if (busyKeys[key]) return;
 
@@ -685,15 +793,16 @@
         }
 
         var addAmount = parseNum(rec.E);
+        var paidTime = nowTimestamp();
         busyKeys[key] = true;
         renderView();
         try {
           var res = await runEditBatchOrFallback([
             { sheet: "TaiKhoan", data: buildMatch(acc, "C"), edit_data: { G: String(parseNum(acc.G) + addAmount) } },
-            { sheet: "Thanh toán", data: buildMatch(rec, null), edit_data: { G: "Thành công" } }
+            { sheet: "Thanh toán", data: buildMatch(rec, null), edit_data: { G: "Đã thanh toán", H: paidTime } }
           ], true);
           ingestResponse(res);
-          notify("Đã duyệt đơn và cộng " + formatVND(addAmount));
+          notify("Đã duyệt đơn → Đã thanh toán (" + paidTime + ")");
           await refreshNow(true);
         } catch (err) {
           notify((err && err.message) || "Không thể duyệt đơn", true);
@@ -710,6 +819,14 @@
         var cols = COLS_MAP[sheetName] || ["A", "B", "C"];
         modalFields.innerHTML = cols.map(function (c) {
           var val = isAdding ? "" : String((rowObj && rowObj[c]) || "");
+          if (sheetName === "TaiKhoan" && c === "F") {
+            var r = val.trim().toLowerCase() === "admin" ? "admin" : "user";
+            return '<div class="field"><label for="col_F">Cột F (Quyền)</label>' +
+              '<select id="col_F" name="F">' +
+                '<option value="user"' + (r === "user" ? " selected" : "") + ">user</option>" +
+                '<option value="admin"' + (r === "admin" ? " selected" : "") + ">admin</option>" +
+              "</select></div>";
+          }
           return '<div class="field"><label for="col_' + c + '">Cột ' + c + '</label><input id="col_' + c + '" name="' + c + '" value="' + val.replace(/"/g, "&quot;") + '" /></div>';
         }).join("");
         editModal.classList.add("open");
