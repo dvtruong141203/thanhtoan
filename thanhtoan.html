@@ -140,7 +140,7 @@
     }
     .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
-    /* Danh sách lịch sử dạng hàng bấm xem chi tiết */
+    /* Danh sách gọn 4 thông tin: Mã giao dịch, Thời gian, Số tiền, Trạng thái */
     .tx-list { display: grid; gap: 8px; }
     .tx-item {
       width: 100%;
@@ -159,19 +159,12 @@
     .tx-item:hover { background: var(--hover); border-color: var(--line); }
     .tx-item:active { transform: scale(0.992); }
 
-    .tx-main { display: grid; gap: 4px; min-width: 0; flex: 1; }
-    .tx-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .tx-id { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .tx-left { display: grid; gap: 4px; min-width: 0; }
+    .tx-code { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-time { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .tx-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .tx-right { display: grid; justify-items: end; gap: 4px; }
+    .tx-right { display: grid; justify-items: end; gap: 5px; flex-shrink: 0; }
     .tx-amt { font-size: 14px; font-weight: 700; color: var(--ok); white-space: nowrap; }
-    .tx-chev {
-      width: 16px; height: 16px; color: var(--muted); flex-shrink: 0;
-      display: grid; place-items: center;
-    }
-    .tx-chev svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .badge {
       display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
@@ -280,7 +273,7 @@
 
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
     <div class="modal-card">
-      <h2 id="detailModalTitle" class="modal-title">Chi tiết đơn nạp</h2>
+      <h2 id="detailModalTitle" class="modal-title">Chi tiết giao dịch</h2>
       <div class="detail-list" id="detailList"></div>
       <div class="modal-actions">
         <a id="openQrLink" class="btn primary" href="./qr.html">Mở mã QR</a>
@@ -384,7 +377,7 @@
         var paidTime = String(rec.H || "").trim();
 
         detailList.innerHTML = [
-          ["Mã đơn", orderId || "-"],
+          ["Mã giao dịch", orderId || "-"],
           ["Thời gian", String(rec.B || "-")],
           ["Số tiền", formatVND(amt)],
           ["Trạng thái", String(rec.G || "Chờ thanh toán")],
@@ -427,21 +420,14 @@
         historyListEl.innerHTML = rows.map(function (r, idx) {
           var ok = isPaidStatus(r && r.G);
           var statusText = r.G || (ok ? "Đã thanh toán" : "Chờ thanh toán");
-          var payHint = ok && r.H ? ("TT: " + r.H) : (r.B || "");
           return '<button type="button" class="tx-item" data-detail="' + idx + '">' +
-            '<div class="tx-main">' +
-              '<div class="tx-top">' +
-                '<span class="tx-id">#' + (r.A || "") + "</span>" +
-                '<span class="badge' + (ok ? " ok" : "") + '">' + statusText + "</span>" +
-              "</div>" +
-              '<span class="tx-time">' + payHint + "</span>" +
+            '<div class="tx-left">' +
+              '<span class="tx-code">' + (r.A || "-") + "</span>" +
+              '<span class="tx-time">' + (r.B || "-") + "</span>" +
             "</div>" +
-            '<div class="tx-side">' +
-              '<div class="tx-right">' +
-                '<span class="tx-amt">+' + formatVND(r.E || 0) + "</span>" +
-                '<span class="tx-time">' + (r.B || "") + "</span>" +
-              "</div>" +
-              '<span class="tx-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>' +
+            '<div class="tx-right">' +
+              '<span class="tx-amt">+' + formatVND(r.E || 0) + "</span>" +
+              '<span class="badge' + (ok ? " ok" : "") + '">' + statusText + "</span>" +
             "</div>" +
           "</button>";
         }).join("");
