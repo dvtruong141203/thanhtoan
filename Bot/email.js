@@ -1,7 +1,7 @@
 // Đường dẫn: Bot/email.js
 
 // URL Webhook của bạn (đã được ẩn an toàn trong file JS)
-const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzwHgK7DRFY4AOtGu7wiyYs-cGSeiLNU_9BNSWwg0fMek4C3jwM5_TqCBl7RBT_T2_5ow/exec';
+const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzMxkP4PrjLyyvDJklnjq1yzm1ZgvGbELus7epHeua1z3AL4YIvMFvUrwxTEO29RYx_ow/exec';
 
 /**
  * Hàm nhận dữ liệu từ giao diện HTML và tiến hành gửi email
